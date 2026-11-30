@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795918986428,
+  "lastUpdate": 1796004854812,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -135995,6 +135995,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3572190113,
             "range": "± 0.011280836000000016",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "165851728+revo1290@users.noreply.github.com",
+            "name": "revo1290",
+            "username": "revo1290"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5a4a7a1a5bc95e45d80fcfc306b2008e8bd7d2b9",
+          "message": "perf(fixer-formatter): reduce styling overhead (#2244)\n\nStyle the check mark once per call and get the codes of gray once in the\nstylish formatter, as #2214 did for the stylish formatter of\nlinter-formatter. `styleText` checks the output stream on every call,\nand the formatter called it three times for each fixed message.\n\nA text that has an escape sequence is still passed to `styleText`,\nbecause it re-opens the color after a close code in the text. Nothing is\ncached outside a call of the formatter, and the output is the same.\n\n## Formatter benchmark\n\nThe fix benchmark in `test/benchmark/compare.mjs` uses `--format json`.\nI measured the fixer's `stylish` formatter directly so the timed calls\ninclude the styling changes in this PR.\n\nNode.js v24.22.3 on Linux x64, pinned to one logical CPU on an Intel\nXeon Platinum 8573C. I passed the same synthetic fix results for 1,000\nMarkdown paths to each revision, with either 1 or 50 fixed messages per\nfile. Each color setting used its own process. Each workload had 12\nwarm-up pairs and 31 timed pairs, alternating which revision ran first.\nForced GC ran before each call, outside the timer.\n\n| Fixed messages | `FORCE_COLOR` | Base median (ms) | PR median (ms) |\nTime reduction |\n| ---: | --- | ---: | ---: | ---: |\n| 1,000 | `1` (on) | 15.0 | 10.5 | 30.0% |\n| 50,000 | `1` (on) | 424.7 | 123.4 | 70.9% |\n| 1,000 | `0` (off) | 12.9 | 8.9 | 31.1% |\n| 50,000 | `0` (off) | 277.8 | 101.9 | 63.3% |\n\nThe output matched byte for byte in all four workloads. A separate\ncomparison also matched for an ANSI-escaped rule ID and an empty rule\nID, including with the formatter's `color: false` option. These timings\ncover the in-process formatter call. CLI startup, linting, fix\napplication, and output writes are outside the measurement.\n\n`@textlint/fixer-formatter` and its workspace dependencies built\nsuccessfully. All 36 tests in the fixer formatter package passed.\n\n<details>\n<summary>Reproduce the measurement</summary>\n\nSave the following as `textlint-stylish-benchmark.mjs` and run it from a\ncheckout containing both commits. The script loads the formatter and its\ntwo runtime helpers from each revision and uses Node.js to strip their\nTypeScript annotations before timing.\n\n```sh\nbenchmark_base=dc11bb505cb057164b529087dab29f52dc0ea684\nbenchmark_head=ed57f17d8724bc3604cb5094ad86ea3a5da1866b\nfor force_color in 1 0; do\n  env -u NO_COLOR -u NODE_DISABLE_COLORS taskset -c 3 node --expose-gc \\\n    textlint-stylish-benchmark.mjs \"$benchmark_base\" \"$benchmark_head\" \"$force_color\"\ndone\n```\n\nUse a logical CPU available to your process for `taskset -c`.\n\n```js\nimport assert from \"node:assert/strict\";\nimport { execFileSync } from \"node:child_process\";\nimport { createHash } from \"node:crypto\";\nimport { mkdirSync, mkdtempSync, rmSync, writeFileSync } from \"node:fs\";\nimport { stripTypeScriptTypes } from \"node:module\";\nimport { cpus, tmpdir } from \"node:os\";\nimport { dirname, join } from \"node:path\";\nimport { pathToFileURL } from \"node:url\";\n\nconst [base, head, forceColor] = process.argv.slice(2);\nassert(base && head && [\"0\", \"1\"].includes(forceColor));\nassert(global.gc, \"Run with --expose-gc\");\nprocess.env.FORCE_COLOR = forceColor;\nconst sourceRoot = \"packages/@textlint/fixer-formatter/src\";\nconst sourcePaths = [\"formatters/stylish.ts\", \"helper/align-columns.ts\", \"helper/string-width.ts\"];\nconst temp = mkdtempSync(join(tmpdir(), \"fixer-stylish-\"));\n\nasync function loadFormatter(ref) {\n    const directory = join(temp, ref);\n    mkdirSync(directory);\n    writeFileSync(join(directory, \"package.json\"), '{\"type\":\"module\"}');\n    for (const file of sourcePaths) {\n        const source = execFileSync(\"git\", [\"show\", `${ref}:${sourceRoot}/${file}`], { encoding: \"utf8\" });\n        const target = join(directory, file.replace(/\\.ts$/, \".js\"));\n        mkdirSync(dirname(target), { recursive: true });\n        writeFileSync(target, stripTypeScriptTypes(source));\n    }\n    return (await import(pathToFileURL(join(directory, \"formatters/stylish.js\")))).default;\n}\n\nfunction fixture(fileCount, perFile) {\n    return Array.from({ length: fileCount }, (_, file) => ({\n        filePath: `docs/section-${file}.md`,\n        output: \"\",\n        applyingMessages: Array.from({ length: perFile }, (_, row) => {\n            const kind = (file + row) % 3;\n            const rule = [\"spacing\", \"punctuation\", \"terminology\"][kind];\n            return {\n                ruleId: `preset/${rule}`,\n                message: [\"Unexpected space.\", \"句読点を修正してください。\", \"Use the preferred term.\"][kind],\n                severity: kind === 0 ? 1 : 2,\n                line: 1 + row * 3,\n                column: 1 + (row % 17)\n            };\n        }),\n        remainingMessages: []\n    }));\n}\n\nfunction stats(values) {\n    const sorted = values.toSorted((a, b) => a - b);\n    return { min: sorted[0], median: sorted[Math.floor(sorted.length / 2)], max: sorted.at(-1) };\n}\n\ntry {\n    const formatters = [await loadFormatter(base), await loadFormatter(head)];\n    const options = { color: true };\n    console.log(JSON.stringify({ node: process.version, cpu: cpus()[0]?.model, forceColor }));\n    for (const perFile of [1, 50]) {\n        const results = fixture(1000, perFile);\n        const before = formatters[0](results, options);\n        assert.equal(formatters[1](results, options), before);\n        assert.equal(before.includes(\"\\x1b[\"), forceColor === \"1\");\n        assert(before.includes(`Fixed ${1000 * perFile} problems`));\n        const escaped = fixture(1, 3);\n        escaped[0].applyingMessages[0].ruleId = \"\\x1b[31mred\\x1b[39m-suffix\";\n        escaped[0].applyingMessages[1].ruleId = \"\";\n        for (const color of [true, false]) {\n            assert.equal(formatters[0](escaped, { color }), formatters[1](escaped, { color }));\n        }\n        const times = [[], []];\n        for (let pair = -12; pair < 31; pair++) {\n            const first = (pair + 12) % 2;\n            for (const index of [first, 1 - first]) {\n                global.gc();\n                const start = performance.now();\n                const output = formatters[index](results, options);\n                const elapsed = performance.now() - start;\n                assert.equal(output.length, before.length);\n                if (pair >= 0) times[index].push(elapsed);\n            }\n        }\n        console.log(JSON.stringify({\n            files: results.length, messages: results.length * perFile,\n            bytes: Buffer.byteLength(before), sha256: createHash(\"sha256\").update(before).digest(\"hex\"),\n            base: stats(times[0]), head: stats(times[1]),\n            pairedDeltaMs: stats(times[1].map((headTime, index) => headTime - times[0][index])), samples: times\n        }));\n    }\n} finally {\n    rmSync(temp, { recursive: true, force: true });\n}\n```\n\n</details>\n\nCloses #2243\n\n\nClaude-Session: https://claude.ai/code/session_012Ve6Sw2bXjznvNJctiSyyN\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T02:12:47Z",
+          "tree_id": "a898f9253ffb7bf32aa1439b5ab42b4d33697776",
+          "url": "https://github.com/textlint/textlint/commit/5a4a7a1a5bc95e45d80fcfc306b2008e8bd7d2b9"
+        },
+        "date": 1796004842699,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.20709702682000003,
+            "range": "± 0.195493326",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.58802321142,
+            "range": "± 0.00763797300000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28543921422000007,
+            "range": "± 0.011967830999999984",
             "unit": "seconds"
           }
         ]
