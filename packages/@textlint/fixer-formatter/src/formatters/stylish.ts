@@ -5,6 +5,22 @@ import { styleText, stripVTControlCharacters as stripAnsi } from "node:util";
 import { alignColumns } from "../helper/align-columns.js";
 
 /**
+ * Create a function that returns the same text as `styleText(format, text)`.
+ * `styleText` checks the output stream on every call. The created function checks it once,
+ * and puts the text between the codes that `styleText` puts around a text.
+ * A text that has an escape sequence is passed to `styleText`, because it may treat the sequences in the text.
+ */
+function createStyler(format: Parameters<typeof styleText>[0]): (text: string) => string {
+    const placeholder = "\u0000";
+    const parts = styleText(format, placeholder).split(placeholder);
+    if (parts.length !== 2) {
+        return (text) => styleText(format, text);
+    }
+    const [open, close] = parts;
+    return (text) => (text.includes("\u001b") ? styleText(format, text) : open + text + close);
+}
+
+/**
  * Given a word and a count, append an s if count is not one.
  * @param {string} word A word in its singular form.
  * @param {number} count A number controlling whether word should be pluralized.
@@ -24,6 +40,10 @@ export default function (results: TextlintFixResult[], options: { color?: boolea
     let infos = 0;
     const summaryColor = "yellow";
     const greenColor = "green";
+    // `styleText` checks the output stream on every call,
+    // so the texts that are the same for all messages are styled once
+    const fixedIconText = styleText([greenColor, "bold"], "\u2714 ");
+    const gray = createStyler("gray");
 
     results.forEach(function (result) {
         if (!result.applyingMessages || !result.remainingMessages) {
@@ -54,15 +74,14 @@ export default function (results: TextlintFixResult[], options: { color?: boolea
             messages.map(function (message) {
                 // fixable
                 totalFixed++;
-                const messageType = styleText([greenColor, "bold"], "\u2714 ");
 
                 return [
                     "",
                     message.line || 0,
                     message.column || 0,
-                    messageType,
+                    fixedIconText,
                     message.message.replace(/\.$/, ""),
-                    styleText("gray", message.ruleId || "")
+                    gray(message.ruleId || "")
                 ];
             }),
             ["", "r", "l"]
@@ -70,7 +89,7 @@ export default function (results: TextlintFixResult[], options: { color?: boolea
             .split("\n")
             .map(function (el: string) {
                 return el.replace(/(\d+)\s+(\d+)/, function (_m, p1, p2) {
-                    return styleText("gray", `${p1}:${p2}`);
+                    return gray(`${p1}:${p2}`);
                 });
             })
             .join("\n")}\n\n`;
