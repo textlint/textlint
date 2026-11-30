@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796004974494,
+  "lastUpdate": 1796005303339,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136079,6 +136079,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36447811719999995,
             "range": "± 0.016876649999999993",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "554d387bb4e014aa90aca073bed9f0f89253c58c",
+          "message": "v16.1.4 (#2245)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Documentation\n* docs: explain the fixer API in the fixable rule guide by @azu in\nhttps://github.com/textlint/textlint/pull/2235\n* docs(blog): add a post about the performance improvements of textlint\nand its rules by @azu in https://github.com/textlint/textlint/pull/2236\n### Refactoring\n* perf(fixer-formatter): reduce styling overhead by @revo1290 in\nhttps://github.com/textlint/textlint/pull/2244\n### CI\n* chore(deps): update pkgdeps/automerge-gate action to v5.1.0 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2237\n* chore(deps): update github/codeql-action action to v3.39.4 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2240\n### Dependency Updates\n* chore(deps): update dependency\ntextlint-rule-preset-ja-technical-writing to ^12.1.0 by @renovate[bot]\nin https://github.com/textlint/textlint/pull/2239\n* chore(deps): update dependency textlint-rule-max-ten to ^5.0.1 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2238\n* chore(deps): update dependency @types/react to ^18.3.32 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2241\n* chore(deps): update dependency @types/node to ^24.19.4 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2242\n\n## New Contributors\n* @revo1290 made their first contribution in\nhttps://github.com/textlint/textlint/pull/2244\n\n**Full Changelog**:\nhttps://github.com/textlint/textlint/compare/v16.1.3...v16.1.4\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-11-30T02:20:01Z",
+          "tree_id": "d2ac5de0fe0a00bd961ec01346a30f4176dac8d6",
+          "url": "https://github.com/textlint/textlint/commit/554d387bb4e014aa90aca073bed9f0f89253c58c"
+        },
+        "date": 1796005287380,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.21869577590000003,
+            "range": "± 0.03722387100000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7564071365000001,
+            "range": "± 0.030715969000000065",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.3600472739000001,
+            "range": "± 0.01020059000000001",
             "unit": "seconds"
           }
         ]
