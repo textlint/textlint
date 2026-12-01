@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796161554788,
+  "lastUpdate": 1796161596961,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136373,6 +136373,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28935950534000004,
             "range": "± 0.006360976000000018",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "61a61fc175ba1d5254500788aa07c491b3dcf963",
+          "message": "chore(deps): update dependency cross-spawn to ^7.1.0",
+          "timestamp": "2026-12-01T21:45:09Z",
+          "tree_id": "a893cd6c21d2be184f7ccff384d7d23e50094024",
+          "url": "https://github.com/textlint/textlint/commit/61a61fc175ba1d5254500788aa07c491b3dcf963"
+        },
+        "date": 1796161584031,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.1781460566,
+            "range": "± 0.03345852000000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6234305210000001,
+            "range": "± 0.044059826000000024",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29278195360000003,
+            "range": "± 0.012900093000000001",
             "unit": "seconds"
           }
         ]
