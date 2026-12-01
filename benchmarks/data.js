@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796130231834,
+  "lastUpdate": 1796161554788,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136331,6 +136331,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29292551138,
             "range": "± 0.011020890999999977",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "250744b4709bd6e34468043b7e63f5d339cb1a77",
+          "message": "chore(deps): update github/codeql-action action to v3.39.5",
+          "timestamp": "2026-12-01T21:44:27Z",
+          "tree_id": "7f3198d87218da9e2ff8e7b550d0e979fa7dae91",
+          "url": "https://github.com/textlint/textlint/commit/250744b4709bd6e34468043b7e63f5d339cb1a77"
+        },
+        "date": 1796161542424,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17938439294,
+            "range": "± 0.033426123",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59959853634,
+            "range": "± 0.022193467999999994",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28935950534000004,
+            "range": "± 0.006360976000000018",
             "unit": "seconds"
           }
         ]
