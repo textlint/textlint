@@ -17,9 +17,9 @@ allowBuilds:
 # https://pnpm.io/catalogs
 catalog:
   "@babel/cli": "^7.29.7"
-  "@babel/core": "^7.29.13"
+  "@babel/core": "^7.29.16"
   "@babel/preset-env": "^7.29.14"
-  "@babel/preset-typescript": "^7.29.7"
+  "@babel/preset-typescript": "^7.29.16"
   "@babel/register": "^7.29.13"
   "@docusaurus/core": "^3.10.2"
   "@docusaurus/module-type-aliases": "^3.10.2"
