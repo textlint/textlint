@@ -79,8 +79,8 @@ catalogs:
       specifier: ^1.1.2
       version: 1.1.2
     cross-spawn:
-      specifier: ^7.0.6
-      version: 7.0.6
+      specifier: ^7.1.2
+      version: 7.1.2
     debug:
       specifier: ^4.4.3
       version: 4.4.3
@@ -1030,7 +1030,7 @@ importers:
         version: 1.1.2
       cross-spawn:
         specifier: 'catalog:'
-        version: 7.0.6
+        version: 7.1.2
       mocha:
         specifier: 'catalog:'
         version: 11.8.0
@@ -4657,6 +4657,10 @@ packages:
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+    engines: {node: '>= 8'}
+
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crypto-random-string@4.0.0:
@@ -14853,6 +14857,12 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
+  cross-spawn@7.1.2:
+    dependencies:
+      path-key: 3.1.1
+      shebang-command: 2.0.0
+      which: 2.0.2
+
   crypto-random-string@4.0.0:
     dependencies:
       type-fest: 1.4.0
@@ -15784,7 +15794,7 @@ snapshots:
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   form-data-encoder@2.1.4: {}
