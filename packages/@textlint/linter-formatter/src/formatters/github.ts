@@ -5,6 +5,7 @@
  */
 
 "use strict";
+import { appendFileSync } from "node:fs";
 import type { TextlintResult } from "@textlint/types";
 
 //------------------------------------------------------------------------------
@@ -13,10 +14,10 @@ import type { TextlintResult } from "@textlint/types";
 
 /**
  * Returns a canonical error level string based upon the error message passed in.
- * @param {object} message Individual error message provided by eslint
+ * @param {object} message Individual message reported by textlint
  * @returns {String} Error level string
  */
-function getMessageType(message: { fatal?: boolean; severity: number }): string {
+function getMessageType(message: { fatal?: boolean; severity: number }): "error" | "warning" | "notice" {
     if (message.fatal || message.severity === 2) {
         return "error";
     } else if (message.severity === 1) {
@@ -54,6 +55,67 @@ function escapeProperty(value: string): string {
     return value.replace(/[%\r\n:,]/g, percentEncode);
 }
 
+const emptyCounts = () => ({ error: 0, warning: 0, notice: 0, fixable: 0 });
+type Counts = ReturnType<typeof emptyCounts>;
+
+const escapeCell = (ruleId: string): string =>
+    ruleId
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("|", "&#124;")
+        .replace(/[\r\n]+/g, " ")
+        .replace(/[\\`*_~[\]]/g, "\\$&");
+
+const row = (ruleId: string, { error, warning, notice, fixable }: Counts): string =>
+    `| ${escapeCell(ruleId)} | ${error} | ${warning} | ${notice} | ${fixable} | ${error + warning + notice} |`;
+
+const formatSummary = (results: readonly TextlintResult[]): string => {
+    const byRule = new Map<string, Counts>();
+    const totals = emptyCounts();
+    let filesWithViolations = 0;
+    for (const { messages } of results) {
+        if (messages.length > 0) {
+            filesWithViolations++;
+        }
+        for (const message of messages) {
+            const severity = getMessageType(message);
+            const ruleId = message.ruleId || "No rule";
+            const counts = byRule.get(ruleId) ?? emptyCounts();
+            const fixable = message.fix ? 1 : 0;
+            counts[severity]++;
+            counts.fixable += fixable;
+            totals[severity]++;
+            totals.fixable += fixable;
+            byRule.set(ruleId, counts);
+        }
+    }
+
+    const ruleRows = [...byRule].sort(([left], [right]) => left.localeCompare(right, "en"));
+    return [
+        "",
+        "",
+        "## Textlint results",
+        "",
+        "### Rule violations",
+        "",
+        "| Rule | Error | Warning | Info | Fixable | Total |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        ...ruleRows.map(([ruleId, counts]) => row(ruleId, counts)),
+        row("All", totals),
+        "",
+        ...(totals.fixable > 0 ? ["Use `--fix --format stylish` to apply available fixes.", ""] : []),
+        "### Files",
+        "",
+        "| State | Count |",
+        "| --- | ---: |",
+        `| Clean | ${results.length - filesWithViolations} |`,
+        `| With violations | ${filesWithViolations} |`,
+        `| Total | ${results.length} |`,
+        ""
+    ].join("\n");
+};
+
 //------------------------------------------------------------------------------
 // Public Interface
 //------------------------------------------------------------------------------
@@ -87,6 +149,15 @@ function formatter(results: TextlintResult[]) {
         output += "::endgroup::\n";
     });
 
+    const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+    if (summaryFile) {
+        try {
+            appendFileSync(summaryFile, formatSummary(results), "utf8");
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            process.stderr.write(`Could not append the GitHub Actions step summary: ${message}\n`);
+        }
+    }
     return output;
 }
 
