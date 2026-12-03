@@ -256,6 +256,11 @@ export const cli = {
                 });
                 const output = profiler.measure("format", undefined, () => formatter.format(results));
                 if (printResultsOrSkip(output, cliOptions)) {
+                    const summaryFile = cliOptions.format === "github" ? process.env.GITHUB_STEP_SUMMARY : undefined;
+                    if (summaryFile) {
+                        const { appendGitHubStepSummary } = await import("./util/github-step-summary.js");
+                        await appendGitHubStepSummary(summaryFile, results);
+                    }
                     if (cliOptions.outputFile) {
                         return 0; // if --output-file option is specified, exit status is always 0
                     }
