@@ -35,7 +35,7 @@ describe("GitHub Actions step summary", () => {
             path.join(ruleDirectory, "fixer-rule-replace.js")
         );
         fs.writeFileSync(summaryFile, existingSummary);
-        fs.writeFileSync(reportFile, "Please fix this sentence.\n");
+        fs.writeFileSync(reportFile, "The note is fix.\n");
         fs.writeFileSync(cleanFile, "This page is ready.\n");
         vi.stubEnv("GITHUB_STEP_SUMMARY", summaryFile);
     });
@@ -58,7 +58,13 @@ describe("GitHub Actions step summary", () => {
         assert.ok(summary.includes("| Clean | 1 |"));
         assert.ok(summary.includes("| With violations | 1 |"));
         assert.ok(summary.includes("| Total | 2 |"));
-        assert.ok(summary.includes("`--fix`"));
+        assert.ok(summary.includes("`--fix --format stylish`"));
+
+        const status = await cli.execute(
+            `--no-textlintrc --rulesdir "${ruleDirectory}" --fix --format stylish "${reportFile}"`
+        );
+        assert.equal(status, 0);
+        assert.equal(fs.readFileSync(reportFile, "utf8"), "The note is fixed.\n");
     });
 
     it("summarizes clean results only in GitHub format", async () => {
@@ -76,7 +82,7 @@ describe("GitHub Actions step summary", () => {
 
     it("keeps the lint status on an unsuccessful summary write", async () => {
         vi.stubEnv("GITHUB_STEP_SUMMARY", path.join(directory, "unavailable", "summary.md"));
-        const stderr = vi.spyOn(Logger, "warn").mockImplementation(() => {});
+        const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
         assert.equal(await lint("github", cleanFile), 0);
         assert.match(String(stderr.mock.calls[0]?.[0]), /Could not append the GitHub Actions step summary/);
     });

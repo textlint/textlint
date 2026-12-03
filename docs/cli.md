@@ -99,7 +99,7 @@ Note:
 ## GitHub Actions reports
 
 Run textlint with `--format github` to emit annotations in GitHub Actions.
-When `GITHUB_STEP_SUMMARY` is set, the CLI also appends a Markdown summary with violation counts by rule and counts of clean files and files with violations.
+When `GITHUB_STEP_SUMMARY` is set, the GitHub formatter also appends a Markdown summary with violation counts by rule and counts of clean files and files with violations.
 
 ```bash
 npx textlint --format github "docs/**/*.md"

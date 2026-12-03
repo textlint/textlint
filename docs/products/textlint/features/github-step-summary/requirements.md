@@ -4,22 +4,113 @@
 
 ## About this document
 
-Writers running [textlint](../../product.md) in GitHub Actions need a count of the lint findings without opening each annotation. This feature covers lint runs that select the `github` formatter.
+Writers running [textlint](../../product.md) in GitHub Actions need a count of the lint findings without opening each annotation.
 
-## Acceptance criteria
+### Scope
 
-### A run has a step summary file
+The `github` linter formatter can append a Markdown summary to the runner's step summary file.
 
-Given a lint run with `--format github` and a path in `GITHUB_STEP_SUMMARY`, textlint appends Markdown to that file after collecting the lint results. The CLI emits annotations to the configured output destination and determines its exit status from the lint run.
+### Out of scope
 
-- Show error, warning, info, fixable, and total counts for each rule and for all rules together.
-- Show the number of clean files, files with findings, and files in the lint results. These counts reflect the results passed to the formatter, including any applicable filtering.
-- Include instructions to rerun with `--fix` when the results contain a fixable finding.
+GitHub workflow configuration, fix application, and CLI exit policies.
 
-### A run has no findings
+## User stories
 
-Given the `github` formatter and a step summary file, a clean run still reports the file counts and zero violations.
+### Review lint results in the workflow run
 
-### The summary is unavailable
+As a writer, I want a summary of the lint findings so I can decide which rules and files need attention.
 
-Summary writes require the `github` formatter and a path in `GITHUB_STEP_SUMMARY`. If appending to a specified file fails, the CLI reports a warning on stderr and returns the lint exit status.
+**Acceptance criteria:**
+
+Scenario: When the step summary file is set, the formatter appends lint counts
+
+- Given: `GITHUB_STEP_SUMMARY` points to a writable file that already contains Markdown, and the lint results include findings and a clean file.
+- When: The `github` formatter formats those results.
+- Then: It appends the counts by rule and for all rules, includes the file counts, and returns the GitHub annotations.
+
+Scenario: When the results are clean, the summary reports zero violations
+
+- Given: The step summary file is set and the results contain a clean file.
+- When: The `github` formatter formats those results.
+- Then: The summary reports zero violations and one clean file. The formatter returns an empty annotation string.
+
+Scenario: When the step summary path is unset, the formatter returns annotations
+
+- Given: The step summary path is unset.
+- When: The `github` formatter formats lint results.
+- Then: It returns the annotations.
+
+Scenario: When the append fails, the formatter reports a warning
+
+- Given: The step summary path points to an unwritable destination.
+- When: The `github` formatter formats lint results.
+- Then: It reports a warning on stderr and returns the annotations.
+
+### Apply available fixes
+
+As a writer, I want the summary to identify the options for applying fixes so I can correct the findings locally.
+
+**Acceptance criteria:**
+
+Scenario: When a finding offers a fix, the summary names a working fix command
+
+- Given: The `github` formatter receives a fixable result and writes to a step summary file.
+- When: A writer reads the summary.
+- Then: It directs them to run textlint with `--fix --format stylish`.
+
+## KPIs
+
+### Summary accuracy
+
+- **Current value:** The released GitHub formatter produces annotations.
+- **Target value:** Each acceptance fixture's summary counts match its lint results.
+- **Measurement method:** Compare the reported counts with the fixture's messages and files.
+- **Measurement period:** During formatter regression tests.
+
+## Functional requirements
+
+### Report a GitHub Actions step summary
+
+**Overview:** Append the summary on each invocation of the GitHub formatter when the destination is set.
+
+**Input:** The formatter's lint results and the path supplied in `GITHUB_STEP_SUMMARY`.
+
+**Output:** GitHub annotations and a Markdown summary containing rule and file counts.
+
+#### Applicable conditions
+
+Report error, warning, info, fixable, and total counts per rule and overall. Count files with findings and clean files from the results that reach the formatter, including any lint filters.
+
+#### Exceptional behavior
+
+A failed append produces a warning on stderr. The annotation output remains available to the caller.
+
+## Data requirements
+
+### Required data
+
+- **Lint results:** The returned files and messages, including rule identifiers, severity, and whether a message has a fix.
+- **Step summary path:** The destination supplied in `GITHUB_STEP_SUMMARY`.
+
+### Relationships
+
+A file can have several messages. Each message contributes to its severity and rule counts and can also contribute to the fixable count.
+
+### Personal information
+
+The summary contains rule identifiers and aggregate counts.
+
+## External service dependencies
+
+- **GitHub Actions**
+  - **Related user stories:** Review lint results in the workflow run.
+  - **Reason for dependency:** The runner displays the Markdown step summary in the workflow run.
+  - **Contractual and usage decisions:** Uses the runner's regular step summary file.
+
+## Security considerations
+
+Use the supplied destination and treat rule identifiers as text in the summary table.
+
+## Open questions
+
+None.
