@@ -4,12 +4,57 @@
  */
 
 import formatter from "../../src/formatters/github";
-import { describe, it } from "vitest";
+import { loadFormatter } from "../../src/index";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import * as assert from "node:assert";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { TextlintResult } from "@textlint/types";
 import { createTestMessage, createTestResult } from "../test-helper";
 
 describe("formatter:github", function () {
+    beforeEach(() => {
+        vi.stubEnv("GITHUB_STEP_SUMMARY", undefined);
+    });
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it("appends a step summary through the formatter API", async () => {
+        const directory = mkdtempSync(join(tmpdir(), "textlint-formatter-github-"));
+        try {
+            const summaryPath = join(directory, "summary.md");
+            writeFileSync(summaryPath, "## Earlier output");
+            vi.stubEnv("GITHUB_STEP_SUMMARY", summaryPath);
+            const results = [
+                createTestResult({
+                    filePath: "notes.md",
+                    messages: [
+                        createTestMessage({ ruleId: "style", severity: 1, message: "Check the wording." }),
+                        createTestMessage({ ruleId: "style", severity: 3, message: "Review this note." }),
+                        createTestMessage({ ruleId: "", fatal: true, message: "Could not read the document." })
+                    ]
+                }),
+                createTestResult({ filePath: "clean.md", messages: [] })
+            ];
+            const github = await loadFormatter({ formatterName: "github" });
+            const annotations = github.format(results);
+            assert.match(annotations, /::warning file=notes\.md/);
+            assert.match(annotations, /::notice file=notes\.md/);
+            assert.match(annotations, /::error file=notes\.md/);
+
+            const summary = readFileSync(summaryPath, "utf8");
+            assert.ok(summary.startsWith("## Earlier output\n\n## Textlint results"));
+            assert.ok(summary.includes("| style | 0 | 1 | 1 | 0 | 2 |"));
+            assert.ok(summary.includes("| No rule | 1 | 0 | 0 | 0 | 1 |"));
+            assert.ok(summary.includes("| All | 1 | 1 | 1 | 0 | 3 |"));
+            assert.ok(summary.includes("| Clean | 1 |"));
+        } finally {
+            rmSync(directory, { recursive: true, force: true });
+        }
+    });
+
     describe("when passed no messages", function () {
         const code: TextlintResult[] = [
             createTestResult({
