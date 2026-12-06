@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796546313527,
+  "lastUpdate": 1796546673096,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136835,6 +136835,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.23106279786,
             "range": "± 0.025447128999999985",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "06a64b0714f4e12700d9b097162ea0b1d8cbf674",
+          "message": "chore(deps): update dependency cross-spawn to ^7.1.2 (#2248)\n\nThis PR contains the following updates:\n\n| Package | Change |\n[Age](https://docs.renovatebot.com/merge-confidence/) |\n[Confidence](https://docs.renovatebot.com/merge-confidence/) |\n|---|---|---|---|\n| [cross-spawn](https://redirect.github.com/moxystudio/node-cross-spawn)\n| [`^7.0.6` →\n`^7.1.2`](https://renovatebot.com/diffs/npm/cross-spawn/7.0.6/7.1.2) |\n![age](https://developer.mend.io/api/mc/badges/age/npm/cross-spawn/7.1.2?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/cross-spawn/7.0.6/7.1.2?slim=true)\n|\n\n⚠️ Renovate does not enforce Minimum Release Age for `bump`,\n`lockfileUpdate`, or `rollback` updates, so these are raised without a\nMinimum Release Age check. You will need to manually validate the\nMinimum Release Age for these package(s).\n\n---\n\n### Release Notes\n\n<details>\n<summary>moxystudio/node-cross-spawn (cross-spawn)</summary>\n\n###\n[`v7.1.2`](https://redirect.github.com/moxystudio/node-cross-spawn/blob/HEAD/CHANGELOG.md#712-2026-11-29)\n\n[Compare\nSource](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.1.1...v7.1.2)\n\n###\n[`v7.1.1`](https://redirect.github.com/moxystudio/node-cross-spawn/blob/HEAD/CHANGELOG.md#711-2026-11-28)\n\n[Compare\nSource](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.1.0...v7.1.1)\n\n###\n[`v7.1.0`](https://redirect.github.com/moxystudio/node-cross-spawn/blob/HEAD/CHANGELOG.md#710-2026-11-28)\n\n[Compare\nSource](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.0)\n\n##### Bug Fixes\n\n- close the file descriptor when reading a shebang fails\n([9924b88](https://redirect.github.com/moxystudio/node-cross-spawn/commit/9924b880434f771b2bfdb341cb567ea0d2acbe9e))\n- escape commands and arguments safely when running them through cmd.exe\n([244ffea](https://redirect.github.com/moxystudio/node-cross-spawn/commit/244ffeaa8473de0080c93ebbf779bb953b94114b))\n\n#####\n[7.0.6](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.5...v7.0.6)\n(2024-11-18)\n\n##### Bug Fixes\n\n- update cross-spawn version to 7.0.5 in package-lock.json\n([f700743](https://redirect.github.com/moxystudio/node-cross-spawn/commit/f700743918d901eff92960e15a8dd68f87bd4176))\n\n#####\n[7.0.5](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.4...v7.0.5)\n(2024-11-07)\n\n##### Bug Fixes\n\n- fix escaping bug introduced by backtracking\n([640d391](https://redirect.github.com/moxystudio/node-cross-spawn/commit/640d391fde65388548601d95abedccc12943374f))\n\n#####\n[7.0.4](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.3...v7.0.4)\n(2024-11-07)\n\n##### Bug Fixes\n\n- disable regexp backtracking\n([#&#8203;160](https://redirect.github.com/moxystudio/node-cross-spawn/issues/160))\n([5ff3a07](https://redirect.github.com/moxystudio/node-cross-spawn/commit/5ff3a07d9add449021d806e45c4168203aa833ff))\n\n#####\n[7.0.3](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.2...v7.0.3)\n(2020-05-25)\n\n##### Bug Fixes\n\n- detect path key based on correct environment\n([#&#8203;133](https://redirect.github.com/moxystudio/node-cross-spawn/issues/133))\n([159e7e9](https://redirect.github.com/moxystudio/node-cross-spawn/commit/159e7e9785e57451cba034ae51719f97135074ae))\n\n#####\n[7.0.2](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.1...v7.0.2)\n(2020-04-04)\n\n##### Bug Fixes\n\n- fix worker threads in Node >=11.10.0\n([#&#8203;132](https://redirect.github.com/moxystudio/node-cross-spawn/issues/132))\n([6c5b4f0](https://redirect.github.com/moxystudio/node-cross-spawn/commit/6c5b4f015814a6c4f6b33230dfd1a860aedc0aaf))\n\n#####\n[7.0.1](https://redirect.github.com/moxystudio/node-cross-spawn/compare/v7.0.0...v7.0.1)\n(2019-10-07)\n\n##### Bug Fixes\n\n- **core:** support worker threads\n([#&#8203;127](https://redirect.github.com/moxystudio/node-cross-spawn/issues/127))\n([cfd49c9](https://redirect.github.com/moxystudio/node-cross-spawn/commit/cfd49c9))\n\n</details>\n\n---\n\n### Configuration\n\n📅 **Schedule**: (in timezone Asia/Tokyo)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Enabled.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the\nrebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update\nagain.\n\n---\n\n- [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check\nthis box\n\n---\n\nThis PR was generated by [Mend Renovate](https://mend.io/renovate/).\nView the [repository job\nlog](https://developer.mend.io/github/textlint/textlint).\n\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMi4wIiwidXBkYXRlZEluVmVyIjoiNDUuMTIuMCIsInRhcmdldEJyYW5jaCI6Im1hc3RlciIsImxhYmVscyI6WyJkZXBlbmRlbmNpZXMiXX0=-->\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-06T08:43:05Z",
+          "tree_id": "c74f64d051f4513e70ac3e780d55621de4b50875",
+          "url": "https://github.com/textlint/textlint/commit/06a64b0714f4e12700d9b097162ea0b1d8cbf674"
+        },
+        "date": 1796546660845,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19708204776000002,
+            "range": "± 0.05180220700000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6557426661600001,
+            "range": "± 0.113195151",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.30372028596,
+            "range": "± 0.019168781000000024",
             "unit": "seconds"
           }
         ]
