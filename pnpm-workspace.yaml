@@ -40,7 +40,7 @@ catalog:
   babel-plugin-static-fs: "^3.0.0"
   chai: "^4.5.0"
   confirmer: "^1.1.2"
-  cross-spawn: "^7.0.6"
+  cross-spawn: "^7.1.2"
   debug: "^4.4.3"
   diff: "^8.0.4"
   eol-converter-cli: "^1.1.0"
