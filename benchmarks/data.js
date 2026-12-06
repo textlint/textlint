@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796518420779,
+  "lastUpdate": 1796537077419,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136709,6 +136709,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36632305814,
             "range": "± 0.014767413999999979",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "256061da46a902caf902cbe192644d79974e3d61",
+          "message": "chore(deps): update babel monorepo to ^7.29.17 (#2250)\n\nThis PR contains the following updates:\n\n| Package | Change |\n[Age](https://docs.renovatebot.com/merge-confidence/) |\n[Confidence](https://docs.renovatebot.com/merge-confidence/) |\n|---|---|---|---|\n| [@babel/cli](https://babel.dev/docs/babel-cli)\n([source](https://redirect.github.com/babel/babel/tree/HEAD/packages/babel-cli))\n| [`^7.29.7` →\n`^7.29.17`](https://renovatebot.com/diffs/npm/@babel%2fcli/7.29.7/7.29.17)\n|\n![age](https://developer.mend.io/api/mc/badges/age/npm/@babel%2fcli/7.29.17?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/@babel%2fcli/7.29.7/7.29.17?slim=true)\n|\n| [@babel/core](https://babel.dev/docs/en/next/babel-core)\n([source](https://redirect.github.com/babel/babel/tree/HEAD/packages/babel-core))\n| [`^7.29.16` →\n`^7.29.17`](https://renovatebot.com/diffs/npm/@babel%2fcore/7.29.16/7.29.17)\n|\n![age](https://developer.mend.io/api/mc/badges/age/npm/@babel%2fcore/7.29.17?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/@babel%2fcore/7.29.16/7.29.17?slim=true)\n|\n| [@babel/preset-env](https://babel.dev/docs/en/next/babel-preset-env)\n([source](https://redirect.github.com/babel/babel/tree/HEAD/packages/babel-preset-env))\n| [`^7.29.14` →\n`^7.29.17`](https://renovatebot.com/diffs/npm/@babel%2fpreset-env/7.29.14/7.29.17)\n|\n![age](https://developer.mend.io/api/mc/badges/age/npm/@babel%2fpreset-env/7.29.17?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/@babel%2fpreset-env/7.29.14/7.29.17?slim=true)\n|\n|\n[@babel/preset-typescript](https://babel.dev/docs/en/next/babel-preset-typescript)\n([source](https://redirect.github.com/babel/babel/tree/HEAD/packages/babel-preset-typescript))\n| [`^7.29.16` →\n`^7.29.17`](https://renovatebot.com/diffs/npm/@babel%2fpreset-typescript/7.29.16/7.29.17)\n|\n![age](https://developer.mend.io/api/mc/badges/age/npm/@babel%2fpreset-typescript/7.29.17?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/@babel%2fpreset-typescript/7.29.16/7.29.17?slim=true)\n|\n| [@babel/register](https://babel.dev/docs/en/next/babel-register)\n([source](https://redirect.github.com/babel/babel/tree/HEAD/packages/babel-register))\n| [`^7.29.13` →\n`^7.29.17`](https://renovatebot.com/diffs/npm/@babel%2fregister/7.29.13/7.29.17)\n|\n![age](https://developer.mend.io/api/mc/badges/age/npm/@babel%2fregister/7.29.17?slim=true)\n|\n![confidence](https://developer.mend.io/api/mc/badges/confidence/npm/@babel%2fregister/7.29.13/7.29.17?slim=true)\n|\n\n⚠️ Renovate does not enforce Minimum Release Age for `bump`,\n`lockfileUpdate`, or `rollback` updates, so these are raised without a\nMinimum Release Age check. You will need to manually validate the\nMinimum Release Age for these package(s).\n\n---\n\n### Release Notes\n\n<details>\n<summary>babel/babel (@&#8203;babel/cli)</summary>\n\n###\n[`v7.29.17`](https://redirect.github.com/babel/babel/releases/tag/v7.29.17)\n\n[Compare\nSource](https://redirect.github.com/babel/babel/compare/v7.29.7...v7.29.17)\n\n#### v7.29.17 (2026-12-02)\n\n##### :bug: Bug Fix\n\n- `babel-plugin-transform-typescript`\n- [#&#8203;18815](https://redirect.github.com/babel/babel/pull/18815)\nfix(typescript): register the namespace assignment\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-transform-arrow-functions`, `babel-traverse`\n- [#&#8203;18812](https://redirect.github.com/babel/babel/pull/18812)\nfix(traverse): capture this/arguments/new.target of arrows in parameter\nlists ([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-transform-modules-umd`\n- [#&#8203;18806](https://redirect.github.com/babel/babel/pull/18806)\nfix(umd): ignore inherited properties of the `globals` option\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-helper-member-expression-to-functions`,\n`babel-plugin-transform-class-properties`\n- [#&#8203;18805](https://redirect.github.com/babel/babel/pull/18805)\nfix: read optional private members on the right of `=`\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-transform-regenerator`\n- [#&#8203;18801](https://redirect.github.com/babel/babel/pull/18801)\nfix(regenerator): evaluate member object and key before yield\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- [#&#8203;18773](https://redirect.github.com/babel/babel/pull/18773)\nfix(regenerator): support destructuring catch parameters\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-transform-arrow-functions`,\n`babel-plugin-transform-async-to-generator`,\n`babel-plugin-transform-class-properties`, `babel-traverse`\n- [#&#8203;18800](https://redirect.github.com/babel/babel/pull/18800)\nfix(traverse): use the class this for arrows in static fields and blocks\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-parser`\n- [#&#8203;18799](https://redirect.github.com/babel/babel/pull/18799)\nfix: Remove `importsStack` for TS\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- [#&#8203;18797](https://redirect.github.com/babel/babel/pull/18797)\nfix: Parse TypeScript type suffixes after negative literals\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-traverse`\n- [#&#8203;18787](https://redirect.github.com/babel/babel/pull/18787)\nfix(traverse): register the name added by `ensureFunctionName`\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- [#&#8203;18771](https://redirect.github.com/babel/babel/pull/18771)\nfix(traverse): rename parameter defaults of functions that redeclare the\nname ([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- [#&#8203;18761](https://redirect.github.com/babel/babel/pull/18761)\nfix(traverse): resolve catch parameter bindings inside the parameter\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-helper-member-expression-to-functions`,\n`babel-plugin-transform-class-properties`,\n`babel-plugin-transform-optional-chaining`,\n`babel-plugin-transform-private-methods`\n- [#&#8203;18776](https://redirect.github.com/babel/babel/pull/18776)\nfix(optional-chaining): keep the receiver of parenthesized tags\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-proposal-partial-application`\n- [#&#8203;18775](https://redirect.github.com/babel/babel/pull/18775)\nfix(plugin-proposal-partial-application): keep computed member callees\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-helper-wrap-function`, `babel-plugin-proposal-function-sent`\n- [#&#8203;18774](https://redirect.github.com/babel/babel/pull/18774)\nfix: keep `async` on wrapped async generator methods\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-proposal-discard-binding`\n- [#&#8203;18772](https://redirect.github.com/babel/babel/pull/18772)\nfix(discard-binding): update assignment violation scope info\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n- `babel-plugin-transform-optional-catch-binding`\n- [#&#8203;18760](https://redirect.github.com/babel/babel/pull/18760)\nfix(optional-catch-binding): register the added `_unused` parameter\n([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n\n##### Committers: 1\n\n- Babel Bot ([@&#8203;babel-bot](https://redirect.github.com/babel-bot))\n\n</details>\n\n---\n\n### Configuration\n\n📅 **Schedule**: (in timezone Asia/Tokyo)\n\n- Branch creation\n  - At any time (no schedule defined)\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Enabled.\n\n♻ **Rebasing**: Whenever PR is behind base branch, or you tick the\nrebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about these\nupdates again.\n\n---\n\n- [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check\nthis box\n\n---\n\nThis PR was generated by [Mend Renovate](https://mend.io/renovate/).\nView the [repository job\nlog](https://developer.mend.io/github/textlint/textlint).\n\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4xMi4wIiwidXBkYXRlZEluVmVyIjoiNDUuMTIuMCIsInRhcmdldEJyYW5jaCI6Im1hc3RlciIsImxhYmVscyI6WyJkZXBlbmRlbmNpZXMiXX0=-->\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-06T06:03:16Z",
+          "tree_id": "9246662ca9499587790cfa9ddb471fc0db1fb2e4",
+          "url": "https://github.com/textlint/textlint/commit/256061da46a902caf902cbe192644d79974e3d61"
+        },
+        "date": 1796537066651,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18605831822000002,
+            "range": "± 0.172650831",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5256486676200001,
+            "range": "± 0.022980031000000012",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25297429862,
+            "range": "± 0.008787701000000009",
             "unit": "seconds"
           }
         ]
