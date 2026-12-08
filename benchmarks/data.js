@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796731976885,
+  "lastUpdate": 1796734137625,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137129,6 +137129,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.27681232642000003,
             "range": "± 0.016003531999999987",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "d3d9a6faf4fa06ff91a919352328249dd6891c42",
+          "message": "fix(textlint): expand braces before rewriting patterns for dot files\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAJ9e1kwrsKrGzjyMWf\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-08T12:47:24Z",
+          "tree_id": "9ded5f4b80dd71aab53e72adf94f0f8ac0493f8a",
+          "url": "https://github.com/textlint/textlint/commit/d3d9a6faf4fa06ff91a919352328249dd6891c42"
+        },
+        "date": 1796734125272,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.25009235718000006,
+            "range": "± 0.40084842600000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59370065538,
+            "range": "± 0.017107373000000092",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29079888958,
+            "range": "± 0.030312490999999997",
             "unit": "seconds"
           }
         ]
