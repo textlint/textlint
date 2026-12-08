@@ -99,9 +99,6 @@ catalogs:
     file-entry-cache:
       specifier: ^10.1.4
       version: 10.1.4
-    glob:
-      specifier: ^13.0.7
-      version: 13.0.7
     js-yaml:
       specifier: ^5.5.0
       version: 5.5.0
@@ -952,9 +949,6 @@ importers:
       file-entry-cache:
         specifier: 'catalog:'
         version: 10.1.4
-      glob:
-        specifier: 'catalog:'
-        version: 13.0.7
       optionator:
         specifier: 'catalog:'
         version: 0.9.4
@@ -15797,7 +15791,7 @@ snapshots:
       '@types/estree': 1.0.8
       ajv: 6.14.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@8.1.1)
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0

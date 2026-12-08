@@ -62,7 +62,6 @@
     "@textlint/utils": "workspace:*",
     "debug": "catalog:",
     "file-entry-cache": "catalog:",
-    "glob": "catalog:",
     "optionator": "catalog:",
     "path-to-glob-pattern": "catalog:",
     "zod": "catalog:"
