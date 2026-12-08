@@ -66,13 +66,11 @@ const toPosixPath = (filePath: string): string => {
 const MINIMATCH_OPTIONS = { dot: true, nocomment: true, nonegate: true } as const;
 type PathMatcher = (posixPath: string) => boolean;
 /**
- * Create a function that tells whether a path matches a pattern.
- * The regular expression of the pattern is several times faster than `match()` for thousands of paths
+ * Create a function that tells whether a path matches a pattern
  */
 const createPathMatcher = (pattern: string): PathMatcher => {
     const minimatch = new Minimatch(pattern, MINIMATCH_OPTIONS);
-    const regExp = minimatch.makeRe();
-    return regExp ? (posixPath) => regExp.test(posixPath) : (posixPath) => minimatch.match(posixPath);
+    return (posixPath) => minimatch.match(posixPath);
 };
 // A pattern without these characters is a path
 const GLOB_CHARACTERS = /[*?[\]{}()!+@\\]/;
@@ -248,8 +246,13 @@ export const searchFiles = async (patterns: string[], options: SearchFilesOption
     // A file path is a pattern that matches the file itself
     // TODO: add pathsToGlobPatterns here
     const foundFiles = await findFiles(patterns, { cwd, skipDefaultIgnored: true });
-    const isIgnored = createIgnoreMatcher(ignoredPatterns, cwd);
-    const notIgnoredFiles = foundFiles.filter((filePath) => !isIgnored(filePath));
+    const isIgnoredByDefault = createIgnoreMatcher(DEFAULT_IGNORE_PATTERNS, cwd);
+    const isIgnoredByIgnoreFile = createIgnoreMatcher(ignoredPatterns.slice(DEFAULT_IGNORE_PATTERNS.length), cwd);
+    const notIgnoredFiles = foundFiles.filter((filePath) => {
+        // Most paths do not have the names of DEFAULT_IGNORE_PATTERNS, and looking for the names is faster than matching
+        const mayBeIgnoredByDefault = DEFAULT_IGNORE_NAMES.some((name) => filePath.includes(`/${name}`));
+        return !(mayBeIgnoredByDefault && isIgnoredByDefault(filePath)) && !isIgnoredByIgnoreFile(filePath);
+    });
     // The found paths are normalized, and only the separator differs from the one of the platform
     const files =
         path.sep === "/" ? notIgnoredFiles : notIgnoredFiles.map((filePath) => filePath.split("/").join(path.sep));

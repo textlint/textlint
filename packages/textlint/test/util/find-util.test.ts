@@ -198,6 +198,12 @@ describe("find-util", () => {
             ]);
             assert.deepStrictEqual(await search(["*.md"]), [".dot.md", "README.md"]);
             assert.deepStrictEqual(await search(["docs/sub/**"]), ["docs/sub/test.md"]);
+            // `*/**` is for the files in the directories of `docs`, not for the files in `docs`
+            assert.deepStrictEqual(await search(["docs/*/**"]), [
+                "docs/(group)/test.md",
+                "docs/.dot-dir/test.md",
+                "docs/sub/test.md"
+            ]);
             assert.deepStrictEqual(await search(["docs/.dot-dir/**", "docs/s*/**"]), [
                 "docs/.dot-dir/test.md",
                 "docs/sub/test.md"
