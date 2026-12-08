@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796562993032,
+  "lastUpdate": 1796730718785,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136919,6 +136919,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36615593590000006,
             "range": "± 0.01219328599999997",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "e619a03d93bad3a1e6fb122f6395256354f2810c",
+          "message": "refactor(textlint): search files with @secretlint/walker instead of glob\n\nReplace `glob` with `@secretlint/walker` for the file search.\nThe ignore patterns of `.textlintignore` keep the meaning that they had with glob:\nthey are matched by minimatch with the options that glob used for its `ignore` option.\n\n- Dot files are found as before\n- The directories of the default ignore patterns (.git, node_modules) are not read\n- A symbolic link to a directory is not followed by a wildcard\n- A file that has `[` and `]` in its name is found by its path\n\nRefs #2251\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgoAr7wQcqX6Xkmd9\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-08T11:50:32Z",
+          "tree_id": "152b9a0193b913c9b6b140764fbbfe63314cfb1d",
+          "url": "https://github.com/textlint/textlint/commit/e619a03d93bad3a1e6fb122f6395256354f2810c"
+        },
+        "date": 1796730705530,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.1781604299,
+            "range": "± 0.041396194000000025",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6214194523000001,
+            "range": "± 0.030056577999999945",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28796952670000003,
+            "range": "± 0.008688479999999998",
             "unit": "seconds"
           }
         ]
