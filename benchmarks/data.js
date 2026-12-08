@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796731514534,
+  "lastUpdate": 1796731976885,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137087,6 +137087,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29005107778,
             "range": "± 0.020487841000000007",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "eca6e1d36b4661b7a5754e2aa78f2aa0dce17b67",
+          "message": "fix(textlint): match paths with match() of minimatch\n\nThe regular expression of `makeRe()` takes the last `/**` of a pattern as optional,\nso `docs/*/**` found the files in `docs` too. `match()` does not.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgoAr7wQcqX6Xkmd9\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-08T12:11:31Z",
+          "tree_id": "bc05e002728d56d9083770cff010945bd0294947",
+          "url": "https://github.com/textlint/textlint/commit/eca6e1d36b4661b7a5754e2aa78f2aa0dce17b67"
+        },
+        "date": 1796731962860,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17308916422,
+            "range": "± 0.03520087300000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5972591820200001,
+            "range": "± 0.012786375999999988",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.27681232642000003,
+            "range": "± 0.016003531999999987",
             "unit": "seconds"
           }
         ]
