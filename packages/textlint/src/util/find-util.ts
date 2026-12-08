@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import debug0 from "debug";
 import path from "node:path";
 import { braceExpand, Minimatch, unescape } from "minimatch";
@@ -96,7 +96,19 @@ type SearchTargets = {
 const createSearchTargets = (patterns: string[], cwd: string): SearchTargets => {
     const paths: string[] = [];
     const directories = new Map<string, string[]>();
-    for (const pattern of patterns.flatMap((pattern) => (pattern.includes("{") ? braceExpand(pattern) : pattern))) {
+    const globPatterns: string[] = [];
+    for (const pattern of patterns) {
+        // `\` escapes a character in a pattern, and it is the separator of a path on Windows.
+        // A path of a file on Windows, like the result of `path.resolve()`, is a path and not a pattern
+        if (path.sep === "\\" && pattern.includes("\\") && existsSync(path.resolve(cwd, pattern))) {
+            paths.push(path.resolve(cwd, pattern));
+        } else if (pattern.includes("{")) {
+            globPatterns.push(...braceExpand(pattern));
+        } else {
+            globPatterns.push(pattern);
+        }
+    }
+    for (const pattern of globPatterns) {
         const segments = pattern.split("/");
         const globIndex = GLOB_CHARACTERS.test(pattern) ? segments.findIndex((segment) => hasGlobSyntax(segment)) : -1;
         if (globIndex === -1) {
@@ -176,9 +188,11 @@ const findFiles = async (
             followSymlinks: false,
             listSymlinks: true
         });
-        const prefixLength = posixDirectory.length + 1;
+        const directoryPrefix = `${posixDirectory}/`;
         for (const filePath of foundFiles) {
-            const pathFromDirectory = filePath.slice(prefixLength);
+            const pathFromDirectory = filePath.startsWith(directoryPrefix)
+                ? filePath.slice(directoryPrefix.length)
+                : toPosixPath(path.relative(directory, filePath));
             if (matchers.some((matcher) => matcher(pathFromDirectory))) {
                 files.add(filePath);
             }
