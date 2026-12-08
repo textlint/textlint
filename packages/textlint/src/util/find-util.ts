@@ -42,8 +42,50 @@ const markDotSegments = (value: string): string => {
  * - `*x`, `!(x)`, `@(x)`, ... → `{.,}*x`, `{.,}!(x)`, ...
  * - `?x` → `{?x,.x}`
  */
+/**
+ * Expand brace lists before `toDotPattern` rewrites segments: an alternative can contain "/" (`{*,**\/*}.md`).
+ * Comma lists and nesting only; a range such as `{1..3}` is left to Node.
+ */
+const expandBraces = (pattern: string): string[] => {
+    for (let start = 0; start < pattern.length; start++) {
+        if (pattern[start] === "\\") {
+            start++;
+            continue;
+        }
+        if (pattern[start] !== "{") {
+            continue;
+        }
+        let depth = 0;
+        const commas: number[] = [];
+        for (let index = start; index < pattern.length; index++) {
+            const char = pattern[index];
+            if (char === "\\") {
+                index++;
+            } else if (char === "{") {
+                depth++;
+            } else if (char === "," && depth === 1) {
+                commas.push(index);
+            } else if (char === "}") {
+                depth--;
+                if (depth > 0) {
+                    continue;
+                }
+                if (commas.length === 0) {
+                    break;
+                }
+                const bounds = [start, ...commas, index];
+                const before = pattern.slice(0, start);
+                const after = pattern.slice(index + 1);
+                return bounds
+                    .slice(0, -1)
+                    .flatMap((bound, i) => expandBraces(before + pattern.slice(bound + 1, bounds[i + 1]) + after));
+            }
+        }
+    }
+    return [pattern];
+};
 const toDotPattern = (pattern: string): string => {
-    const segments = escapeToCharacterClass(pattern).split("/");
+    const segments = pattern.split("/");
     return segments
         .map((segment, index) => {
             if (segment === "**") {
@@ -152,13 +194,16 @@ const globFiles = (patterns: string[], options: { cwd: string; ignore?: string[]
     const cwd = options.cwd;
     const ignoreMatcher = options.ignore ? createIgnoreMatcher(cwd, options.ignore) : undefined;
     const direntPath = (dirent: Dirent) => path.resolve(cwd, dirent.parentPath, dirent.name);
-    const dirents = fsGlobSync(patterns.map(toDotPattern), {
-        cwd,
-        withFileTypes: true,
-        exclude: ignoreMatcher
-            ? (dirent: Dirent) => dirent.isDirectory() && ignoreMatcher.childrenIgnored(direntPath(dirent))
-            : undefined
-    });
+    const dirents = fsGlobSync(
+        patterns.flatMap((pattern) => expandBraces(escapeToCharacterClass(pattern))).map(toDotPattern),
+        {
+            cwd,
+            withFileTypes: true,
+            exclude: ignoreMatcher
+                ? (dirent: Dirent) => dirent.isDirectory() && ignoreMatcher.childrenIgnored(direntPath(dirent))
+                : undefined
+        }
+    );
     const files = new Set<string>();
     for (const dirent of dirents) {
         const absolutePath = direntPath(dirent);
