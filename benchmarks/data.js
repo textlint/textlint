@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796730729108,
+  "lastUpdate": 1796731333757,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137003,6 +137003,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.26926879230000006,
             "range": "± 0.013430882000000033",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "254ca4705573ca62bb88489e9865a2b8e0bb94a8",
+          "message": "fix(textlint): match patterns with minimatch and use the walker to read directories\n\nThe walker split a pattern at its first segment with a wildcard and matched the rest with picomatch.\nA pattern like `docs/!(*ignore).md` then found all files under `docs`, `/README*.md` searched cwd\ninstead of the root directory, and `*.md` read all directories under cwd.\n\n- Split a pattern into the directory to search and the pattern for the path from it, and match with minimatch\n  and the options that glob used, so extglob, escapes, and character classes work as before\n- A pattern without glob syntax is a path and is checked without a search\n- A pattern for the names of one directory reads only that directory\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgoAr7wQcqX6Xkmd9\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-08T12:01:11Z",
+          "tree_id": "e27aa34211e33c941ab80cf491c63bed92ce0cdb",
+          "url": "https://github.com/textlint/textlint/commit/254ca4705573ca62bb88489e9865a2b8e0bb94a8"
+        },
+        "date": 1796731324801,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.13197471448,
+            "range": "± 0.027040067999999987",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.43198019608000005,
+            "range": "± 0.0051315579999999805",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.21123661968000002,
+            "range": "± 0.01218714500000001",
             "unit": "seconds"
           }
         ]
