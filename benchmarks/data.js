@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796731333757,
+  "lastUpdate": 1796731514534,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137045,6 +137045,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.21123661968000002,
             "range": "± 0.01218714500000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "41830805afcc9bd5ed5d9fd59e657929b8659d00",
+          "message": "fix(textlint): treat a path with backslashes of an existing file as a path on Windows\n\nA backslash escapes a character in a pattern. `scanFilePath()` and callers of `searchFiles()` pass\nthe result of `path.resolve()`, which has backslashes on Windows, so such a path is used as it is\nwhen it exists.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgoAr7wQcqX6Xkmd9\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-08T12:03:51Z",
+          "tree_id": "47baa17f64cac9f8b8a9e10b287df0a68563f7af",
+          "url": "https://github.com/textlint/textlint/commit/41830805afcc9bd5ed5d9fd59e657929b8659d00"
+        },
+        "date": 1796731501329,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18585990678000003,
+            "range": "± 0.036333269",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.61228800278,
+            "range": "± 0.033317255000000046",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29005107778,
+            "range": "± 0.020487841000000007",
             "unit": "seconds"
           }
         ]
