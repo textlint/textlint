@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
-import { statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import debug0 from "debug";
 import path from "node:path";
-import { Minimatch } from "minimatch";
+import { braceExpand, Minimatch, unescape } from "minimatch";
 import { pathToGlobPattern } from "path-to-glob-pattern";
 
 const debug = debug0("textlint:find-util");
@@ -58,21 +58,89 @@ const createIgnorePatterns = async (cwd: string, ignoreFilePath: string): Promis
         });
     }
 };
-const isDirectory = (filePath: string): boolean => {
+const toPosixPath = (filePath: string): string => {
+    return path.sep === "/" ? filePath : filePath.split(path.sep).join("/");
+};
+// glob matched patterns and ignore patterns with these options of minimatch: dot files match `*` and `**`,
+// and a leading `!` and a leading `#` are not special
+const MINIMATCH_OPTIONS = { dot: true, nocomment: true, nonegate: true } as const;
+type PathMatcher = (posixPath: string) => boolean;
+/**
+ * Create a function that tells whether a path matches a pattern.
+ * The regular expression of the pattern is several times faster than `match()` for thousands of paths
+ */
+const createPathMatcher = (pattern: string): PathMatcher => {
+    const minimatch = new Minimatch(pattern, MINIMATCH_OPTIONS);
+    const regExp = minimatch.makeRe();
+    return regExp ? (posixPath) => regExp.test(posixPath) : (posixPath) => minimatch.match(posixPath);
+};
+// A pattern without these characters is a path
+const GLOB_CHARACTERS = /[*?[\]{}()!+@\\]/;
+const hasGlobSyntax = (pattern: string): boolean => {
+    return (
+        GLOB_CHARACTERS.test(pattern) &&
+        new Minimatch(pattern, { ...MINIMATCH_OPTIONS, magicalBraces: true }).hasMagic()
+    );
+};
+type SearchTargets = {
+    // Absolute paths that patterns without glob syntax point to
+    paths: string[];
+    // Directory to search => patterns for the path of a file from the directory
+    directories: Map<string, string[]>;
+};
+/**
+ * Split patterns into the paths without glob syntax and the directories to search.
+ * `docs/**\/*.md` searches `docs` for `**\/*.md`.
+ * Braces are expanded first, so `{docs,src}/*.md` searches two directories.
+ */
+const createSearchTargets = (patterns: string[], cwd: string): SearchTargets => {
+    const paths: string[] = [];
+    const directories = new Map<string, string[]>();
+    for (const pattern of patterns.flatMap((pattern) => (pattern.includes("{") ? braceExpand(pattern) : pattern))) {
+        const segments = pattern.split("/");
+        const globIndex = GLOB_CHARACTERS.test(pattern) ? segments.findIndex((segment) => hasGlobSyntax(segment)) : -1;
+        if (globIndex === -1) {
+            paths.push(path.resolve(cwd, unescape(pattern)));
+            continue;
+        }
+        const prefix = segments.slice(0, globIndex).map((segment) => unescape(segment));
+        // "" is the root (`/*.md`) and "C:" is the root of the drive (`C:/*.md`), not a path from cwd
+        const isRoot = prefix.length === 1 && (prefix[0] === "" || /^[A-Za-z]:$/.test(prefix[0]));
+        const directory = isRoot ? path.resolve(`${prefix[0]}/`) : path.resolve(cwd, prefix.join("/"));
+        const directoryPattern = segments.slice(globIndex).join("/");
+        const directoryPatterns = directories.get(directory);
+        if (directoryPatterns) {
+            directoryPatterns.push(directoryPattern);
+        } else {
+            directories.set(directory, [directoryPattern]);
+        }
+    }
+    return { paths, directories };
+};
+const isFile = (filePath: string): boolean => {
     try {
-        return statSync(filePath).isDirectory();
+        return statSync(filePath).isFile();
     } catch {
         return false;
     }
 };
-const toPosixPath = (filePath: string): string => {
-    return path.sep === "/" ? filePath : filePath.split(path.sep).join("/");
+/**
+ * List the names of a directory that are not directories
+ */
+const listFileNames = (directory: string): string[] => {
+    try {
+        return readdirSync(directory, { withFileTypes: true })
+            .filter((entry) => !entry.isDirectory())
+            .map((entry) => entry.name);
+    } catch {
+        return [];
+    }
 };
 /**
  * Find the files that match the patterns, including dot files.
  * - A pattern that is the path of a directory finds nothing
  * - A symbolic link is in the results as it is, and the files of a linked directory are found
- *   only when the pattern has the path of the link
+ *   only when the pattern has the path of the link before its first wildcard
  * - With `skipDefaultIgnored`, the directories of DEFAULT_IGNORE_PATTERNS are not read
  * @returns absolute paths with `/` as the separator
  */
@@ -80,20 +148,43 @@ const findFiles = async (
     patterns: string[],
     { cwd, skipDefaultIgnored }: { cwd: string; skipDefaultIgnored: boolean }
 ): Promise<string[]> => {
-    const filePatterns = patterns.filter((pattern) => !isDirectory(path.resolve(cwd, pattern)));
-    if (filePatterns.length === 0) {
-        return [];
+    const { paths, directories } = createSearchTargets(patterns, cwd);
+    const files = new Set<string>();
+    for (const filePath of paths) {
+        if (isFile(filePath)) {
+            files.add(toPosixPath(filePath));
+        }
     }
-    // @secretlint/walker is an ES module
-    const { walkSync } = await import("@secretlint/walker");
-    return walkSync({
-        cwd,
-        patterns: filePatterns,
-        // These patterns have the meaning of .gitignore: a file or a directory of the name, at any depth
-        extraIgnorePatterns: skipDefaultIgnored ? DEFAULT_IGNORE_NAMES.map((name) => `**/${name}`) : [],
-        followSymlinks: false,
-        listSymlinks: true
-    });
+    for (const [directory, directoryPatterns] of directories) {
+        const posixDirectory = toPosixPath(directory).replace(/\/$/, "");
+        const matchers = directoryPatterns.map((pattern) => createPathMatcher(pattern));
+        // Patterns like `*.md` match only the names in the directory
+        if (directoryPatterns.every((pattern) => !pattern.includes("/") && !pattern.includes("**"))) {
+            for (const name of listFileNames(directory)) {
+                if (matchers.some((matcher) => matcher(name))) {
+                    files.add(`${posixDirectory}/${name}`);
+                }
+            }
+            continue;
+        }
+        // @secretlint/walker is an ES module
+        const { walkSync } = await import("@secretlint/walker");
+        const foundFiles = walkSync({
+            cwd: directory,
+            // These patterns have the meaning of .gitignore: a file or a directory of the name, at any depth
+            extraIgnorePatterns: skipDefaultIgnored ? DEFAULT_IGNORE_NAMES.map((name) => `**/${name}`) : [],
+            followSymlinks: false,
+            listSymlinks: true
+        });
+        const prefixLength = posixDirectory.length + 1;
+        for (const filePath of foundFiles) {
+            const pathFromDirectory = filePath.slice(prefixLength);
+            if (matchers.some((matcher) => matcher(pathFromDirectory))) {
+                files.add(filePath);
+            }
+        }
+    }
+    return [...files];
 };
 /**
  * Create a function that tells whether a file is ignored by the ignore patterns.
@@ -104,13 +195,13 @@ const findFiles = async (
  * @param ignorePatterns
  * @param cwd
  */
-const createIgnoreMatcher = (ignorePatterns: string[], cwd: string): ((posixFilePath: string) => boolean) => {
-    const relativeMatchers: Minimatch[] = [];
-    const absoluteMatchers: Minimatch[] = [];
+const createIgnoreMatcher = (ignorePatterns: string[], cwd: string): PathMatcher => {
+    const relativeMatchers: PathMatcher[] = [];
+    const absoluteMatchers: PathMatcher[] = [];
     for (const ignorePattern of ignorePatterns) {
         const pattern = ignorePattern.replace(/^(?:\.\/)+/, "");
         const matchers = path.isAbsolute(pattern) ? absoluteMatchers : relativeMatchers;
-        matchers.push(new Minimatch(pattern, { dot: true, nocomment: true, nonegate: true }));
+        matchers.push(createPathMatcher(pattern));
     }
     const cwdPrefix = `${toPosixPath(cwd)}/`;
     return (posixFilePath) => {
@@ -118,8 +209,8 @@ const createIgnoreMatcher = (ignorePatterns: string[], cwd: string): ((posixFile
             ? posixFilePath.slice(cwdPrefix.length)
             : toPosixPath(path.relative(cwd, posixFilePath));
         return (
-            relativeMatchers.some((matcher) => matcher.match(relativePath) || matcher.match(`${relativePath}/`)) ||
-            absoluteMatchers.some((matcher) => matcher.match(posixFilePath) || matcher.match(`${posixFilePath}/`))
+            relativeMatchers.some((matcher) => matcher(relativePath) || matcher(`${relativePath}/`)) ||
+            absoluteMatchers.some((matcher) => matcher(posixFilePath) || matcher(`${posixFilePath}/`))
         );
     };
 };
@@ -130,17 +221,21 @@ const createIgnoreMatcher = (ignorePatterns: string[], cwd: string): ((posixFile
  */
 export const searchFiles = async (patterns: string[], options: SearchFilesOptions): Promise<SearchFilesResult> => {
     const cwd = options.cwd ?? process.cwd();
+    const ignoredPatterns: string[] = [...DEFAULT_IGNORE_PATTERNS];
+
     // Only add ignore patterns if ignoreFilePath is explicitly provided
-    const ignoreFilePatterns = options.ignoreFilePath ? await createIgnorePatterns(cwd, options.ignoreFilePath) : [];
+    if (options.ignoreFilePath) {
+        const ignorePatterns = await createIgnorePatterns(cwd, options.ignoreFilePath);
+        ignoredPatterns.push(...ignorePatterns);
+    }
 
     debug("search patterns: %o", patterns);
-    debug("search ignore patterns: %o", [...DEFAULT_IGNORE_PATTERNS, ...ignoreFilePatterns]);
+    debug("search ignore patterns: %o", ignoredPatterns);
     // A file path is a pattern that matches the file itself
     // TODO: add pathsToGlobPatterns here
-    // The search skips the files of DEFAULT_IGNORE_PATTERNS, so only the patterns of the ignore file are left
     const foundFiles = await findFiles(patterns, { cwd, skipDefaultIgnored: true });
-    const isIgnored = createIgnoreMatcher(ignoreFilePatterns, cwd);
-    const notIgnoredFiles = ignoreFilePatterns.length > 0 ? foundFiles.filter((file) => !isIgnored(file)) : foundFiles;
+    const isIgnored = createIgnoreMatcher(ignoredPatterns, cwd);
+    const notIgnoredFiles = foundFiles.filter((filePath) => !isIgnored(filePath));
     // The found paths are normalized, and only the separator differs from the one of the platform
     const files =
         path.sep === "/" ? notIgnoredFiles : notIgnoredFiles.map((filePath) => filePath.split("/").join(path.sep));

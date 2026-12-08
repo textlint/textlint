@@ -197,6 +197,11 @@ describe("find-util", () => {
                 "docs/test.md"
             ]);
             assert.deepStrictEqual(await search(["*.md"]), [".dot.md", "README.md"]);
+            assert.deepStrictEqual(await search(["docs/sub/**"]), ["docs/sub/test.md"]);
+            assert.deepStrictEqual(await search(["docs/.dot-dir/**", "docs/s*/**"]), [
+                "docs/.dot-dir/test.md",
+                "docs/sub/test.md"
+            ]);
         });
         it("should not find files in node_modules and .git", async () => {
             assert.deepStrictEqual(await search(["docs/**/README.md", "README.md"]), ["README.md"]);
@@ -216,8 +221,19 @@ describe("find-util", () => {
                 "docs/test.md"
             ]);
         });
-        it("should find a file that has `[` and `]` in its name by its path", async () => {
-            assert.deepStrictEqual(await search(["docs/[id].md"]), ["docs/[id].md"]);
+        it("should find a file that has `[` and `]` in its name by a pattern that escapes them", async () => {
+            assert.deepStrictEqual(await search(["docs/\\[id\\].md"]), ["docs/[id].md"]);
+            assert.deepStrictEqual(await search(["docs/\\[id\\].md", "docs/[id].md"]), ["docs/[id].md"]);
+        });
+        it("should support extglob in patterns", async () => {
+            assert.deepStrictEqual(await search(["docs/+(test|other).md"]), ["docs/test.md"]);
+            // `!(...)` matches the names in `docs` only, not the files in its directories
+            assert.deepStrictEqual(await search(["docs/!(test).md"]), ["docs/.dot.md", "docs/[id].md"]);
+        });
+        it("should search the root directory for an absolute pattern that starts with a wildcard", async () => {
+            const result = await searchFiles(["/README-not-in-the-root-directory*.md"], { cwd });
+            assert.deepStrictEqual(result, { ok: false, errors: [{ type: "SearchFilesNoTargetFileError" }] });
+            assert.deepStrictEqual(await search([`${cwd.split(path.sep).join("/")}/*.md`]), [".dot.md", "README.md"]);
         });
         it("should support braces in patterns", async () => {
             assert.deepStrictEqual(await search(["{docs/sub,.dot-dir}/*.md"]), [
