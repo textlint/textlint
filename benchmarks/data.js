@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796730718785,
+  "lastUpdate": 1796730729108,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -136961,6 +136961,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28796952670000003,
             "range": "± 0.008688479999999998",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "fcb7cee6008a55bb461a2ffc613cb0ac2fce6160",
+          "message": "refactor(textlint): search files with node:fs globSync instead of glob (prototype)\n\nfs.globSync has no dot option, so patterns are rewritten to match dot\nnames and ignore lines are matched with path.matchesGlob on paths whose\nleading dots are replaced. Needs Node >= 22.22.1 / >= 24.13.1\n(nodejs/node#61012).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAJ9e1kwrsKrGzjyMWf\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-08T11:50:46Z",
+          "tree_id": "c96ebda5e95ae8b3f3f6dcb83a5769aae0ffe51d",
+          "url": "https://github.com/textlint/textlint/commit/fcb7cee6008a55bb461a2ffc613cb0ac2fce6160"
+        },
+        "date": 1796730715170,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.1982842223,
+            "range": "± 0.189762901",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5854614753,
+            "range": "± 0.057645792000000085",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.26926879230000006,
+            "range": "± 0.013430882000000033",
             "unit": "seconds"
           }
         ]
