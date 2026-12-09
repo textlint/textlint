@@ -48,7 +48,7 @@ catalog:
   fast-equals: "^4.0.3"
   file-entry-cache: "^10.1.4"
   glob: "^13.0.7"
-  js-yaml: "^5.5.0"
+  js-yaml: "^5.5.1"
   json5: "^2.2.3"
   lint-staged: "^16.4.0"
   mocha: "^11.8.0"
