@@ -62,7 +62,6 @@
     "@textlint/utils": "workspace:*",
     "debug": "catalog:",
     "file-entry-cache": "catalog:",
-    "glob": "catalog:",
     "optionator": "catalog:",
     "path-to-glob-pattern": "catalog:",
     "zod": "catalog:"
@@ -83,7 +82,7 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.22.1 || >=24.13.1"
   },
   "publishConfig": {
     "access": "public"
