@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796794968785,
+  "lastUpdate": 1796817493163,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137255,6 +137255,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.37346484100000005,
             "range": "± 0.009611440000000027",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "b2ac67af83e4e8c7b0d69b9f77190cdde3c2d073",
+          "message": "chore(textlint): require Node.js ^22.22.1 || >=24.13.1 for fs.globSync dot files\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgoAr7wQcqX6Xkmd9\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-09T11:56:45Z",
+          "tree_id": "1cb71fc2b4c98b92bfe22d48bef76dedd229f431",
+          "url": "https://github.com/textlint/textlint/commit/b2ac67af83e4e8c7b0d69b9f77190cdde3c2d073"
+        },
+        "date": 1796817482613,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.20907992588000002,
+            "range": "± 0.294276016",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5166254662800001,
+            "range": "± 0.012989130000000015",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24915999068000003,
+            "range": "± 0.007920573999999958",
             "unit": "seconds"
           }
         ]
