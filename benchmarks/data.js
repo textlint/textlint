@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797219419434,
+  "lastUpdate": 1797219429159,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137633,6 +137633,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.23565201231999997,
             "range": "± 0.02089054700000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9cbec55c4258ffaa39f992c1ac5db61daa8f3d20",
+          "message": "chore(deps): update node.js to v22.24.0",
+          "timestamp": "2026-12-14T03:35:58Z",
+          "tree_id": "33abec19f92dbd089205c1fb2fb06bb964dc7388",
+          "url": "https://github.com/textlint/textlint/commit/9cbec55c4258ffaa39f992c1ac5db61daa8f3d20"
+        },
+        "date": 1797219419126,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18628743970000003,
+            "range": "± 0.231429374",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.4907407687000001,
+            "range": "± 0.017624681999999947",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.2400459403,
+            "range": "± 0.010727818",
             "unit": "seconds"
           }
         ]
