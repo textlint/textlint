@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797552933554,
+  "lastUpdate": 1797612618715,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137885,6 +137885,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36638691938,
             "range": "± 0.007220106000000004",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9e1156dfd9a6b57151e5533726c9a3c0f268ca88",
+          "message": "chore(deps): update babel monorepo to ^7.29.20",
+          "timestamp": "2026-12-18T16:48:52Z",
+          "tree_id": "e1efc4348a46822a8825d04ec83ee01c54360183",
+          "url": "https://github.com/textlint/textlint/commit/9e1156dfd9a6b57151e5533726c9a3c0f268ca88"
+        },
+        "date": 1797612607382,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19300525298,
+            "range": "± 0.23366224300000005",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.53874344998,
+            "range": "± 0.08035128199999997",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.23909412278,
+            "range": "± 0.013084077",
             "unit": "seconds"
           }
         ]
