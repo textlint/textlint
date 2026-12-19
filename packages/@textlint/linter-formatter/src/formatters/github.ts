@@ -155,7 +155,7 @@ function formatter(results: TextlintResult[]) {
             appendFileSync(summaryFile, formatSummary(results), "utf8");
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            process.stderr.write(`Could not append the GitHub Actions step summary: ${message}\n`);
+            output += `::warning::Could not append the GitHub Actions step summary: ${escapeData(message)}\n`;
         }
     }
     return output;

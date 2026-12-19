@@ -5,7 +5,7 @@
 
 import formatter from "../../src/formatters/github";
 import { loadFormatter } from "../../src/index";
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as assert from "node:assert";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,12 +44,28 @@ describe("formatter:github", function () {
             assert.match(annotations, /::notice file=notes\.md/);
             assert.match(annotations, /::error file=notes\.md/);
 
-            const summary = readFileSync(summaryPath, "utf8");
-            assert.ok(summary.startsWith("## Earlier output\n\n## Textlint results"));
-            assert.ok(summary.includes("| style | 0 | 1 | 1 | 0 | 2 |"));
-            assert.ok(summary.includes("| No rule | 1 | 0 | 0 | 0 | 1 |"));
-            assert.ok(summary.includes("| All | 1 | 1 | 1 | 0 | 3 |"));
-            assert.ok(summary.includes("| Clean | 1 |"));
+            expect(readFileSync(summaryPath, "utf8")).toMatchInlineSnapshot(`
+              "## Earlier output
+
+              ## Textlint results
+
+              ### Rule violations
+
+              | Rule | Error | Warning | Info | Fixable | Total |
+              | --- | ---: | ---: | ---: | ---: | ---: |
+              | No rule | 1 | 0 | 0 | 0 | 1 |
+              | style | 0 | 1 | 1 | 0 | 2 |
+              | All | 1 | 1 | 1 | 0 | 3 |
+
+              ### Files
+
+              | State | Count |
+              | --- | ---: |
+              | Clean | 1 |
+              | With violations | 1 |
+              | Total | 2 |
+              "
+            `);
         } finally {
             rmSync(directory, { recursive: true, force: true });
         }

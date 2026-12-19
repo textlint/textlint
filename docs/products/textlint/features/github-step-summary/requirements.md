@@ -44,7 +44,7 @@ Scenario: When the append fails, the formatter reports a warning
 
 - Given: The step summary path points to an unwritable destination.
 - When: The `github` formatter formats lint results.
-- Then: It reports a warning on stderr and returns the annotations.
+- Then: It returns a GitHub Actions warning after any lint annotations.
 
 ### Apply available fixes
 
@@ -83,7 +83,7 @@ Report error, warning, info, fixable, and total counts per rule and overall. Cou
 
 #### Exceptional behavior
 
-A failed append produces a warning on stderr. The annotation output remains available to the caller.
+If the append fails, include a GitHub Actions warning in the formatter output even when there are no findings. Preserve any lint annotations.
 
 ## Data requirements
 
