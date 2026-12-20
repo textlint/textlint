@@ -30,10 +30,10 @@ export function pathsToGlobPatterns(
         cwd
     });
     return patterns.map((pattern) => {
-        // A symbolic link is kept as it is: the walker does not follow it, and does not report "not found" for it
-        const converted = lstatOrNull(path.resolve(cwd, pattern))?.isSymbolicLink()
-            ? pattern
-            : processPatterns(pattern);
+        // Only a directory becomes `dir/**/*.{ext}`.
+        // A symbolic link is kept as it is: the walker does not follow it, and does not report "not found" for it.
+        // Other arguments are kept as they are: path-to-glob-pattern normalizes them as paths, which changes a glob pattern such as `!(docs)/../*.md`
+        const converted = lstatOrNull(path.resolve(cwd, pattern))?.isDirectory() ? processPatterns(pattern) : pattern;
         // The walker reads `!` at the start of an entry as an exclusion.
         // `./` keeps an argument such as `!(README).md` or `!name.md` an entry that selects files
         return converted.startsWith("!") ? `./${converted}` : converted;

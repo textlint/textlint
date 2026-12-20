@@ -329,6 +329,20 @@ describe("find-util with a temporary directory", () => {
             assert.ok(!result.ok || result.items.length === 0, JSON.stringify(result));
         }
     );
+    it("should not normalize a glob pattern as a path", async () => {
+        writeFiles({ "README.md": "", "docs/guide.md": "" });
+        const patterns = pathsToGlobPatterns(["!(docs)/../**/*.md"], { cwd: tmpDir, extensions: [".md"] });
+        assert.deepStrictEqual(patterns, ["./!(docs)/../**/*.md"]);
+        const result = await searchFiles(patterns, { cwd: tmpDir });
+        assert.ok(!result.ok || result.items.length === 0, JSON.stringify(result));
+    });
+    it("should turn a directory into a pattern with the extensions", async () => {
+        writeFiles({ "docs/a.md": "", "docs/b.png": "" });
+        const patterns = pathsToGlobPatterns(["docs"], { cwd: tmpDir, extensions: [".md"] });
+        const result = await searchFiles(patterns, { cwd: tmpDir });
+        assert.ok(result.ok);
+        assert.deepStrictEqual(relative(result.items), [path.normalize("docs/a.md")]);
+    });
     it("should return an error when no file matches", async () => {
         writeFiles({ "a.md": "" });
         const result = await searchFiles(["**/*.txt"], { cwd: tmpDir });
