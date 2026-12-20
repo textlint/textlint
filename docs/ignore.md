@@ -8,6 +8,18 @@ textlint also does not lint files that `.gitignore` ignores.
 
 Use [textlint-filter-rule-comments](https://github.com/textlint/textlint-filter-rule-comments) to ignore parts of files.
 
+### Which files textlint ignores
+
+| Source | Read by default | How to stop reading it |
+| --- | --- | --- |
+| `.textlintignore` files in the current directory and its subdirectories | Yes | `--ignore-path <file>` reads that file instead, `--no-ignore` |
+| `.gitignore` files in the current directory and its subdirectories | Yes | `--no-gitignore`, `--no-ignore` |
+| `.git` and `node_modules` directories | Always ignored | - |
+
+A file is ignored if any of these ignores it.
+An ignored file is not linted even if you give its path to textlint, and this is not an error.
+To lint it anyway, use [`--no-ignore`](#linting-an-ignored-file).
+
 ### Ignoring Files: .textlintignore
 
 To exclude files from linting, create a `.textlintignore` file in the root of your project.
@@ -61,15 +73,6 @@ Example: the project has these two ignore files.
 
 textlint does not read `.textlintignore` files in the directories above the current directory.
 
-A file that is ignored is not linted even if you give its path to textlint, and this is not an error.
-To lint it anyway, use `--no-ignore`, which reads no ignore file (`.gitignore`, `.textlintignore`, and the file of `--ignore-path`):
-
-```sh
-textlint --no-ignore docs/draft.md
-```
-
-textlint never searches `.git` and `node_modules` directories, also with `--no-ignore`.
-
 #### `--ignore-path`
 
 You can also specify path to a file containing patterns that describes files to ignore by `--ignore-path` flag.
@@ -105,6 +108,23 @@ textlint --no-gitignore "dist/**/*.md"
 ```
 
 `--ignore-path` does not change this: textlint reads `.gitignore` files with `--ignore-path` too.
+
+### Linting an ignored file
+
+A file that `.textlintignore`, `.gitignore`, or the file of `--ignore-path` ignores is not linted even if you give its path to textlint:
+
+```sh
+# docs/draft.md is in .textlintignore: textlint lints nothing and exits with status 0
+textlint docs/draft.md
+```
+
+To lint it anyway, use `--no-ignore`. textlint then reads no ignore file:
+
+```sh
+textlint --no-ignore docs/draft.md
+```
+
+textlint never searches `.git` and `node_modules` directories, also with `--no-ignore`.
 
 ### Ignoring parts of files
 
