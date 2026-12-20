@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797770382411,
+  "lastUpdate": 1797771768817,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138431,6 +138431,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.22984986682000005,
             "range": "± 0.015347866999999987",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "dc02a00acab3e6c2f9128e6264e9d2411eddd953",
+          "message": "docs: move migration guides to docs/migrations/\n\ndocs/migration-to-v15.md is now docs/migrations/v15.md and the v17 guide\nis docs/migrations/v17.md. The old v15 URLs redirect to the new page.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T13:01:01Z",
+          "tree_id": "537e3cae530884b7bf8fb164b5320c5393cce448",
+          "url": "https://github.com/textlint/textlint/commit/dc02a00acab3e6c2f9128e6264e9d2411eddd953"
+        },
+        "date": 1797771753024,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22435064394000004,
+            "range": "± 0.04854399800000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7730523343400002,
+            "range": "± 0.020641745000000045",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.3580552107400001,
+            "range": "± 0.006990675000000002",
             "unit": "seconds"
           }
         ]
