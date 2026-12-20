@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797759999107,
+  "lastUpdate": 1797760249043,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138011,6 +138011,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.27523613204,
             "range": "± 0.016284838999999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "2e75e0584dcddd767949c319162b47760b4935e2",
+          "message": "test(textlint-scripts): run mocha with node instead of npx in the example test\n\nOn windows-latest with Node.js 24.24, `npx mocha` in examples/example-ts\nfails with \"Cannot find module ...\\examples\\mocha\\bin\\mocha.js\". The same\nfailure is in other pull requests since 2026-12-14.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T09:49:23Z",
+          "tree_id": "a5c96214cada4d4e866d02c703975ef1cd965ed7",
+          "url": "https://github.com/textlint/textlint/commit/2e75e0584dcddd767949c319162b47760b4935e2"
+        },
+        "date": 1797760236841,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18165561432000005,
+            "range": "± 0.05621268700000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59106504552,
+            "range": "± 0.02638345200000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28058663572000003,
+            "range": "± 0.012771431",
             "unit": "seconds"
           }
         ]
