@@ -33,6 +33,31 @@ A line with `/` at the start or in the middle, such as `/ignored.md` or `docs/dr
 
 textlint reads the `.textlintignore` files in the current directory and in its subdirectories.
 The rules of a `.textlintignore` file apply to its directory and below, and the rules of a deeper file are stronger.
+
+Example: the project has these two ignore files.
+
+`.textlintignore`:
+
+```
+*.draft.md
+```
+
+`docs/.textlintignore`:
+
+```
+!keep.draft.md
+/api/
+```
+
+`textlint "**/*.md"` gives these results:
+
+| File | Result |
+| --- | --- |
+| `README.md` | Linted |
+| `docs/a.draft.md` | Ignored by `*.draft.md` in `.textlintignore` |
+| `docs/keep.draft.md` | Linted: `!keep.draft.md` in `docs/.textlintignore` includes it again |
+| `docs/api/index.md` | Ignored by `/api/` in `docs/.textlintignore` (matched from `docs/`) |
+
 textlint does not read `.textlintignore` files in the directories above the current directory, and it does not read `.gitignore`.
 
 textlint never searches `.git` and `node_modules` directories.
@@ -45,9 +70,20 @@ You can also specify path to a file containing patterns that describes files to 
 When `--ignore-path` is given, textlint reads only this file instead of the `.textlintignore` files.
 Its rules are matched from the current directory.
 
+Example: `.textlintignore.dev` has these lines.
+
+```
+# Skip drafts and archived docs
+*.draft.md
+/docs/archive/
+```
+
 ```sh
 textlint --ignore-path .textlintignore.dev "docs/**/*.md"
 ```
+
+This lints `docs/**/*.md` without `*.draft.md` files and without the files in `docs/archive/`.
+The `.textlintignore` files are not read in this run.
 
 ### Ignoring parts of files
 
