@@ -333,8 +333,10 @@ describe("find-util with a temporary directory", () => {
         writeFiles({ "README.md": "", "docs/guide.md": "" });
         const patterns = pathsToGlobPatterns(["!(docs)/../**/*.md"], { cwd: tmpDir, extensions: [".md"] });
         assert.deepStrictEqual(patterns, ["./!(docs)/../**/*.md"]);
+        // The walker simplifies `!(docs)/..` to the current directory; the pattern is not an exclusion
         const result = await searchFiles(patterns, { cwd: tmpDir });
-        assert.ok(!result.ok || result.items.length === 0, JSON.stringify(result));
+        assert.ok(result.ok, JSON.stringify(result));
+        assert.deepStrictEqual(relative(result.items), ["README.md", path.join("docs", "guide.md")]);
     });
     it("should turn a directory into a pattern with the extensions", async () => {
         writeFiles({ "docs/a.md": "", "docs/b.png": "" });
