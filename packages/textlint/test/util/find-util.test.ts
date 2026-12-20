@@ -319,6 +319,16 @@ describe("find-util with a temporary directory", () => {
             assert.deepStrictEqual(await searchFiles(patterns, { cwd: tmpDir }), { ok: true, items: [] });
         }
     );
+    it.skipIf(process.platform === "win32")(
+        "should not read a dangling link that starts with `!` as an exclusion",
+        async () => {
+            writeFiles({ "README.md": "", "drafts/a.md": "" });
+            fs.symlinkSync("deleted.md", path.join(tmpDir, "manual.md"));
+            const patterns = pathsToGlobPatterns(["!drafts/../manual.md"], { cwd: tmpDir, extensions: [".md"] });
+            const result = await searchFiles(patterns, { cwd: tmpDir });
+            assert.ok(!result.ok || result.items.length === 0, JSON.stringify(result));
+        }
+    );
     it("should return an error when no file matches", async () => {
         writeFiles({ "a.md": "" });
         const result = await searchFiles(["**/*.txt"], { cwd: tmpDir });

@@ -30,17 +30,13 @@ export function pathsToGlobPatterns(
         cwd
     });
     return patterns.map((pattern) => {
-        const stats = lstatOrNull(path.resolve(cwd, pattern));
         // A symbolic link is kept as it is: the walker does not follow it, and does not report "not found" for it
-        if (stats?.isSymbolicLink()) {
-            return pattern;
-        }
+        const converted = lstatOrNull(path.resolve(cwd, pattern))?.isSymbolicLink()
+            ? pattern
+            : processPatterns(pattern);
         // The walker reads `!` at the start of an entry as an exclusion.
-        // `./` keeps a pattern such as `!(README).md` a pattern that selects files
-        if (!stats && pattern.startsWith("!")) {
-            return `./${pattern}`;
-        }
-        return processPatterns(pattern);
+        // `./` keeps an argument such as `!(README).md` or `!name.md` an entry that selects files
+        return converted.startsWith("!") ? `./${converted}` : converted;
     });
 }
 const lstatOrNull = (filePath: string): Stats | null => {
