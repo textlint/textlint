@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797761697648,
+  "lastUpdate": 1797762092084,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138263,6 +138263,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.37262583226,
             "range": "± 0.014572012999999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "a426d49e78360121a0e616d9a64f46ee36a9eee7",
+          "message": "feat(textlint): add --no-ignore to lint files that ignore files ignore\n\nAn ignored file given by its path is still skipped. `--no-ignore` reads\nno ignore file (.gitignore, .textlintignore, and --ignore-path) so such\na file can be linted on purpose.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T10:20:22Z",
+          "tree_id": "d745fefbae3ac6458a9cff1bb7af5b84f9e0c829",
+          "url": "https://github.com/textlint/textlint/commit/a426d49e78360121a0e616d9a64f46ee36a9eee7"
+        },
+        "date": 1797762082215,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14020721982,
+            "range": "± 0.02678997700000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.45675433081999994,
+            "range": "± 0.018484281999999963",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.21779416582000005,
+            "range": "± 0.007929942999999995",
             "unit": "seconds"
           }
         ]
