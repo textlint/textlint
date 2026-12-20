@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797760326164,
+  "lastUpdate": 1797760541784,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138095,6 +138095,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28723051346000006,
             "range": "± 0.016873764000000013",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "87ec494612ea1d665929aa31d98537ffdd336d9a",
+          "message": "fix(textlint): add `./` to every argument that starts with `!`\n\nA dangling link such as `!drafts/../manual.md` was passed without `./`,\nand the walker read it as an exclusion, so it walked all of cwd.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T09:53:54Z",
+          "tree_id": "110d3f7edd7249c4b359cc3d11dab917e3837bb0",
+          "url": "https://github.com/textlint/textlint/commit/87ec494612ea1d665929aa31d98537ffdd336d9a"
+        },
+        "date": 1797760526850,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22916518492000004,
+            "range": "± 0.05295314200000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.8097623971199999,
+            "range": "± 0.11786065099999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.37752033092000004,
+            "range": "± 0.03025366700000004",
             "unit": "seconds"
           }
         ]
