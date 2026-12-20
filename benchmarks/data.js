@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797612672393,
+  "lastUpdate": 1797759999107,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -137969,6 +137969,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28463083618,
             "range": "± 0.01417880399999999",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "07597cb6db5c94a0956b8724efc99447a1844da5",
+          "message": "feat(textlint): search files with @secretlint/walker\n\nReplace node-glob with @secretlint/walker in find-util.\n\nBREAKING CHANGE:\n- `.textlintignore` has the format of `.gitignore`, and textlint reads\n  `.textlintignore` files in subdirectories too\n- `--ignore-path` has no default value; when given, textlint reads only\n  that file instead of `.textlintignore` files\n- `createLinter()` gets the `ignoreFileNames` option\n- glob patterns use the syntax of Node.js `path.matchesGlob()`; letters\n  are matched with their case on every platform, `\\` is a separator,\n  and symbolic links are not followed or linted\n- `engines.node` is `>=22.18.0`\n\nRefs #2251\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T09:43:42Z",
+          "tree_id": "dbf1c7d69f27cc7fe5e7eb00449c1d4cf6f17e08",
+          "url": "https://github.com/textlint/textlint/commit/07597cb6db5c94a0956b8724efc99447a1844da5"
+        },
+        "date": 1797759986691,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19692156484000004,
+            "range": "± 0.148683492",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.55673434064,
+            "range": "± 0.014408898000000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.27523613204,
+            "range": "± 0.016284838999999995",
             "unit": "seconds"
           }
         ]
