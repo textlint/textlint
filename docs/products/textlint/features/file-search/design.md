@@ -137,4 +137,7 @@ glob gets vulnerability reports through its dependencies (#2251), and its `ignor
 
 ## Open questions
 
-None.
+Two gaps come from `@secretlint/walker` 15.0.0 and are left to a fix in the walker:
+
+- A glob that starts outside `cwd` (`../shared/**/*.md`) applies the `.textlintignore` files found under its directory, although Requirements say that ignore files do not apply outside `cwd`. A file path outside `cwd` is not affected.
+- An absolute glob whose first segment has glob characters (`/*.md`) is walked from `cwd` instead of from `/`.

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { scanFilePath, searchFiles } from "../../src/util/find-util.js";
+import { pathsToGlobPatterns, scanFilePath, searchFiles } from "../../src/util/find-util.js";
 
 const testDir = path.resolve(__dirname, "fixtures/find-util");
 const test2Dir = path.resolve(__dirname, "fixtures/(find-util)");
@@ -297,6 +297,28 @@ describe("find-util with a temporary directory", () => {
         // A symbolic link given by its path is not an error, and it is not in the results
         assert.deepStrictEqual(await searchFiles(["link.md"], { cwd: tmpDir }), { ok: true, items: [] });
     });
+    it("should return an error for no pattern", async () => {
+        writeFiles({ "a.md": "" });
+        const result = await searchFiles([], { cwd: tmpDir });
+        assert.deepStrictEqual(result, { ok: false, errors: [{ type: "SearchFilesNoTargetFileError" }] });
+    });
+    it("should read a pattern that starts with `!(` as a pattern that selects files", async () => {
+        writeFiles({ "README.md": "", "changelog.md": "", "docs/guide.md": "" });
+        const patterns = pathsToGlobPatterns(["!(README).md"], { cwd: tmpDir, extensions: [".md"] });
+        const result = await searchFiles(patterns, { cwd: tmpDir });
+        assert.ok(result.ok);
+        assert.deepStrictEqual(relative(result.items), ["changelog.md"]);
+    });
+    it.skipIf(process.platform === "win32")(
+        "should not report a symbolic link to a directory as not found",
+        async () => {
+            writeFiles({ "docs/guide.md": "" });
+            fs.symlinkSync("docs", path.join(tmpDir, "manual"));
+            const patterns = pathsToGlobPatterns(["manual"], { cwd: tmpDir, extensions: [".md"] });
+            assert.deepStrictEqual(patterns, ["manual"]);
+            assert.deepStrictEqual(await searchFiles(patterns, { cwd: tmpDir }), { ok: true, items: [] });
+        }
+    );
     it("should return an error when no file matches", async () => {
         writeFiles({ "a.md": "" });
         const result = await searchFiles(["**/*.txt"], { cwd: tmpDir });

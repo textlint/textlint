@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { lstatSync, type Stats } from "node:fs";
 import debug0 from "debug";
 import path from "node:path";
 import { pathToGlobPattern } from "path-to-glob-pattern";
@@ -23,12 +24,32 @@ export function pathsToGlobPatterns(
     patterns: string[],
     options: { extensions?: string[]; cwd?: string } = {}
 ): string[] {
+    const cwd = options.cwd || process.cwd();
     const processPatterns = pathToGlobPattern({
         extensions: options.extensions || [],
-        cwd: options.cwd || process.cwd()
+        cwd
     });
-    return patterns.map(processPatterns);
+    return patterns.map((pattern) => {
+        const stats = lstatOrNull(path.resolve(cwd, pattern));
+        // A symbolic link is kept as it is: the walker does not follow it, and does not report "not found" for it
+        if (stats?.isSymbolicLink()) {
+            return pattern;
+        }
+        // The walker reads `!` at the start of an entry as an exclusion.
+        // `./` keeps a pattern such as `!(README).md` a pattern that selects files
+        if (!stats && pattern.startsWith("!")) {
+            return `./${pattern}`;
+        }
+        return processPatterns(pattern);
+    });
 }
+const lstatOrNull = (filePath: string): Stats | null => {
+    try {
+        return lstatSync(filePath);
+    } catch {
+        return null;
+    }
+};
 export type SearchFilesOptions = {
     cwd: string;
     /**
@@ -96,6 +117,17 @@ const toPlatformPaths = (files: string[]): string[] => {
  */
 export const searchFiles = async (patterns: string[], options: SearchFilesOptions): Promise<SearchFilesResult> => {
     const cwd = options.cwd ?? process.cwd();
+    // The walker walks all of cwd for no pattern
+    if (patterns.length === 0) {
+        return {
+            ok: false,
+            errors: [
+                {
+                    type: "SearchFilesNoTargetFileError"
+                }
+            ]
+        };
+    }
     const walk = await loadWalk();
     const ignoreRules: string[][] = [DEFAULT_IGNORE_RULES];
     if (options.ignoreFilePath) {
