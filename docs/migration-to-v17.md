@@ -42,6 +42,15 @@ To lint files that `.gitignore` ignores, such as generated documents, use `--no-
 textlint --no-gitignore "dist/**/*.md"
 ```
 
+## `--no-ignore`
+
+A file that an ignore file ignores is not linted even if you give its path, and this is not an error.
+`--no-ignore` reads no ignore file (`.gitignore`, `.textlintignore`, and the file of `--ignore-path`), so you can lint such a file:
+
+```sh
+textlint --no-ignore docs/draft.md
+```
+
 ## `--ignore-path` replaces `.textlintignore`
 
 `--ignore-path` has no default value.

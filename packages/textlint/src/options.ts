@@ -33,6 +33,7 @@ export type CliOptions = {
     rulesBaseDirectory?: string;
     ignorePath?: string;
     gitignore: boolean;
+    ignore: boolean;
     // for command
     help: boolean;
     init: boolean;
@@ -82,6 +83,14 @@ export const options = optionator({
             description:
                 "Do not read .gitignore files. By default, textlint does not lint files that .gitignore files in the current directory and its subdirectories ignore.",
             example: "textlint --no-gitignore"
+        },
+        {
+            option: "ignore",
+            type: "Boolean",
+            default: "true",
+            description:
+                "Do not read any ignore file (.gitignore, .textlintignore, and --ignore-path), and lint the files that they ignore.",
+            example: "textlint --no-ignore docs/draft.md"
         },
         {
             option: "init",

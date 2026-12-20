@@ -61,9 +61,14 @@ Example: the project has these two ignore files.
 
 textlint does not read `.textlintignore` files in the directories above the current directory.
 
-textlint never searches `.git` and `node_modules` directories.
+A file that is ignored is not linted even if you give its path to textlint, and this is not an error.
+To lint it anyway, use `--no-ignore`, which reads no ignore file (`.gitignore`, `.textlintignore`, and the file of `--ignore-path`):
 
-A file that is ignored is not linted even if you give its path to textlint.
+```sh
+textlint --no-ignore docs/draft.md
+```
+
+textlint never searches `.git` and `node_modules` directories, also with `--no-ignore`.
 
 #### `--ignore-path`
 

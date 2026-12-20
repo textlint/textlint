@@ -87,6 +87,7 @@ sequenceDiagram
 - オプションなし：`{ ignoreFileNames: [".gitignore", ".textlintignore"] }`
 - `--ignore-path <file>`：`{ ignoreFilePath: <file>, ignoreFileNames: [".gitignore"] }`。このオプションにデフォルト値はない。
 - `--no-gitignore`：`ignoreFileNames` から `.gitignore` を除く。
+- `--no-ignore`：`{ ignoreFileNames: [] }` で、`--ignore-path` も読まない。`.git` と `node_modules` のデフォルトのルールだけが残る。
 
 MCP サーバーは CLI から同じオプションを受け取る。
 

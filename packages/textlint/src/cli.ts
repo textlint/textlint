@@ -67,8 +67,13 @@ const loadDescriptor = async (cliOptions: CliOptions) => {
 /**
  * - `.gitignore` files are read unless `--no-gitignore` is given
  * - `--ignore-path` reads the given file instead of the `.textlintignore` files
+ * - `--no-ignore` reads no ignore file
  */
 const toIgnoreOptions = (cliOptions: CliOptions): { ignoreFilePath?: string; ignoreFileNames: string[] } => {
+    // `--no-ignore` lints the files that ignore files ignore
+    if (cliOptions.ignore === false) {
+        return { ignoreFileNames: [] };
+    }
     const ignoreFileNames = cliOptions.gitignore === false ? [] : [GITIGNORE_FILE_NAME];
     if (cliOptions.ignorePath) {
         return { ignoreFilePath: cliOptions.ignorePath, ignoreFileNames };

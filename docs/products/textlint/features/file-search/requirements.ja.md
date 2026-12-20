@@ -91,6 +91,12 @@ textlint の利用者として、`.textlintignore` を `.gitignore` と同じよ
 - When: 利用者が `textlint --ignore-path missing-ignore .` を実行する
 - Then: textlint は無視ファイルを渡さなかったときと同じようにファイルを Lint する
 
+シナリオ：`--no-ignore` は無視ファイルが無視するファイルを Lint する
+
+- Given: `.textlintignore` に `ignored.md` があり、`.gitignore` に `dist/` がある
+- When: 利用者が `textlint --no-ignore ignored.md dist/a.md` を実行する
+- Then: textlint は両方のファイルを Lint する
+
 ### Git が無視するファイルを除く
 
 textlint の利用者として、生成した文書のような `.gitignore` が無視するファイルを textlint に除いてほしい。`.textlintignore` に同じことを書かないで済むようにするためである。
@@ -225,6 +231,10 @@ textlint の利用者として、生成した文書のような `.gitignore` が
 `.textlintignore` ファイルと同じ方法で読み、カレントディレクトリより上の `.gitignore` ファイルは読まない。
 `.gitignore` とほかの無視ファイルはそれぞれ独立に判定する。どれかが無視するファイルは無視され、1 つのファイルの `!` は、ほかのファイルが無視するファイルを再び含めない。
 `createLinter()` は `ignoreFileNames` に `.gitignore` があるときに読む。
+
+##### `--no-ignore`
+
+`--no-ignore` があるとき、CLI と MCP サーバーは無視ファイルを読まない：`.gitignore`、`.textlintignore`、`--ignore-path` のファイル。`.git` と `node_modules` は引き続き検索しない。
 
 #### 例外ケースでの振る舞い
 

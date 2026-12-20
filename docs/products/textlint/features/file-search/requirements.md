@@ -91,6 +91,12 @@ Scenario: When the file of `--ignore-path` does not exist, textlint ignores noth
 - When: The user runs `textlint --ignore-path missing-ignore .`
 - Then: textlint lints the files as if no ignore file were given
 
+Scenario: `--no-ignore` lints a file that an ignore file ignores
+
+- Given: `.textlintignore` has `ignored.md`, and `.gitignore` has `dist/`
+- When: The user runs `textlint --no-ignore ignored.md dist/a.md`
+- Then: textlint lints both files
+
 ### Leave out the files that Git ignores
 
 As a textlint user, I want textlint to leave out the files that `.gitignore` ignores, such as generated documents, so that I do not repeat them in `.textlintignore`.
@@ -225,6 +231,10 @@ Unless `--no-gitignore` is given, the CLI and the MCP server read the `.gitignor
 They are read in the same way as `.textlintignore` files, and `.gitignore` files above the current directory are not read.
 `.gitignore` and the other ignore files decide each by itself: a file is ignored if any of them ignores it, and `!` in one of them does not include again a file that another ignores.
 `createLinter()` reads them when `ignoreFileNames` has `.gitignore`.
+
+##### `--no-ignore`
+
+With `--no-ignore`, the CLI and the MCP server read no ignore file: `.gitignore`, `.textlintignore`, and the file of `--ignore-path`. `.git` and `node_modules` are still not searched.
 
 #### Exceptional behavior
 

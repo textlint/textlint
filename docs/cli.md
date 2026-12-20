@@ -38,6 +38,7 @@ Options:
   -c, --config path::String   Use configuration from this file or sharable config.
   --ignore-path path::String  Specify path to a file containing patterns that describes files to ignore. textlint reads this file instead of .textlintignore files.
   --no-gitignore              Do not read .gitignore files. By default, textlint does not lint files that .gitignore files in the current directory and its subdirectories ignore.
+  --no-ignore                 Do not read any ignore file (.gitignore, .textlintignore, and --ignore-path), and lint the files that they ignore.
   --init                      Create the config file if not existed. - default: false
   --fix                       Automatically fix problems
   --dry-run                   Enable dry-run mode for --fix. Only show result, don't change the file.

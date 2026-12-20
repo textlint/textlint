@@ -87,6 +87,7 @@ No relationship diagram is needed: the data is a list of paths and a list of rul
 - No option: `{ ignoreFileNames: [".gitignore", ".textlintignore"] }`
 - `--ignore-path <file>`: `{ ignoreFilePath: <file>, ignoreFileNames: [".gitignore"] }`. The option has no default value.
 - `--no-gitignore`: `.gitignore` is left out of `ignoreFileNames`.
+- `--no-ignore`: `{ ignoreFileNames: [] }`, and `--ignore-path` is not read. Only the default rules for `.git` and `node_modules` stay.
 
 The MCP server receives the same options from the CLI.
 
