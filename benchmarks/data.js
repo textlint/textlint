@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797760249043,
+  "lastUpdate": 1797760326164,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138053,6 +138053,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28058663572000003,
             "range": "± 0.012771431",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "aff89f73dc70be418b69908fea795afff1f47e51",
+          "message": "fix(textlint): keep `!(...)` patterns, directory symlinks, and empty patterns working with the walker\n\n- A pattern that starts with `!` and is not a path gets `./`, so the\n  walker does not read it as an exclusion (`!(README).md`)\n- A symbolic link argument is not turned into `dir/**/*.ext`, so it is\n  skipped instead of reported as \"not found\"\n- No pattern is \"not found\", instead of walking all of cwd\n- Design: note two gaps of @secretlint/walker 15.0.0\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T09:50:26Z",
+          "tree_id": "50d210cc7935c603b91f7316f3d4ba1a8e24d22c",
+          "url": "https://github.com/textlint/textlint/commit/aff89f73dc70be418b69908fea795afff1f47e51"
+        },
+        "date": 1797760312515,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22398257825999995,
+            "range": "± 0.263644563",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59883293386,
+            "range": "± 0.04793499900000009",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28723051346000006,
+            "range": "± 0.016873764000000013",
             "unit": "seconds"
           }
         ]
