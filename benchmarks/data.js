@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797763443006,
+  "lastUpdate": 1797770382411,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138389,6 +138389,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28561859804000006,
             "range": "± 0.006566787000000018",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "38c4769df39f60aa0b13cfb761f57d5a9c13f487",
+          "message": "fix(textlint): never search .git and node_modules outside cwd\n\nThe built-in .git and node_modules rules were ignore rules matched from\ncwd, so a glob such as `/ws/*/**/*.md` selected files in the\nnode_modules of a sibling project. @secretlint/walker 15.1.0 adds\n`skipDirectoryNames`, which skips these names at any depth, also outside\ncwd.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T12:38:23Z",
+          "tree_id": "ea277c3d6f5a4811b67a73d54c7a3f1de2bea757",
+          "url": "https://github.com/textlint/textlint/commit/38c4769df39f60aa0b13cfb761f57d5a9c13f487"
+        },
+        "date": 1797770372336,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19077291022,
+            "range": "± 0.24902957699999997",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.50242953602,
+            "range": "± 0.05522876900000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.22984986682000005,
+            "range": "± 0.015347866999999987",
             "unit": "seconds"
           }
         ]
