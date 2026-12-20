@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797771768817,
+  "lastUpdate": 1797771854442,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138473,6 +138473,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3580552107400001,
             "range": "± 0.006990675000000002",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "35b2149ce1b05d213c741160f40c4ad94c8ed753",
+          "message": "docs: name migration guides by from and to versions\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T13:02:29Z",
+          "tree_id": "57b02d9d38d8646401b66028f2652e406d2fa54d",
+          "url": "https://github.com/textlint/textlint/commit/35b2149ce1b05d213c741160f40c4ad94c8ed753"
+        },
+        "date": 1797771842601,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18646498802,
+            "range": "± 0.033460291",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6062128564200001,
+            "range": "± 0.028434713999999972",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28654707082,
+            "range": "± 0.013387721000000019",
             "unit": "seconds"
           }
         ]
