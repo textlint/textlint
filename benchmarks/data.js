@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797761015662,
+  "lastUpdate": 1797761697648,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138221,6 +138221,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.21819387466,
             "range": "± 0.011253934999999993",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "ab6cc315d90b2affe95eb35ddfba2e13b152375c",
+          "message": "feat(textlint): read .gitignore by default and add --no-gitignore\n\nThe CLI and the MCP server read .gitignore files in the current\ndirectory and its subdirectories (also with --ignore-path).\n`--no-gitignore` stops it. createLinter() still reads no ignore file\nby default; pass `ignoreFileNames: [\".gitignore\", \".textlintignore\"]`.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T10:13:11Z",
+          "tree_id": "026ccc8c2dcbced60a29e0a6d20e3316aa4b3db0",
+          "url": "https://github.com/textlint/textlint/commit/ab6cc315d90b2affe95eb35ddfba2e13b152375c"
+        },
+        "date": 1797761681929,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22645048166,
+            "range": "± 0.03636669000000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.77768596086,
+            "range": "± 0.04605249599999994",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.37262583226,
+            "range": "± 0.014572012999999995",
             "unit": "seconds"
           }
         ]
