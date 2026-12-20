@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797762194106,
+  "lastUpdate": 1797763443006,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138347,6 +138347,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.22324051864,
             "range": "± 0.009874923000000008",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "b113e82c0d69f85382389c14d7bd3cbf6025c80a",
+          "message": "chore(deps): update @secretlint/walker to ^15.0.1\n\nThe walker release fixes the gaps listed in the Design open questions,\nso the open questions are removed. `!(docs)/../**/*.md` now matches the\nfiles under the current directory, as the walker simplifies `..`.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T10:42:32Z",
+          "tree_id": "d85cb735389bfee7a8bb0114c1204079a9cd6b31",
+          "url": "https://github.com/textlint/textlint/commit/b113e82c0d69f85382389c14d7bd3cbf6025c80a"
+        },
+        "date": 1797763429628,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17863274503999998,
+            "range": "± 0.034119099000000014",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6055556152400001,
+            "range": "± 0.050677207",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28561859804000006,
+            "range": "± 0.006566787000000018",
             "unit": "seconds"
           }
         ]
