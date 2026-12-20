@@ -101,7 +101,7 @@ export default {
                     // Migration guides moved to docs/migrations/
                     {
                         from: ["/docs/migration-to-v15", "/docs/migration-to-v15.html"],
-                        to: "/docs/migrations/v15"
+                        to: "/docs/migrations/v14-to-v15"
                     }
                 ]
             }

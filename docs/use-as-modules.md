@@ -10,7 +10,7 @@ title: Use as Node Modules
 - If you want to load `.textlintrc` configuration, use the `textlint` package
 - If you need lower-level control without `.textlintrc`, use the `@textlint/kernel` package directly
 
-> **Note:** textlint v15.0.0 removed all deprecated legacy APIs (`textlint`, `TextLintEngine`, `TextFixEngine`, and `TextLintCore`). If you're migrating from these APIs, see the [migration guide](./migrations/v15.md).
+> **Note:** textlint v15.0.0 removed all deprecated legacy APIs (`textlint`, `TextLintEngine`, `TextFixEngine`, and `TextLintCore`). If you're migrating from these APIs, see the [migration guide](./migrations/v14-to-v15.md).
 
 ### CLI (Command Line Interface)
 
