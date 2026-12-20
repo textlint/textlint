@@ -14,10 +14,10 @@ export const DEFAULT_IGNORE_FILE_NAME = ".textlintignore";
  */
 export const GITIGNORE_FILE_NAME = ".gitignore";
 /**
- * Directories that are never searched.
- * They are rules of .gitignore, and the walker does not read these directories.
+ * Directories that are never searched, at any depth and also outside cwd.
+ * The walker does not read these directories.
  */
-const DEFAULT_IGNORE_RULES = ["**/.git", "**/node_modules"];
+const SKIP_DIRECTORY_NAMES = [".git", "node_modules"];
 
 /**
  * Convert file paths to glob patterns
@@ -129,7 +129,7 @@ export const searchFiles = async (patterns: string[], options: SearchFilesOption
         };
     }
     const walk = await loadWalk();
-    const ignoreRules: string[][] = [DEFAULT_IGNORE_RULES];
+    const ignoreRules: string[][] = [];
     if (options.ignoreFilePath) {
         ignoreRules.push(await readIgnoreRules(cwd, options.ignoreFilePath));
     }
@@ -142,7 +142,8 @@ export const searchFiles = async (patterns: string[], options: SearchFilesOption
         // textlint has found dot files such as `.github/*.md`
         dot: true,
         // A symbolic link is not followed, and it is not in the results
-        followSymlinks: false
+        followSymlinks: false,
+        skipDirectoryNames: SKIP_DIRECTORY_NAMES
     };
     const files = await walk({
         ...walkOptions,
@@ -161,7 +162,6 @@ export const searchFiles = async (patterns: string[], options: SearchFilesOption
     // It lists symbolic links without reading their targets.
     const filesWithoutIgnoreFiles = await walk({
         ...walkOptions,
-        ignoreRules: [DEFAULT_IGNORE_RULES],
         listSymlinks: true
     });
     if (filesWithoutIgnoreFiles.length !== 0) {

@@ -36,7 +36,8 @@ The walker is used with these options:
 | `patterns` | The output of step 1 | The walker reads an existing path as a path, and other entries as glob patterns |
 | `dot` | `true` | textlint has always selected dot files such as `.github/*.md` |
 | `followSymlinks` | `false` | A link must not make textlint read outside the project, and a link to a parent directory must not list the tree again |
-| `ignoreRules` | `[["**/.git", "**/node_modules"], <lines of ignoreFilePath>]` | `.git` and `node_modules` are pruned: the walker does not read them. The file of `ignoreFilePath` is matched from `cwd` |
+| `skipDirectoryNames` | `[".git", "node_modules"]` | The walker does not read these directories at any depth, also outside `cwd` and for paths given directly. As `ignoreRules`, they would be matched only from `cwd` |
+| `ignoreRules` | `[<lines of ignoreFilePath>]` | The file of `ignoreFilePath` is matched from `cwd` |
 | `ignoreFileNames` | `ignoreFileNames` of the options | The CLI passes `.gitignore` unless `--no-gitignore` is given, and `.textlintignore` unless `--ignore-path` is given. The walker decides each name by itself, so `!` in `.textlintignore` does not include again what `.gitignore` ignores |
 | `ignoreCase` | `false` (default) | The same as Git on a case-sensitive file system |
 

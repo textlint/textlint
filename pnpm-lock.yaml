@@ -55,8 +55,8 @@ catalogs:
       specifier: ^2.11.0
       version: 2.11.0
     '@secretlint/walker':
-      specifier: ^15.0.1
-      version: 15.0.1
+      specifier: ^15.1.0
+      version: 15.1.0
     '@types/debug':
       specifier: ^4.1.13
       version: 4.1.13
@@ -915,7 +915,7 @@ importers:
         version: 2.4.0
       '@secretlint/walker':
         specifier: 'catalog:'
-        version: 15.0.1
+        version: 15.1.0
       '@textlint/config-loader':
         specifier: workspace:*
         version: link:../@textlint/config-loader
@@ -3731,8 +3731,8 @@ packages:
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
 
-  '@secretlint/walker@15.0.1':
-    resolution: {integrity: sha512-D87z7IgLsBBsdSkjGeBXc2hEuTLUqLion0tR604VC5sjPse68bSv2fufvcNYtPyU57oAJBgEPmhDzaw6e3rYiw==}
+  '@secretlint/walker@15.1.0':
+    resolution: {integrity: sha512-JpDEhcQBxrB2qpOtCHcvZ3IIkpjCZX0WWeKnzRGyb4m3Fo9Yq/LPH3rEO0DS4eUwUcpDnoTQ7P1nQPAaF2oG5Q==}
     engines: {node: '>=22.18.0'}
 
   '@sideway/address@4.1.5':
@@ -13728,7 +13728,7 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@secretlint/walker@15.0.1': {}
+  '@secretlint/walker@15.1.0': {}
 
   '@sideway/address@4.1.5':
     dependencies:

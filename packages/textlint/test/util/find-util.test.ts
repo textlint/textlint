@@ -201,6 +201,19 @@ describe("find-util with a temporary directory", () => {
     afterEach(() => {
         fs.rmSync(tmpDir, { recursive: true, force: true });
     });
+    it("should leave out .git and node_modules outside cwd", async () => {
+        writeFiles({
+            "app/a.md": "",
+            "shared/guide.md": "",
+            "shared/node_modules/dep/README.md": "",
+            "shared/.git/c.md": ""
+        });
+        const appDir = path.join(tmpDir, "app");
+        const pattern = `${tmpDir.split(path.sep).join("/")}/*/**/*.md`;
+        const result = await searchFiles([pattern], { cwd: appDir });
+        assert.ok(result.ok, JSON.stringify(result));
+        assert.deepStrictEqual(relative(result.items), [path.join("app", "a.md"), path.join("shared", "guide.md")]);
+    });
     it("should find dot files and leave out .git and node_modules", async () => {
         writeFiles({
             "a.md": "",

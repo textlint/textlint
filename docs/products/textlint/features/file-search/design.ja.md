@@ -36,7 +36,8 @@ walker は次のオプションで使う。
 | `patterns` | 段階 1 の出力 | walker は存在するパスをパスとして、ほかの要素を glob パターンとして読む |
 | `dot` | `true` | textlint は `.github/*.md` のようなドットファイルを常に選んできた |
 | `followSymlinks` | `false` | リンクによってプロジェクトの外を読まないため、また親ディレクトリへのリンクで木を再び列挙しないため |
-| `ignoreRules` | `[["**/.git", "**/node_modules"], <ignoreFilePath の行>]` | `.git` と `node_modules` は枝刈りされ、walker はそれらを読まない。`ignoreFilePath` のファイルは `cwd` から照合する |
+| `skipDirectoryNames` | `[".git", "node_modules"]` | walker は、どの深さでも、`cwd` の外でも、直接渡されたパスでも、これらのディレクトリを読まない。`ignoreRules` に入れると `cwd` からしか照合されない |
+| `ignoreRules` | `[<ignoreFilePath の行>]` | `ignoreFilePath` のファイルは `cwd` から照合する |
 | `ignoreFileNames` | オプションの `ignoreFileNames` | CLI は `--no-gitignore` がない限り `.gitignore` を、`--ignore-path` がない限り `.textlintignore` を渡す。walker は名前ごとに独立に判定するので、`.textlintignore` の `!` は `.gitignore` が無視するものを再び含めない |
 | `ignoreCase` | `false`（デフォルト） | 大文字と小文字を区別するファイルシステムでの Git と同じ |
 

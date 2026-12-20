@@ -32,7 +32,7 @@ catalog:
   "@modelcontextprotocol/client": "^2.4.0"
   "@modelcontextprotocol/server": "^2.4.0"
   "@monorepo-utils/workspaces-to-typescript-project-references": "^2.11.0"
-  "@secretlint/walker": "^15.0.1"
+  "@secretlint/walker": "^15.1.0"
   "@types/debug": "^4.1.13"
   "@types/mocha": "^9.1.1"
   "@types/node": "^24.19.4"
