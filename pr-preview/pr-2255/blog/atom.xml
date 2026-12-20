@@ -560,7 +560,7 @@ This significantly reduces the codebase size and maintenance burden while provid
 <p>This fix is important for CI/CD systems and IDE integrations that use absolute paths. See <a href="https://github.com/textlint/textlint/issues/1412" target="_blank" rel="noopener noreferrer" class="">GitHub Issue #1412</a> for details.</p>
 <h2 class="anchor anchorTargetStickyNavbar_h6cq" id="migration-guide">Migration Guide<a href="https://textlint.org/textlint/pr-preview/pr-2255/blog/2025/06/22/textlint-15#migration-guide" class="hash-link" aria-label="Direct link to Migration Guide" title="Direct link to Migration Guide" translate="no">​</a></h2>
 <blockquote>
-<p><strong>📖 For detailed migration instructions with comprehensive examples, see the <a href="https://textlint.org/docs/migrations/v15" target="_blank" rel="noopener noreferrer" class="">complete migration guide</a>.</strong></p>
+<p><strong>📖 For detailed migration instructions with comprehensive examples, see the <a href="https://textlint.org/docs/migrations/v14-to-v15" target="_blank" rel="noopener noreferrer" class="">complete migration guide</a>.</strong></p>
 </blockquote>
 <h3 class="anchor anchorTargetStickyNavbar_h6cq" id="quick-reference">Quick Reference<a href="https://textlint.org/textlint/pr-preview/pr-2255/blog/2025/06/22/textlint-15#quick-reference" class="hash-link" aria-label="Direct link to Quick Reference" title="Direct link to Quick Reference" translate="no">​</a></h3>
 
@@ -648,7 +648,7 @@ This significantly reduces the codebase size and maintenance burden while provid
 <p>This fix is important for CI/CD systems and IDE integrations that use absolute paths. See <a href="https://github.com/textlint/textlint/issues/1412" target="_blank" rel="noopener noreferrer" class="">GitHub Issue #1412</a> for details.</p>
 <h2 class="anchor anchorTargetStickyNavbar_h6cq" id="resources">Resources<a href="https://textlint.org/textlint/pr-preview/pr-2255/blog/2025/06/22/textlint-15#resources" class="hash-link" aria-label="Direct link to Resources" title="Direct link to Resources" translate="no">​</a></h2>
 <ul>
-<li class=""><a href="https://textlint.org/docs/migrations/v15" target="_blank" rel="noopener noreferrer" class="">Migration Guide to v15</a> - Comprehensive migration guide with detailed examples</li>
+<li class=""><a href="https://textlint.org/docs/migrations/v14-to-v15" target="_blank" rel="noopener noreferrer" class="">Migration Guide to v15</a> - Comprehensive migration guide with detailed examples</li>
 <li class=""><a href="https://textlint.org/docs/use-as-modules.html" target="_blank" rel="noopener noreferrer" class="">New API Documentation</a> - Complete documentation for the new APIs</li>
 <li class=""><a href="https://github.com/textlint/textlint/tree/master/examples/use-as-module" target="_blank" rel="noopener noreferrer" class="">Working Example</a> - Example project using the new APIs</li>
 <li class=""><a href="https://github.com/textlint/textlint/issues" target="_blank" rel="noopener noreferrer" class="">GitHub Issues</a> - For migration support and questions</li>
