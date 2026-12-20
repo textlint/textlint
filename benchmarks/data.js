@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797762092084,
+  "lastUpdate": 1797762194106,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138305,6 +138305,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.21779416582000005,
             "range": "± 0.007929942999999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "40b41bd28aa306eef9c7d61053798af02bf86b52",
+          "message": "docs(ignore): add an overview of ignore sources and a section for linting an ignored file\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T10:21:43Z",
+          "tree_id": "94f9310d7eb422a01ddac2bd2e71791926744d7d",
+          "url": "https://github.com/textlint/textlint/commit/40b41bd28aa306eef9c7d61053798af02bf86b52"
+        },
+        "date": 1797762183113,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14096702244,
+            "range": "± 0.03418787199999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.46842442944000007,
+            "range": "± 0.02175020099999997",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.22324051864,
+            "range": "± 0.009874923000000008",
             "unit": "seconds"
           }
         ]
