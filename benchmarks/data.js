@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797760541784,
+  "lastUpdate": 1797760702045,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138137,6 +138137,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.37752033092000004,
             "range": "± 0.03025366700000004",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "cf4b624732a1bf3f44265471495321d780ace69d",
+          "message": "fix(textlint): convert only directories with path-to-glob-pattern\n\npath-to-glob-pattern normalizes every argument as a path, so a glob\npattern such as `!(docs)/../**/*.md` became `**/*.md`. Only a directory\nargument is converted now; other arguments go to the walker as they are.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEtsg4p2UiEx29z2vD\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-20T09:56:43Z",
+          "tree_id": "b9fd7484e5b74c5c990aebe09edf9013aa390b07",
+          "url": "https://github.com/textlint/textlint/commit/cf4b624732a1bf3f44265471495321d780ace69d"
+        },
+        "date": 1797760686163,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.1998455409,
+            "range": "± 0.05328022499999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6755060743000001,
+            "range": "± 0.01185236700000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.31601650130000003,
+            "range": "± 0.005374480000000015",
             "unit": "seconds"
           }
         ]
