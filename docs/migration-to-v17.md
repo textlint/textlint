@@ -1,7 +1,7 @@
 # Migration Guide to textlint v17
 
 textlint v17 searches files with [`@secretlint/walker`](https://www.npmjs.com/package/@secretlint/walker) instead of [node-glob](https://github.com/isaacs/node-glob).
-`.textlintignore` now has the format of `.gitignore`, and textlint reads `.textlintignore` files in subdirectories too.
+`.textlintignore` now has the format of `.gitignore`, textlint reads `.textlintignore` files in subdirectories too, and textlint reads `.gitignore` files by default.
 
 ## Requirements
 
@@ -30,6 +30,18 @@ textlint reads the `.textlintignore` files in the current directory and in its s
 The rules of a file apply to its directory and below, and the rules of a deeper file are stronger.
 textlint does not read `.textlintignore` files above the current directory.
 
+## textlint reads `.gitignore`
+
+textlint reads the `.gitignore` files in the current directory and in its subdirectories, and it does not lint the files that they ignore, such as `dist/` or `node_modules/`.
+This is also true when you give the path of such a file, and with `--ignore-path`.
+`.gitignore` and `.textlintignore` decide each by itself, so `!` in `.textlintignore` does not include again a file that `.gitignore` ignores.
+
+To lint files that `.gitignore` ignores, such as generated documents, use `--no-gitignore`:
+
+```sh
+textlint --no-gitignore "dist/**/*.md"
+```
+
 ## `--ignore-path` replaces `.textlintignore`
 
 `--ignore-path` has no default value.
@@ -39,13 +51,13 @@ With it, textlint reads only the given file, and its rules are matched from the 
 ## `createLinter()`: `ignoreFileNames` option
 
 `createLinter()` reads no ignore file by default, as before.
-To read the `.textlintignore` files in `cwd` and its subdirectories as the CLI does, pass `ignoreFileNames`:
+To read the `.gitignore` and `.textlintignore` files in `cwd` and its subdirectories as the CLI does, pass `ignoreFileNames`:
 
 ```js
 import { createLinter, loadTextlintrc } from "textlint";
 const linter = createLinter({
     descriptor: await loadTextlintrc(),
-    ignoreFileNames: [".textlintignore"]
+    ignoreFileNames: [".gitignore", ".textlintignore"]
 });
 const result = await linter.scanFilePath("README.md"); // "ok" or "ignored" or "error"
 ```

@@ -4,6 +4,7 @@ title: Ignoring Text
 ---
 
 Use `.textlintignore` to ignore certain files and folders completely.
+textlint also does not lint files that `.gitignore` ignores.
 
 Use [textlint-filter-rule-comments](https://github.com/textlint/textlint-filter-rule-comments) to ignore parts of files.
 
@@ -58,7 +59,7 @@ Example: the project has these two ignore files.
 | `docs/keep.draft.md` | Linted: `!keep.draft.md` in `docs/.textlintignore` includes it again |
 | `docs/api/index.md` | Ignored by `/api/` in `docs/.textlintignore` (matched from `docs/`) |
 
-textlint does not read `.textlintignore` files in the directories above the current directory, and it does not read `.gitignore`.
+textlint does not read `.textlintignore` files in the directories above the current directory.
 
 textlint never searches `.git` and `node_modules` directories.
 
@@ -84,6 +85,21 @@ textlint --ignore-path .textlintignore.dev "docs/**/*.md"
 
 This lints `docs/**/*.md` without `*.draft.md` files and without the files in `docs/archive/`.
 The `.textlintignore` files are not read in this run.
+
+### Ignoring Files: .gitignore
+
+textlint reads the `.gitignore` files in the current directory and in its subdirectories, and it does not lint the files that they ignore.
+It does not read `.gitignore` files above the current directory, `.git/info/exclude`, or the global ignore file of Git.
+
+`.gitignore` and `.textlintignore` decide each by itself: a file is ignored if either of them ignores it.
+A `!` line in `.textlintignore` does not include again a file that `.gitignore` ignores.
+To lint files that `.gitignore` ignores, such as generated documents, use `--no-gitignore`.
+
+```sh
+textlint --no-gitignore "dist/**/*.md"
+```
+
+`--ignore-path` does not change this: textlint reads `.gitignore` files with `--ignore-path` too.
 
 ### Ignoring parts of files
 

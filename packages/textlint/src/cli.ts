@@ -13,7 +13,7 @@ import { loadFixerFormatter, loadLinterFormatter } from "./formatter.js";
 import type { McpServerOptions } from "./mcp/server.js";
 import { profiler } from "@textlint/kernel";
 import { getTextlintVersion } from "./util/package-json.js";
-import { DEFAULT_IGNORE_FILE_NAME } from "./util/find-util.js";
+import { DEFAULT_IGNORE_FILE_NAME, GITIGNORE_FILE_NAME } from "./util/find-util.js";
 import {
     createProfileReport,
     formatProfileReportAsJSON,
@@ -65,13 +65,15 @@ const loadDescriptor = async (cliOptions: CliOptions) => {
  * The results are written only to --output-file.
  */
 /**
- * `--ignore-path` reads the given file instead of the `.textlintignore` files in the current directory and its subdirectories
+ * - `.gitignore` files are read unless `--no-gitignore` is given
+ * - `--ignore-path` reads the given file instead of the `.textlintignore` files
  */
-const toIgnoreOptions = (cliOptions: CliOptions): { ignoreFilePath?: string; ignoreFileNames?: string[] } => {
+const toIgnoreOptions = (cliOptions: CliOptions): { ignoreFilePath?: string; ignoreFileNames: string[] } => {
+    const ignoreFileNames = cliOptions.gitignore === false ? [] : [GITIGNORE_FILE_NAME];
     if (cliOptions.ignorePath) {
-        return { ignoreFilePath: cliOptions.ignorePath };
+        return { ignoreFilePath: cliOptions.ignorePath, ignoreFileNames };
     }
-    return { ignoreFileNames: [DEFAULT_IGNORE_FILE_NAME] };
+    return { ignoreFileNames: [...ignoreFileNames, DEFAULT_IGNORE_FILE_NAME] };
 };
 const printResultsOrSkip = (output: string, cliOptions: CliOptions): boolean => {
     if (cliOptions.profile && !cliOptions.outputFile) {

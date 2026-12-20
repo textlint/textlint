@@ -11,7 +11,7 @@ The parent Product is [textlint](../../product.md).
 ### Scope
 
 - What a file path, a directory path, and a glob pattern select
-- Ignore files: `.textlintignore` and the file of `--ignore-path`
+- Ignore files: `.textlintignore`, `.gitignore`, and the file of `--ignore-path`
 - The directories that are never searched
 - Dot files and symbolic links
 - What happens when no file is found
@@ -21,7 +21,7 @@ The parent Product is [textlint](../../product.md).
 - Which files a plugin can process (the extensions). The plugins decide it, and file search only uses the extensions to expand a directory.
 - Ignoring parts of a file. Filter rules such as `textlint-filter-rule-comments` do it.
 - `lintText()` and `fixText()`, which take text and do not search files.
-- `.gitignore`. textlint does not read it.
+- `.git/info/exclude` and the global ignore file of Git. textlint does not read them.
 
 ## User stories
 
@@ -90,6 +90,36 @@ Scenario: When the file of `--ignore-path` does not exist, textlint ignores noth
 - Given: `missing-ignore` does not exist
 - When: The user runs `textlint --ignore-path missing-ignore .`
 - Then: textlint lints the files as if no ignore file were given
+
+### Leave out the files that Git ignores
+
+As a textlint user, I want textlint to leave out the files that `.gitignore` ignores, such as generated documents, so that I do not repeat them in `.textlintignore`.
+
+**Acceptance criteria:**
+
+Scenario: textlint does not lint files that `.gitignore` ignores
+
+- Given: `.gitignore` has `dist/`, and the project has `dist/a.md` and `docs/b.md`
+- When: The user runs `textlint "**/*.md"`
+- Then: textlint lints `docs/b.md` only
+
+Scenario: `--no-gitignore` lints files that `.gitignore` ignores
+
+- Given: `.gitignore` has `dist/`, and the project has `dist/a.md`
+- When: The user runs `textlint --no-gitignore "dist/**/*.md"`
+- Then: textlint lints `dist/a.md`
+
+Scenario: `.textlintignore` does not include again a file that `.gitignore` ignores
+
+- Given: `.gitignore` has `dist/`, and `.textlintignore` has `!dist/a.md`
+- When: The user runs `textlint "**/*.md"`
+- Then: textlint does not lint `dist/a.md`
+
+Scenario: `.gitignore` is read with `--ignore-path` too
+
+- Given: `.gitignore` has `dist/`, and `custom-ignore` exists
+- When: The user runs `textlint --ignore-path custom-ignore "**/*.md"`
+- Then: textlint does not lint the files in `dist/`
 
 ### Check whether a file is ignored from a program
 
@@ -166,7 +196,7 @@ When the arguments select files and all of them are ignored or are symbolic link
 
 **Overview:** textlint leaves out the files that ignore rules ignore.
 
-**Input:** `.textlintignore` files, or the file of `--ignore-path` (`ignoreFilePath`)
+**Input:** `.gitignore` files, and `.textlintignore` files or the file of `--ignore-path` (`ignoreFilePath`)
 
 **Output:** The selected files without the ignored files
 
@@ -183,11 +213,18 @@ A file in an ignored directory is ignored, and `!` cannot include it again.
 Without `--ignore-path`, the CLI and the MCP server read the `.textlintignore` files in the current directory and in its subdirectories.
 The rules of a file apply to its directory and below, and the rules of a deeper file are stronger.
 `.textlintignore` files above the current directory are not read.
-`createLinter()` reads them when it is given `ignoreFileNames: [".textlintignore"]`, and reads none by default.
+`createLinter()` reads them when `ignoreFileNames` has `.textlintignore`, and reads no ignore file by default.
 
 ##### `--ignore-path`
 
-With `--ignore-path`, textlint reads only that file, and its rules are matched from the current directory.
+With `--ignore-path`, textlint reads only that file instead of the `.textlintignore` files, and its rules are matched from the current directory.
+
+##### `.gitignore` files
+
+Unless `--no-gitignore` is given, the CLI and the MCP server read the `.gitignore` files in the current directory and in its subdirectories, also with `--ignore-path`.
+They are read in the same way as `.textlintignore` files, and `.gitignore` files above the current directory are not read.
+`.gitignore` and the other ignore files decide each by itself: a file is ignored if any of them ignores it, and `!` in one of them does not include again a file that another ignores.
+`createLinter()` reads them when `ignoreFileNames` has `.gitignore`.
 
 #### Exceptional behavior
 

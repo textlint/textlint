@@ -10,6 +10,10 @@ const debug = debug0("textlint:find-util");
  */
 export const DEFAULT_IGNORE_FILE_NAME = ".textlintignore";
 /**
+ * The CLI reads `.gitignore` files too, unless `--no-gitignore` is given
+ */
+export const GITIGNORE_FILE_NAME = ".gitignore";
+/**
  * Directories that are never searched.
  * They are rules of .gitignore, and the walker does not read these directories.
  */

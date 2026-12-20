@@ -11,7 +11,7 @@ CLI（`textlint`）、MCP サーバー、`createLinter()`（`lintFiles()`、`fix
 ### スコープ
 
 - ファイルのパス、ディレクトリのパス、glob パターンが何を選ぶか
-- 無視ファイル：`.textlintignore` と `--ignore-path` のファイル
+- 無視ファイル：`.textlintignore`、`.gitignore`、`--ignore-path` のファイル
 - 検索しないディレクトリ
 - ドットファイルとシンボリックリンク
 - ファイルが見つからないときの振る舞い
@@ -21,7 +21,7 @@ CLI（`textlint`）、MCP サーバー、`createLinter()`（`lintFiles()`、`fix
 - プラグインが処理できるファイル（拡張子）。プラグインが決め、ファイルの検索はディレクトリを展開するためだけに拡張子を使う。
 - ファイルの一部を無視すること。`textlint-filter-rule-comments` のようなフィルタールールが行う。
 - テキストを受け取り、ファイルを検索しない `lintText()` と `fixText()`。
-- `.gitignore`。textlint は読まない。
+- `.git/info/exclude` と Git のグローバルな無視ファイル。textlint は読まない。
 
 ## ユーザーストーリー
 
@@ -90,6 +90,36 @@ textlint の利用者として、`.textlintignore` を `.gitignore` と同じよ
 - Given: `missing-ignore` が存在しない
 - When: 利用者が `textlint --ignore-path missing-ignore .` を実行する
 - Then: textlint は無視ファイルを渡さなかったときと同じようにファイルを Lint する
+
+### Git が無視するファイルを除く
+
+textlint の利用者として、生成した文書のような `.gitignore` が無視するファイルを textlint に除いてほしい。`.textlintignore` に同じことを書かないで済むようにするためである。
+
+**受け入れ条件：**
+
+シナリオ：textlint は `.gitignore` が無視するファイルを Lint しない
+
+- Given: `.gitignore` に `dist/` があり、プロジェクトに `dist/a.md` と `docs/b.md` がある
+- When: 利用者が `textlint "**/*.md"` を実行する
+- Then: textlint は `docs/b.md` だけを Lint する
+
+シナリオ：`--no-gitignore` は `.gitignore` が無視するファイルを Lint する
+
+- Given: `.gitignore` に `dist/` があり、プロジェクトに `dist/a.md` がある
+- When: 利用者が `textlint --no-gitignore "dist/**/*.md"` を実行する
+- Then: textlint は `dist/a.md` を Lint する
+
+シナリオ：`.textlintignore` は `.gitignore` が無視するファイルを再び含めない
+
+- Given: `.gitignore` に `dist/` があり、`.textlintignore` に `!dist/a.md` がある
+- When: 利用者が `textlint "**/*.md"` を実行する
+- Then: textlint は `dist/a.md` を Lint しない
+
+シナリオ：`--ignore-path` があっても `.gitignore` を読む
+
+- Given: `.gitignore` に `dist/` があり、`custom-ignore` が存在する
+- When: 利用者が `textlint --ignore-path custom-ignore "**/*.md"` を実行する
+- Then: textlint は `dist/` の中のファイルを Lint しない
 
 ### プログラムからファイルが無視されるかを調べる
 
@@ -166,7 +196,7 @@ textlint の利用者として、`.textlintignore` を `.gitignore` と同じよ
 
 **概要：** textlint は無視のルールが無視するファイルを除く。
 
-**入力：** `.textlintignore` ファイル、または `--ignore-path` のファイル（`ignoreFilePath`）
+**入力：** `.gitignore` ファイルと、`.textlintignore` ファイルまたは `--ignore-path` のファイル（`ignoreFilePath`）
 
 **出力：** 選んだファイルから無視するファイルを除いたもの
 
@@ -183,11 +213,18 @@ textlint の利用者として、`.textlintignore` を `.gitignore` と同じよ
 `--ignore-path` がないとき、CLI と MCP サーバーはカレントディレクトリとそのサブディレクトリにある `.textlintignore` ファイルを読む。
 ファイルのルールはそのディレクトリ以下に適用され、深いファイルのルールが強い。
 カレントディレクトリより上の `.textlintignore` ファイルは読まない。
-`createLinter()` は `ignoreFileNames: [".textlintignore"]` を渡されたときに読み、デフォルトでは読まない。
+`createLinter()` は `ignoreFileNames` に `.textlintignore` があるときに読み、デフォルトでは無視ファイルを読まない。
 
 ##### `--ignore-path`
 
-`--ignore-path` があるとき、textlint はそのファイルだけを読み、そのルールをカレントディレクトリから照合する。
+`--ignore-path` があるとき、textlint は `.textlintignore` ファイルの代わりにそのファイルだけを読み、そのルールをカレントディレクトリから照合する。
+
+##### `.gitignore` ファイル
+
+`--no-gitignore` がない限り、CLI と MCP サーバーはカレントディレクトリとそのサブディレクトリにある `.gitignore` ファイルを読む。`--ignore-path` があるときも読む。
+`.textlintignore` ファイルと同じ方法で読み、カレントディレクトリより上の `.gitignore` ファイルは読まない。
+`.gitignore` とほかの無視ファイルはそれぞれ独立に判定する。どれかが無視するファイルは無視され、1 つのファイルの `!` は、ほかのファイルが無視するファイルを再び含めない。
+`createLinter()` は `ignoreFileNames` に `.gitignore` があるときに読む。
 
 #### 例外ケースでの振る舞い
 

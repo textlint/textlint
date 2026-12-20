@@ -37,7 +37,7 @@ walker は次のオプションで使う。
 | `dot` | `true` | textlint は `.github/*.md` のようなドットファイルを常に選んできた |
 | `followSymlinks` | `false` | リンクによってプロジェクトの外を読まないため、また親ディレクトリへのリンクで木を再び列挙しないため |
 | `ignoreRules` | `[["**/.git", "**/node_modules"], <ignoreFilePath の行>]` | `.git` と `node_modules` は枝刈りされ、walker はそれらを読まない。`ignoreFilePath` のファイルは `cwd` から照合する |
-| `ignoreFileNames` | オプションの `ignoreFileNames` | CLI は `--ignore-path` がないとき `[".textlintignore"]` を渡す |
+| `ignoreFileNames` | オプションの `ignoreFileNames` | CLI は `--no-gitignore` がない限り `.gitignore` を、`--ignore-path` がない限り `.textlintignore` を渡す。walker は名前ごとに独立に判定するので、`.textlintignore` の `!` は `.gitignore` が無視するものを再び含めない |
 | `ignoreCase` | `false`（デフォルト） | 大文字と小文字を区別するファイルシステムでの Git と同じ |
 
 walker は `/` で区切った絶対パスを返す。Windows では `searchFiles()` が `path.normalize()` で変換するので、結果はこれまでどおりプラットフォームの形式を持つ。
@@ -52,7 +52,7 @@ sequenceDiagram
     participant Linter as createLinter
     participant Find as find-util
     participant Walker as @secretlint/walker
-    CLI->>Linter: ignoreFilePath (--ignore-path) または ignoreFileNames [".textlintignore"]
+    CLI->>Linter: ignoreFileNames [".gitignore", ".textlintignore"]、または ignoreFilePath (--ignore-path) と [".gitignore"]
     Linter->>Find: pathsToGlobPatterns(args, extensions)
     Linter->>Find: searchFiles(patterns, { cwd, ignoreFilePath, ignoreFileNames })
     Find->>Find: ignoreFilePath のファイルを読む
@@ -84,8 +84,9 @@ sequenceDiagram
 
 ### CLI
 
-- `--ignore-path` なし：`{ ignoreFileNames: [".textlintignore"] }`
-- `--ignore-path <file>`：`{ ignoreFilePath: <file> }`。このオプションにデフォルト値はない。
+- オプションなし：`{ ignoreFileNames: [".gitignore", ".textlintignore"] }`
+- `--ignore-path <file>`：`{ ignoreFilePath: <file>, ignoreFileNames: [".gitignore"] }`。このオプションにデフォルト値はない。
+- `--no-gitignore`：`ignoreFileNames` から `.gitignore` を除く。
 
 MCP サーバーは CLI から同じオプションを受け取る。
 
@@ -118,7 +119,7 @@ MCP サーバーは CLI から同じオプションを受け取る。
 
 ## デプロイに関する特記事項
 
-これはメジャーバージョンの破壊的変更である。`.textlintignore` の行の意味が変わり、サブディレクトリの `.textlintignore` ファイルを読み、`--ignore-path` はそれらを置き換え、`engines.node` は `>=22.18.0`（`@secretlint/walker` が必要とする）になる。移行ガイドが変更を説明する。
+これはメジャーバージョンの破壊的変更である。`.textlintignore` の行の意味が変わり、サブディレクトリの `.textlintignore` ファイルを読み、`--ignore-path` はそれらを置き換え、デフォルトで `.gitignore` ファイルを読み（`--no-gitignore` で止める）、`engines.node` は `>=22.18.0`（`@secretlint/walker` が必要とする）になる。移行ガイドが変更を説明する。
 
 ## 検討した代替手段
 
@@ -130,6 +131,12 @@ MCP サーバーは CLI から同じオプションを受け取る。
 
 `.textlintignore` の行の意味（`cwd` からの glob パターン）と glob の構文を保てるが、`minimatch` と、node-glob の方法で無視パターンを照合するコードが加わる。
 textlint はどのみちメジャーバージョンで変わるので、`.textlintignore` は利用者が知っている `.gitignore` の意味を持ち、walker 自身の照合を使う。
+
+### デフォルトでは `.gitignore` を読まない
+
+ESLint、Biome、markdownlint-cli2 は利用者が有効にしたときだけ `.gitignore` を読み、Prettier、oxlint、Ruff はデフォルトで読む。
+textlint はどのみちメジャーバージョンで変わり、walker を共有する secretlint はデフォルトで `.gitignore` を読み、`--no-gitignore` を持つ。
+読めば `dist/` のような生成した文書を `.textlintignore` なしで除けるので textlint は読み、無視されたファイルを Lint する利用者には `--no-gitignore` を用意する。
 
 ### node-glob を使い続ける
 

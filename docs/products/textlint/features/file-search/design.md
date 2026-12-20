@@ -37,7 +37,7 @@ The walker is used with these options:
 | `dot` | `true` | textlint has always selected dot files such as `.github/*.md` |
 | `followSymlinks` | `false` | A link must not make textlint read outside the project, and a link to a parent directory must not list the tree again |
 | `ignoreRules` | `[["**/.git", "**/node_modules"], <lines of ignoreFilePath>]` | `.git` and `node_modules` are pruned: the walker does not read them. The file of `ignoreFilePath` is matched from `cwd` |
-| `ignoreFileNames` | `ignoreFileNames` of the options | The CLI passes `[".textlintignore"]` when `--ignore-path` is not given |
+| `ignoreFileNames` | `ignoreFileNames` of the options | The CLI passes `.gitignore` unless `--no-gitignore` is given, and `.textlintignore` unless `--ignore-path` is given. The walker decides each name by itself, so `!` in `.textlintignore` does not include again what `.gitignore` ignores |
 | `ignoreCase` | `false` (default) | The same as Git on a case-sensitive file system |
 
 The walker returns absolute paths with `/`. On Windows, `searchFiles()` converts them with `path.normalize()`, so the results have the form of the platform as before.
@@ -52,7 +52,7 @@ sequenceDiagram
     participant Linter as createLinter
     participant Find as find-util
     participant Walker as @secretlint/walker
-    CLI->>Linter: ignoreFilePath (--ignore-path) or ignoreFileNames [".textlintignore"]
+    CLI->>Linter: ignoreFileNames [".gitignore", ".textlintignore"], or ignoreFilePath (--ignore-path) with [".gitignore"]
     Linter->>Find: pathsToGlobPatterns(args, extensions)
     Linter->>Find: searchFiles(patterns, { cwd, ignoreFilePath, ignoreFileNames })
     Find->>Find: read the file of ignoreFilePath
@@ -84,8 +84,9 @@ No relationship diagram is needed: the data is a list of paths and a list of rul
 
 ### CLI
 
-- No `--ignore-path`: `{ ignoreFileNames: [".textlintignore"] }`
-- `--ignore-path <file>`: `{ ignoreFilePath: <file> }`. The option has no default value.
+- No option: `{ ignoreFileNames: [".gitignore", ".textlintignore"] }`
+- `--ignore-path <file>`: `{ ignoreFilePath: <file>, ignoreFileNames: [".gitignore"] }`. The option has no default value.
+- `--no-gitignore`: `.gitignore` is left out of `ignoreFileNames`.
 
 The MCP server receives the same options from the CLI.
 
@@ -118,7 +119,7 @@ None. File search reads only what the user running textlint can read.
 
 ## Deployment notes
 
-This is a breaking change of a major version: the meaning of `.textlintignore` lines changes, `.textlintignore` files in subdirectories are read, `--ignore-path` replaces them, and `engines.node` becomes `>=22.18.0` (required by `@secretlint/walker`). The migration guide describes the changes.
+This is a breaking change of a major version: the meaning of `.textlintignore` lines changes, `.textlintignore` files in subdirectories are read, `--ignore-path` replaces them, `.gitignore` files are read by default (`--no-gitignore` to stop), and `engines.node` becomes `>=22.18.0` (required by `@secretlint/walker`). The migration guide describes the changes.
 
 ## Alternatives considered
 
@@ -130,6 +131,12 @@ It has no dependency, but it has no `dot` option. Emulating `dot: true` by rewri
 
 It keeps the meaning of `.textlintignore` lines (glob patterns from `cwd`) and the syntax of glob, but it adds `minimatch` and code that matches ignore patterns in the way of node-glob.
 textlint changes in a major version anyway, so `.textlintignore` takes the meaning of `.gitignore`, which users know, and the walker's own matcher is used.
+
+### Not reading `.gitignore` by default
+
+ESLint, Biome, and markdownlint-cli2 read `.gitignore` only when a user enables it, and Prettier, oxlint, and Ruff read it by default.
+textlint changes in a major version anyway, and secretlint, which shares the walker, reads `.gitignore` by default with `--no-gitignore`.
+Reading it leaves out generated documents such as `dist/` without a `.textlintignore`, so textlint reads it, and `--no-gitignore` serves the users who lint ignored files.
 
 ### Keeping node-glob
 
