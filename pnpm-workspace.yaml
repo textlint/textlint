@@ -32,6 +32,7 @@ catalog:
   "@modelcontextprotocol/client": "^2.4.0"
   "@modelcontextprotocol/server": "^2.4.0"
   "@monorepo-utils/workspaces-to-typescript-project-references": "^2.11.0"
+  "@secretlint/walker": "^15.0.0"
   "@types/debug": "^4.1.13"
   "@types/mocha": "^9.1.1"
   "@types/node": "^24.19.4"
@@ -47,7 +48,6 @@ catalog:
   expected-exit-status: "^1.0.2"
   fast-equals: "^4.0.3"
   file-entry-cache: "^10.1.4"
-  glob: "^13.0.7"
   js-yaml: "^5.5.0"
   json5: "^2.2.3"
   lint-staged: "^16.4.0"
@@ -100,7 +100,9 @@ cleanupUnusedCatalogs: true
 # https://pnpm.io/settings#minimumreleaseage
 minimumReleaseAge: 4320
 # Exclude textlint's own packages from the delay since we publish them.
+# @secretlint/walker is published by the same maintainer.
 minimumReleaseAgeExclude:
+  - "@secretlint/walker"
   - "@textlint/*"
   - textlint
   - "textlint-*"

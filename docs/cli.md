@@ -36,7 +36,7 @@ $ textlint [options] file.md [file|dir|glob*]
 Options:
   -h, --help                  Show help.
   -c, --config path::String   Use configuration from this file or sharable config.
-  --ignore-path path::String  Specify path to a file containing patterns that describes files to ignore. - default: .textlintignore
+  --ignore-path path::String  Specify path to a file containing patterns that describes files to ignore. textlint reads this file instead of .textlintignore files.
   --init                      Create the config file if not existed. - default: false
   --fix                       Automatically fix problems
   --dry-run                   Enable dry-run mode for --fix. Only show result, don't change the file.

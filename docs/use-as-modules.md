@@ -43,6 +43,7 @@ The modern textlint API provides these core functions:
 
 - **Virtual File Paths**: The `filePath` parameter in `lintText()` and `fixText()` doesn't need to be a real file. It should hint at the content type (e.g., `document.md` for Markdown content).
 - **Immutable Operations**: `fixFiles()` and `fixText()` return fix results but don't modify files directly.
+- **Ignore Files**: `lintFiles()`, `fixFiles()`, and `scanFilePath()` leave out ignored files. `createLinter()` reads no ignore file by default. Pass `ignoreFileNames: [".textlintignore"]` to read the `.textlintignore` files in `cwd` and its subdirectories as the CLI does, or `ignoreFilePath` to read one ignore file. The rules have the format of `.gitignore`. See [Ignoring Text](./ignore.md).
 
 ## Examples
 
@@ -151,7 +152,9 @@ console.log(availableExtensions); // => [".md", ".txt"]
 import { createLinter, loadTextlintrc } from "textlint";
 const textlintrcDescriptor = await loadTextlintrc();
 const linter = createLinter({
-    descriptor: textlintrcDescriptor
+    descriptor: textlintrcDescriptor,
+    // Read .textlintignore files in the current directory and its subdirectories, like the CLI
+    ignoreFileNames: [".textlintignore"]
 });
 const result = await linter.scanFilePath("README.md");
 // result.status is "ok" or "ignored" or "error"

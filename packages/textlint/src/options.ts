@@ -31,7 +31,7 @@ export type CliOptions = {
     // custom node_module directory
     // textlint load modules(rules/presets/plugins) from the base directory.
     rulesBaseDirectory?: string;
-    ignorePath: string;
+    ignorePath?: string;
     // for command
     help: boolean;
     init: boolean;
@@ -70,8 +70,8 @@ export const options = optionator({
         {
             option: "ignore-path",
             type: "path::String",
-            description: "Specify path to a file containing patterns that describes files to ignore.",
-            default: path.resolve(process.cwd(), ".textlintignore"),
+            description:
+                "Specify path to a file containing patterns that describes files to ignore. textlint reads this file instead of .textlintignore files.",
             example: "--ignore-path /path/to/.textlintignore"
         },
         {

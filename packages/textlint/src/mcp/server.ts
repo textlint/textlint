@@ -17,7 +17,8 @@ type TextlintMcpErrorType = "lintFile_error" | "lintText_error" | "fixFiles_erro
 export type McpServerOptions = {
     configFilePath?: string; // Config file path
     node_modulesDir?: string; // Custom node_modules directory
-    ignoreFilePath?: string; // .textlintignore file path
+    ignoreFilePath?: string; // ignore file path
+    ignoreFileNames?: string[]; // names of ignore files read in cwd and its subdirectories, e.g. [".textlintignore"]
     quiet?: boolean; // Report errors only
     debug?: boolean; // Enable debug logging
     cwd?: string; // Current working directory
@@ -36,6 +37,7 @@ const makeLinterOptions = async (options: McpServerOptions = {}): Promise<Create
     return {
         descriptor,
         ignoreFilePath: options.ignoreFilePath,
+        ignoreFileNames: options.ignoreFileNames,
         quiet: options.quiet,
         cwd: options.cwd
     };

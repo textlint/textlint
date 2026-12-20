@@ -13,6 +13,7 @@ import { loadFixerFormatter, loadLinterFormatter } from "./formatter.js";
 import type { McpServerOptions } from "./mcp/server.js";
 import { profiler } from "@textlint/kernel";
 import { getTextlintVersion } from "./util/package-json.js";
+import { DEFAULT_IGNORE_FILE_NAME } from "./util/find-util.js";
 import {
     createProfileReport,
     formatProfileReportAsJSON,
@@ -63,6 +64,15 @@ const loadDescriptor = async (cliOptions: CliOptions) => {
  * With --profile, the standard output has the summary of the profile instead of the results.
  * The results are written only to --output-file.
  */
+/**
+ * `--ignore-path` reads the given file instead of the `.textlintignore` files in the current directory and its subdirectories
+ */
+const toIgnoreOptions = (cliOptions: CliOptions): { ignoreFilePath?: string; ignoreFileNames?: string[] } => {
+    if (cliOptions.ignorePath) {
+        return { ignoreFilePath: cliOptions.ignorePath };
+    }
+    return { ignoreFileNames: [DEFAULT_IGNORE_FILE_NAME] };
+};
 const printResultsOrSkip = (output: string, cliOptions: CliOptions): boolean => {
     if (cliOptions.profile && !cliOptions.outputFile) {
         return true;
@@ -123,7 +133,7 @@ export const cli = {
             const mcpOptions: McpServerOptions = {
                 configFilePath: currentOptions.config,
                 node_modulesDir: currentOptions.rulesBaseDirectory,
-                ignoreFilePath: currentOptions.ignorePath,
+                ...toIgnoreOptions(currentOptions),
                 quiet: currentOptions.quiet,
                 debug: currentOptions.debug,
                 cwd: process.cwd()
@@ -206,7 +216,7 @@ export const cli = {
             cacheLocation: cliOptions.cacheLocation,
             cacheStrategy: cliOptions.cacheStrategy,
             quiet: cliOptions.quiet,
-            ignoreFilePath: cliOptions.ignorePath,
+            ...toIgnoreOptions(cliOptions),
             descriptor
         });
 
