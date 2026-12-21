@@ -132,6 +132,11 @@ is equal to
 }
 ```
 
+### Local rules
+
+If you want to use a rule that is not published to npm, create the rule as a package in your repository.
+See [Using Local Rules](./local-rule.md).
+
 ### Severity config of rules
 
 - `severity`: `"<warning|error|info>"` - Default: "error"
