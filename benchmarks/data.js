@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797854025389,
+  "lastUpdate": 1797854133685,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -139943,6 +139943,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.23367464102,
             "range": "± 0.006615366000000011",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "62bb4b6a844e7b4e099893e9b707c6f829dfe45e",
+          "message": "chore(deps): update dependency @types/react to ^18.3.33",
+          "timestamp": "2026-12-21T11:53:20Z",
+          "tree_id": "dc2a0b5b6a92d3154c53e40fb73e6b9d73c7a124",
+          "url": "https://github.com/textlint/textlint/commit/62bb4b6a844e7b4e099893e9b707c6f829dfe45e"
+        },
+        "date": 1797854120269,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18082851794000002,
+            "range": "± 0.03374469599999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6042621309399998,
+            "range": "± 0.013325465999999953",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29281451234,
+            "range": "± 0.012061193999999997",
             "unit": "seconds"
           }
         ]
