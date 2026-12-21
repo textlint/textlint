@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797853885643,
+  "lastUpdate": 1797853962448,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -139859,6 +139859,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28349545000000004,
             "range": "± 0.011040644000000044",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "zln1905391059@163.com",
+            "name": "Langning Zhang",
+            "username": "Boulea7"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a45253a5ad1dfec2282b67ebcfcab0bf08e9f27a",
+          "message": "feat(textlint): append a GitHub Actions step summary (#2249)\n\nAdd a Markdown summary when `--format github` runs with\n`GITHUB_STEP_SUMMARY` set. It shows violations by rule and severity, the\nnumber of fixes available, and the counts of clean files and files with\nviolations. The CLI still emits GitHub annotations through the selected\noutput destination and returns the lint status.\n\nI compared the built CLI with textlint 16.1.4 using three published\nrules on two Markdown files. The new summary reports one error, one\nwarning, one info message, and two fixable findings, with the same\nannotation bytes. The 213 package tests and the specification lint pass.\n\nAI assistance was used to implement and verify this change.\n\nCloses #2105.\n\n---------\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-21T11:51:27Z",
+          "tree_id": "c07981e7330f7f824437b4d943666b6e75a8772d",
+          "url": "https://github.com/textlint/textlint/commit/a45253a5ad1dfec2282b67ebcfcab0bf08e9f27a"
+        },
+        "date": 1797853951119,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14615539798000002,
+            "range": "± 0.031909911999999985",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.47813576618000003,
+            "range": "± 0.007093744999999985",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.23099971198000002,
+            "range": "± 0.0018435769999999851",
             "unit": "seconds"
           }
         ]
