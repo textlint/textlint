@@ -1,11 +1,222 @@
 import fs from "node:fs/promises";
+import { globSync as fsGlobSync, statSync, type Dirent } from "node:fs";
 import debug0 from "debug";
 import path from "node:path";
-import { globSync } from "glob";
 import { pathToGlobPattern } from "path-to-glob-pattern";
 
 const debug = debug0("textlint:find-util");
 const DEFAULT_IGNORE_PATTERNS = ["**/.git/**", "**/node_modules/**"];
+
+/**
+ * `fs.globSync` and `path.matchesGlob` have no `dot` option: `*`, `?` and `**` do not match names that start with ".".
+ * textlint has always matched them (node-glob `dot: true`), so this file emulates it.
+ *
+ * Search: each pattern is rewritten so that Node matches dot names explicitly
+ * (see `toDotPattern`). Node finds dot files under a globstar only since v22.22.1 / v24.13.1 (nodejs/node#61012).
+ *
+ * Ignore: a leading "." of each segment is replaced with a private-use character in both the path
+ * and the pattern, so `*`, `?` and `**` match the replaced names as node-glob does with `dot: true`.
+ */
+const DOT_MARK = "\u{E000}";
+const EXTGLOB_START = /^[!@+*?]\(/;
+/**
+ * node-glob treats `\x` as an escaped `x`, and Node does not on Windows.
+ * Write an escaped character as a character class. On Windows `\` stays a path separator.
+ */
+const escapeToCharacterClass = (pattern: string): string => {
+    if (process.platform === "win32") {
+        return pattern;
+    }
+    return pattern.replace(/\\(.)/g, (_, char: string) => (char === "]" ? "]" : `[${char}]`));
+};
+const markDotSegments = (value: string): string => {
+    return value
+        .split("/")
+        .map((segment) =>
+            segment.startsWith(".") && segment !== "." && segment !== ".." ? DOT_MARK + segment.slice(1) : segment
+        )
+        .join("/");
+};
+/**
+ * - `**` → `{**,**\/.*\/**}` (and `**\/.*` when it is the last segment)
+ * - `*x`, `!(x)`, `@(x)`, ... → `{.,}*x`, `{.,}!(x)`, ...
+ * - `?x` → `{?x,.x}`
+ */
+/**
+ * Expand brace lists before `toDotPattern` rewrites segments: an alternative can contain "/" (`{*,**\/*}.md`).
+ * Comma lists and nesting only; a range such as `{1..3}` is left to Node.
+ */
+const expandBraces = (pattern: string): string[] => {
+    for (let start = 0; start < pattern.length; start++) {
+        if (pattern[start] === "\\") {
+            start++;
+            continue;
+        }
+        if (pattern[start] !== "{") {
+            continue;
+        }
+        let depth = 0;
+        const commas: number[] = [];
+        for (let index = start; index < pattern.length; index++) {
+            const char = pattern[index];
+            if (char === "\\") {
+                index++;
+            } else if (char === "{") {
+                depth++;
+            } else if (char === "," && depth === 1) {
+                commas.push(index);
+            } else if (char === "}") {
+                depth--;
+                if (depth > 0) {
+                    continue;
+                }
+                if (commas.length === 0) {
+                    break;
+                }
+                const bounds = [start, ...commas, index];
+                const before = pattern.slice(0, start);
+                const after = pattern.slice(index + 1);
+                return bounds
+                    .slice(0, -1)
+                    .flatMap((bound, i) => expandBraces(before + pattern.slice(bound + 1, bounds[i + 1]) + after));
+            }
+        }
+    }
+    return [pattern];
+};
+const toDotPattern = (pattern: string): string => {
+    const segments = pattern.split("/");
+    return segments
+        .map((segment, index) => {
+            if (segment === "**") {
+                return index === segments.length - 1 ? "{**,**/.*/**,**/.*}" : "{**,**/.*/**}";
+            }
+            if (segment.startsWith("*") || EXTGLOB_START.test(segment)) {
+                return `{.,}${segment}`;
+            }
+            if (segment.startsWith("?")) {
+                return `{${segment},.${segment.slice(1)}}`;
+            }
+            return segment;
+        })
+        .join("/");
+};
+const toPosixPath = (filePath: string): string => filePath.split(path.sep).join("/");
+const IS_CASE_INSENSITIVE = process.platform === "darwin" || process.platform === "win32";
+const normalizeName = (name: string): string => (IS_CASE_INSENSITIVE ? name.toLowerCase() : name);
+const GLOB_MAGIC = /[*?[\]{}()!@+]/;
+/**
+ * Return the last segment of the pattern if it is a literal name.
+ * The ignore matcher calls `path.matchesGlob` only for paths that contain the name.
+ */
+const lastLiteralSegment = (pattern: string): string | undefined => {
+    const last = pattern
+        .split("/")
+        .filter((segment) => segment !== "")
+        .at(-1);
+    return last !== undefined && !GLOB_MAGIC.test(last) ? normalizeName(last) : undefined;
+};
+type IgnoreMatcher = {
+    // the file is ignored
+    ignored: (absolutePath: string) => boolean;
+    // the files in the directory are ignored
+    childrenIgnored: (absolutePath: string) => boolean;
+};
+/**
+ * Same rules as node-glob's Ignore:
+ * a relative pattern matches the path relative to cwd, an absolute pattern matches the absolute path,
+ * and a pattern that ends with `/**` ignores the directory and its children.
+ */
+const createIgnoreMatcher = (cwd: string, ignorePatterns: string[]): IgnoreMatcher => {
+    const patterns = ignorePatterns.map((pattern) => {
+        const normalized = escapeToCharacterClass(pattern).replace(/^(\.\/)+/, "");
+        const marked = markDotSegments(normalized);
+        const children = normalized.endsWith("/**");
+        return {
+            absolute: path.isAbsolute(normalized),
+            children,
+            pattern: marked,
+            literal: lastLiteralSegment(children ? marked.slice(0, -3) : marked)
+        };
+    });
+    const childrenPatterns = patterns.filter((pattern) => pattern.children);
+    const toTarget = (absolutePath: string, absolute: boolean): string => {
+        const target = absolute ? absolutePath : path.relative(cwd, absolutePath) || ".";
+        return markDotSegments(toPosixPath(target));
+    };
+    const markedName = (absolutePath: string): string => normalizeName(markDotSegments(path.basename(absolutePath)));
+    return {
+        ignored(absolutePath) {
+            const name = markedName(absolutePath);
+            let segments: Set<string> | undefined;
+            return patterns.some(({ absolute, children, pattern, literal }) => {
+                if (literal !== undefined) {
+                    if (children) {
+                        // `x/**` matches the files under a directory named x.
+                        // fs.globSync does not always prune the directory (e.g. a pattern that is a file path)
+                        segments ??= new Set(normalizeName(markDotSegments(toPosixPath(absolutePath))).split("/"));
+                        if (!segments.has(literal)) {
+                            return false;
+                        }
+                    } else if (literal !== name) {
+                        return false;
+                    }
+                }
+                const target = toTarget(absolutePath, absolute);
+                return path.matchesGlob(target, pattern) || path.matchesGlob(`${target}/`, pattern);
+            });
+        },
+        childrenIgnored(absolutePath) {
+            const name = markedName(absolutePath);
+            return childrenPatterns.some(({ absolute, pattern, literal }) => {
+                if (literal !== undefined && literal !== name) {
+                    return false;
+                }
+                return path.matchesGlob(`${toTarget(absolutePath, absolute)}/`, pattern);
+            });
+        }
+    };
+};
+const isFile = (dirent: Dirent, absolutePath: string): boolean => {
+    if (dirent.isFile()) {
+        return true;
+    }
+    if (dirent.isSymbolicLink()) {
+        return statSync(absolutePath, { throwIfNoEntry: false })?.isFile() ?? false;
+    }
+    return false;
+};
+/**
+ * Find files with `fs.globSync`.
+ * Behaves like node-glob's `globSync(patterns, { cwd, absolute: true, nodir: true, dot: true, ignore })`.
+ */
+const globFiles = (patterns: string[], options: { cwd: string; ignore?: string[] }): string[] => {
+    const cwd = options.cwd;
+    const ignoreMatcher = options.ignore ? createIgnoreMatcher(cwd, options.ignore) : undefined;
+    const direntPath = (dirent: Dirent) => path.resolve(cwd, dirent.parentPath, dirent.name);
+    const dirents = fsGlobSync(
+        patterns.flatMap((pattern) => expandBraces(escapeToCharacterClass(pattern))).map(toDotPattern),
+        {
+            cwd,
+            withFileTypes: true,
+            exclude: ignoreMatcher
+                ? (dirent: Dirent) => dirent.isDirectory() && ignoreMatcher.childrenIgnored(direntPath(dirent))
+                : undefined
+        }
+    );
+    const files = new Set<string>();
+    for (const dirent of dirents) {
+        const absolutePath = direntPath(dirent);
+        if (!isFile(dirent, absolutePath)) {
+            continue;
+        }
+        if (ignoreMatcher?.ignored(absolutePath)) {
+            continue;
+        }
+        files.add(absolutePath);
+    }
+    return Array.from(files);
+};
 
 /**
  * Convert file paths to glob patterns
@@ -76,11 +287,8 @@ export const searchFiles = async (patterns: string[], options: SearchFilesOption
     // Glob support file path, we can pass file path directly
     // https://github.com/azu/node-glob-example
     // TODO: add pathsToGlobPatterns here
-    const files = globSync(patterns, {
+    const files = globFiles(patterns, {
         cwd,
-        absolute: true,
-        nodir: true,
-        dot: true,
         ignore: ignoredPatterns
     });
     debug("found files: %o", files);
@@ -91,11 +299,8 @@ export const searchFiles = async (patterns: string[], options: SearchFilesOption
         };
     }
     // If ignore file is matched and result is empty, it should be ignored
-    const filesWithoutIgnoreFiles = globSync(patterns, {
-        cwd,
-        absolute: true,
-        nodir: true,
-        dot: true
+    const filesWithoutIgnoreFiles = globFiles(patterns, {
+        cwd
         // no ignore
     });
     const isEmptyResultByIgnoreFile = files.length === 0 && filesWithoutIgnoreFiles.length !== 0;
