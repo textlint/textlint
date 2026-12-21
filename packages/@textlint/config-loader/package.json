@@ -1,6 +1,6 @@
 {
   "name": "@textlint/config-loader",
-  "version": "16.1.4",
+  "version": "16.2.0",
   "description": "Config loader for textlint. .textlintrc loader",
   "keywords": [
     "textlint"

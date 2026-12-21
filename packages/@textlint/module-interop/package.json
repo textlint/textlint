@@ -1,6 +1,6 @@
 {
   "name": "@textlint/module-interop",
-  "version": "16.1.4",
+  "version": "16.2.0",
   "description": "ECMAScript module interop library",
   "keywords": [
     "commonjs",
