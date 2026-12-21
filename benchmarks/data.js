@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797844953585,
+  "lastUpdate": 1797845064169,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138683,6 +138683,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3894780553000001,
             "range": "± 0.01842908500000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "5cd940617d170648fdb305ed424685567a97cd34",
+          "message": "Revert \"test(textlint-scripts): run mocha with node instead of npx in the example test\"\n\nThis reverts commit 87f38a3f64126e9731864e615f2759dceada1d72.\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-21T09:20:47Z",
+          "tree_id": "32e9d45499c68ba59edc642fb2369ea9ba0ef82a",
+          "url": "https://github.com/textlint/textlint/commit/5cd940617d170648fdb305ed424685567a97cd34"
+        },
+        "date": 1797845047914,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22123347592,
+            "range": "± 0.048304366000000015",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7666156567200001,
+            "range": "± 0.040807453999999965",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36345074092000007,
+            "range": "± 0.010724345999999996",
             "unit": "seconds"
           }
         ]
