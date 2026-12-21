@@ -5,7 +5,7 @@
  */
 
 "use strict";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import type { TextlintResult } from "@textlint/types";
 
@@ -93,8 +93,11 @@ const byProblems = ([leftName, left]: [string, Counts], [rightName, right]: [str
  * Returns undefined if the file is outside the workspace.
  */
 const toRepositoryPath = (filePath: string, workspace: string): string | undefined => {
-    const relativePath = path.relative(workspace, path.resolve(workspace, filePath));
-    if (relativePath === "" || relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
+    // A relative file path, such as --stdin-filename, is relative to the current directory
+    const relativePath = path.relative(workspace, path.resolve(filePath));
+    const isOutside =
+        relativePath === ".." || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath);
+    if (relativePath === "" || isOutside) {
         return undefined;
     }
     return relativePath.split(path.sep).join("/");
@@ -102,17 +105,21 @@ const toRepositoryPath = (filePath: string, workspace: string): string | undefin
 
 /**
  * Creates a function that returns the cell of a file.
- * The cell links to the file at the commit of the workflow run when GitHub Actions provides the repository and the commit.
+ * The cell links to the file at the commit of the workflow run when GitHub Actions provides the repository and the commit,
+ * and the repository is checked out at the root of the workspace.
  */
 const createFileCell = (env: NodeJS.ProcessEnv): ((filePath: string) => string) => {
     const workspace = env.GITHUB_WORKSPACE || process.cwd();
     const { GITHUB_SERVER_URL: serverUrl, GITHUB_REPOSITORY: repository, GITHUB_SHA: sha } = env;
+    // The path in a link is from the root of the repository.
+    // It is the path from the workspace only when the repository is checked out at the root of the workspace.
+    const canLink = Boolean(serverUrl && repository && sha) && existsSync(path.join(workspace, ".git"));
     return (filePath) => {
         const repositoryPath = toRepositoryPath(filePath, workspace);
         if (!repositoryPath) {
             return escapeCell(filePath);
         }
-        if (!serverUrl || !repository || !sha) {
+        if (!canLink) {
             return escapeCell(repositoryPath);
         }
         const encodedPath = repositoryPath.split("/").map(encodeURIComponent).join("/");

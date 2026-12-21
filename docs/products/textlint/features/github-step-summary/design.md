@@ -44,7 +44,7 @@ The number of files checked is the number of results, and the number of files wi
 
 The formatter sorts files and rules by the number of problems in descending order, then by name. The file table shows at most 50 files. A row then states how many more files have problems, and the Total row still counts all files. GitHub Actions rejects a step summary over 1 MiB, and a row with a link takes about 250 bytes, so an unlimited table would fail at a few thousand files. When no file has messages, the summary has only the two file counts. These counters exist only for one call.
 
-A file is shown as its path from `GITHUB_WORKSPACE`, or from the current directory when that is unset. When `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, and `GITHUB_SHA` are all set, the path links to the file at that commit. A file outside the workspace is shown as given, without a link.
+A file is shown as its path from `GITHUB_WORKSPACE`, or from the current directory when that is unset. A relative file path is taken from the current directory. When `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, and `GITHUB_SHA` are all set and the workspace has a `.git` directory, the path links to the file at that commit. The `.git` directory shows that the repository is checked out at the root of the workspace, so the path from the workspace is the path in the repository. When the repository is checked out into a subdirectory, the path would point to another file, so the summary shows it without a link. A file outside the workspace is shown as given, without a link.
 
 ## APIs and interfaces
 

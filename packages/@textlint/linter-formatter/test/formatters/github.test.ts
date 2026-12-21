@@ -7,7 +7,7 @@ import formatter from "../../src/formatters/github";
 import { loadFormatter } from "../../src/index";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as assert from "node:assert";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TextlintResult } from "@textlint/types";
@@ -134,26 +134,50 @@ describe("formatter:github", function () {
             `);
         });
 
-        it("links a file in the workspace to the commit of the workflow run", () => {
-            const workspace = join(tmpdir(), "workspace");
-            const summary = formatSummary(
-                [
-                    createTestResult({ filePath: join(workspace, "docs", "a b.md"), messages: [error("rule")] }),
-                    createTestResult({ filePath: join(tmpdir(), "outside.md"), messages: [error("rule")] })
-                ],
-                {
-                    GITHUB_WORKSPACE: workspace,
-                    GITHUB_SERVER_URL: "https://github.com",
-                    GITHUB_REPOSITORY: "textlint/textlint",
-                    GITHUB_SHA: "0123abc"
+        describe("in a workflow run", () => {
+            const createWorkspace = (onTestFinished: (fn: () => void) => void, options: { checkout: boolean }) => {
+                const workspace = mkdtempSync(join(tmpdir(), "textlint-formatter-github-workspace-"));
+                onTestFinished(() => rmSync(workspace, { recursive: true, force: true }));
+                if (options.checkout) {
+                    mkdirSync(join(workspace, ".git"));
                 }
-            );
-            assert.ok(
-                summary.includes(
-                    "| [docs/a b.md](https://github.com/textlint/textlint/blob/0123abc/docs/a%20b.md) | 1 |"
-                )
-            );
-            assert.ok(!summary.includes("outside.md]("));
+                return {
+                    workspace,
+                    env: {
+                        GITHUB_WORKSPACE: workspace,
+                        GITHUB_SERVER_URL: "https://github.com",
+                        GITHUB_REPOSITORY: "textlint/textlint",
+                        GITHUB_SHA: "0123abc"
+                    }
+                };
+            };
+
+            it("links a file in the workspace to the commit of the workflow run", ({ onTestFinished }) => {
+                const { workspace, env } = createWorkspace(onTestFinished, { checkout: true });
+                const summary = formatSummary(
+                    [
+                        createTestResult({ filePath: join(workspace, "docs", "a b.md"), messages: [error("rule")] }),
+                        createTestResult({ filePath: join(workspace, "..draft.md"), messages: [error("rule")] }),
+                        createTestResult({ filePath: join(tmpdir(), "outside.md"), messages: [error("rule")] })
+                    ],
+                    env
+                );
+                const blob = "https://github.com/textlint/textlint/blob/0123abc";
+                assert.ok(summary.includes(`| [docs/a b.md](${blob}/docs/a%20b.md) | 1 |`));
+                assert.ok(summary.includes(`| [..draft.md](${blob}/..draft.md) | 1 |`));
+                assert.ok(!summary.includes("outside.md]("));
+            });
+
+            it("does not link when the repository is not checked out at the root of the workspace", ({
+                onTestFinished
+            }) => {
+                const { workspace, env } = createWorkspace(onTestFinished, { checkout: false });
+                const summary = formatSummary(
+                    [createTestResult({ filePath: join(workspace, "source", "a.md"), messages: [error("rule")] })],
+                    env
+                );
+                assert.ok(summary.includes("| source/a.md | 1 |"));
+            });
         });
 
         it("lists at most 50 files and counts the rest", () => {

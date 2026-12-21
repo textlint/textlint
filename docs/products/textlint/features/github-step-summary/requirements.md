@@ -36,7 +36,7 @@ Scenario: When the results are clean, the summary reports zero violations
 
 Scenario: When the workflow run identifies the repository and the commit, file names link to the files
 
-- Given: The step summary file is set, GitHub Actions provides the server URL, the repository, the commit, and the workspace, and a file with findings is inside the workspace.
+- Given: The step summary file is set, GitHub Actions provides the server URL, the repository, the commit, and the workspace, the repository is checked out at the root of the workspace, and a file with findings is inside the workspace.
 - When: The `github` formatter formats those results.
 - Then: The file is shown as its path from the root of the repository and links to that file at the commit of the workflow run.
 
