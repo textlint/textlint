@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797829174223,
+  "lastUpdate": 1797844663437,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -138557,6 +138557,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.26628025404000005,
             "range": "± 0.015310186999999975",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "8a56140f304e7e2c9be56f646c22632ca1dd9f84",
+          "message": "docs: add a guide for using local rules\n\nDescribe how to use a rule that is not published to npm as a workspace\npackage (or a file: dependency), and stop recommending --rulesdir in the\nrule tutorial.\n\nRefs #560\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAF99vRqkMuGMSEZdHk\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-21T09:16:07Z",
+          "tree_id": "52be87f8d6b7c4da8164ccfb40fea1f9edfeb728",
+          "url": "https://github.com/textlint/textlint/commit/8a56140f304e7e2c9be56f646c22632ca1dd9f84"
+        },
+        "date": 1797844651552,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22778544796000003,
+            "range": "± 0.400063913",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.51267684196,
+            "range": "± 0.012603912999999967",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24968333636000004,
+            "range": "± 0.010075172000000021",
             "unit": "seconds"
           }
         ]
