@@ -22,6 +22,9 @@ const createProject = (directory: string) => {
     fs.writeFileSync(reportFile, "The note is fix.\n");
     fs.writeFileSync(cleanFile, "This page is ready.\n");
     vi.stubEnv("GITHUB_STEP_SUMMARY", summaryFile);
+    // Show the files as paths from the project, without links, inside and outside GitHub Actions
+    vi.stubEnv("GITHUB_WORKSPACE", directory);
+    vi.stubEnv("GITHUB_SERVER_URL", "");
     const lint = (format: string, ...files: string[]) =>
         cli.execute(
             `--no-textlintrc --format ${format} --rulesdir "${ruleDirectory}" ${files
@@ -53,24 +56,21 @@ describe("GitHub Actions step summary", () => {
         expect(fs.readFileSync(summaryFile, "utf8")).toMatchInlineSnapshot(`
           "## Existing step output
 
-          ## Textlint results
+          ## textlint results
 
-          ### Rule violations
+          - Files checked: **2**
+          - Files with problems: **1**
 
-          | Rule | Error | Warning | Info | Fixable | Total |
-          | --- | ---: | ---: | ---: | ---: | ---: |
-          | fixer-rule-replace | 1 | 0 | 0 | 1 | 1 |
-          | All | 1 | 0 | 0 | 1 | 1 |
+          | File | Error | Warning | Info | Fixable |
+          | --- | ---: | ---: | ---: | ---: |
+          | report.md | 1 | 0 | 0 | 1 |
+          | **Total** | **1** | **0** | **0** | **1** |
 
-          Use \`--fix --format stylish\` to apply available fixes.
+          | Rule | Error | Warning | Info | Fixable |
+          | --- | ---: | ---: | ---: | ---: |
+          | fixer-rule-replace | 1 | 0 | 0 | 1 |
 
-          ### Files
-
-          | State | Count |
-          | --- | ---: |
-          | Clean | 1 |
-          | With violations | 1 |
-          | Total | 2 |
+          1 problem can be fixed with \`textlint --fix\`.
           "
         `);
 
@@ -88,21 +88,10 @@ describe("GitHub Actions step summary", () => {
         expect(summary).toMatchInlineSnapshot(`
           "## Existing step output
 
-          ## Textlint results
+          ## textlint results
 
-          ### Rule violations
-
-          | Rule | Error | Warning | Info | Fixable | Total |
-          | --- | ---: | ---: | ---: | ---: | ---: |
-          | All | 0 | 0 | 0 | 0 | 0 |
-
-          ### Files
-
-          | State | Count |
-          | --- | ---: |
-          | Clean | 1 |
-          | With violations | 0 |
-          | Total | 1 |
+          - Files checked: **1**
+          - Files with problems: **0**
           "
         `);
 

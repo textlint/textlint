@@ -5,7 +5,8 @@
  */
 
 "use strict";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
+import path from "node:path";
 import type { TextlintResult } from "@textlint/types";
 
 //------------------------------------------------------------------------------
@@ -58,8 +59,14 @@ function escapeProperty(value: string): string {
 const emptyCounts = () => ({ error: 0, warning: 0, notice: 0, fixable: 0 });
 type Counts = ReturnType<typeof emptyCounts>;
 
-const escapeCell = (ruleId: string): string =>
-    ruleId
+/**
+ * The file table lists at most this number of files.
+ * A step summary is limited in size, so the rest of the files is shown as a count.
+ */
+const MAX_FILE_ROWS = 50;
+
+const escapeCell = (text: string): string =>
+    text
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
@@ -67,53 +74,113 @@ const escapeCell = (ruleId: string): string =>
         .replace(/[\r\n]+/g, " ")
         .replace(/[\\`*_~[\]]/g, "\\$&");
 
-const row = (ruleId: string, { error, warning, notice, fixable }: Counts): string =>
-    `| ${escapeCell(ruleId)} | ${error} | ${warning} | ${notice} | ${fixable} | ${error + warning + notice} |`;
+const total = ({ error, warning, notice }: Counts): number => error + warning + notice;
 
-const formatSummary = (results: readonly TextlintResult[]): string => {
-    const byRule = new Map<string, Counts>();
-    const totals = emptyCounts();
-    let filesWithViolations = 0;
-    for (const { messages } of results) {
-        if (messages.length > 0) {
-            filesWithViolations++;
+const row = (label: string, { error, warning, notice, fixable }: Counts): string =>
+    `| ${label} | ${error} | ${warning} | ${notice} | ${fixable} |`;
+
+const totalRow = ({ error, warning, notice, fixable }: Counts): string =>
+    `| **Total** | **${error}** | **${warning}** | **${notice}** | **${fixable}** |`;
+
+/**
+ * Sort by the number of problems in descending order, then by the name
+ */
+const byProblems = ([leftName, left]: [string, Counts], [rightName, right]: [string, Counts]): number =>
+    total(right) - total(left) || leftName.localeCompare(rightName, "en");
+
+/**
+ * Returns the file path from the root of the repository with `/` as the separator.
+ * Returns undefined if the file is outside the workspace.
+ */
+const toRepositoryPath = (filePath: string, workspace: string): string | undefined => {
+    // A relative file path, such as --stdin-filename, is relative to the current directory
+    const relativePath = path.relative(workspace, path.resolve(filePath));
+    const isOutside =
+        relativePath === ".." || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath);
+    if (relativePath === "" || isOutside) {
+        return undefined;
+    }
+    return relativePath.split(path.sep).join("/");
+};
+
+/**
+ * Creates a function that returns the cell of a file.
+ * The cell links to the file at the commit of the workflow run when GitHub Actions provides the repository and the commit,
+ * and the repository is checked out at the root of the workspace.
+ */
+const createFileCell = (env: NodeJS.ProcessEnv): ((filePath: string) => string) => {
+    const workspace = env.GITHUB_WORKSPACE || process.cwd();
+    const { GITHUB_SERVER_URL: serverUrl, GITHUB_REPOSITORY: repository, GITHUB_SHA: sha } = env;
+    // The path in a link is from the root of the repository.
+    // It is the path from the workspace only when the repository is checked out at the root of the workspace.
+    const canLink = Boolean(serverUrl && repository && sha) && existsSync(path.join(workspace, ".git"));
+    return (filePath) => {
+        const repositoryPath = toRepositoryPath(filePath, workspace);
+        if (!repositoryPath) {
+            return escapeCell(filePath);
         }
+        if (!canLink) {
+            return escapeCell(repositoryPath);
+        }
+        const encodedPath = repositoryPath.split("/").map(encodeURIComponent).join("/");
+        return `[${escapeCell(repositoryPath)}](${serverUrl}/${repository}/blob/${sha}/${encodedPath})`;
+    };
+};
+
+const formatSummary = (results: readonly TextlintResult[], env: NodeJS.ProcessEnv): string => {
+    const byRule = new Map<string, Counts>();
+    const byFile: [string, Counts][] = [];
+    const totals = emptyCounts();
+    for (const { filePath, messages } of results) {
+        if (messages.length === 0) {
+            continue;
+        }
+        const fileCounts = emptyCounts();
         for (const message of messages) {
             const severity = getMessageType(message);
             const ruleId = message.ruleId || "No rule";
-            const counts = byRule.get(ruleId) ?? emptyCounts();
-            const fixable = message.fix ? 1 : 0;
-            counts[severity]++;
-            counts.fixable += fixable;
-            totals[severity]++;
-            totals.fixable += fixable;
-            byRule.set(ruleId, counts);
+            const ruleCounts = byRule.get(ruleId) ?? emptyCounts();
+            byRule.set(ruleId, ruleCounts);
+            for (const counts of [ruleCounts, fileCounts, totals]) {
+                counts[severity]++;
+                counts.fixable += message.fix ? 1 : 0;
+            }
         }
+        byFile.push([filePath, fileCounts]);
     }
 
-    const ruleRows = [...byRule].sort(([left], [right]) => left.localeCompare(right, "en"));
-    return [
+    const lines = [
         "",
         "",
-        "## Textlint results",
+        "## textlint results",
         "",
-        "### Rule violations",
-        "",
-        "| Rule | Error | Warning | Info | Fixable | Total |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
-        ...ruleRows.map(([ruleId, counts]) => row(ruleId, counts)),
-        row("All", totals),
-        "",
-        ...(totals.fixable > 0 ? ["Use `--fix --format stylish` to apply available fixes.", ""] : []),
-        "### Files",
-        "",
-        "| State | Count |",
-        "| --- | ---: |",
-        `| Clean | ${results.length - filesWithViolations} |`,
-        `| With violations | ${filesWithViolations} |`,
-        `| Total | ${results.length} |`,
+        `- Files checked: **${results.length}**`,
+        `- Files with problems: **${byFile.length}**`,
         ""
-    ].join("\n");
+    ];
+    if (byFile.length === 0) {
+        return lines.join("\n");
+    }
+    const fileCell = createFileCell(env);
+    const fileRows = byFile.sort(byProblems);
+    const hiddenFiles = fileRows.length - MAX_FILE_ROWS;
+    lines.push(
+        "| File | Error | Warning | Info | Fixable |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        ...fileRows.slice(0, MAX_FILE_ROWS).map(([filePath, counts]) => row(fileCell(filePath), counts)),
+        ...(hiddenFiles > 0 ? [`| and ${hiddenFiles} more ${hiddenFiles === 1 ? "file" : "files"} | | | | |`] : []),
+        totalRow(totals),
+        "",
+        "| Rule | Error | Warning | Info | Fixable |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        ...[...byRule].sort(byProblems).map(([ruleId, counts]) => row(escapeCell(ruleId), counts)),
+        ""
+    );
+    if (totals.fixable > 0) {
+        const problems = totals.fixable === 1 ? "1 problem" : `${totals.fixable} problems`;
+        lines.push(`${problems} can be fixed with \`textlint --fix\`.`, "");
+    }
+    return lines.join("\n");
 };
 
 //------------------------------------------------------------------------------
@@ -152,7 +219,7 @@ function formatter(results: TextlintResult[]) {
     const summaryFile = process.env.GITHUB_STEP_SUMMARY;
     if (summaryFile) {
         try {
-            appendFileSync(summaryFile, formatSummary(results), "utf8");
+            appendFileSync(summaryFile, formatSummary(results, process.env), "utf8");
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
             output += `::warning::Could not append the GitHub Actions step summary: ${escapeData(message)}\n`;
