@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797852864099,
+  "lastUpdate": 1797852871531,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -139649,6 +139649,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29472125304,
             "range": "± 0.004758649000000004",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fdf2e3c70fcb0c5f6c6d8552d5ec93c772e88978",
+          "message": "chore(deps): update minor updates",
+          "timestamp": "2026-12-21T11:32:37Z",
+          "tree_id": "1db32e3535a253451e53209f1703cf41b86e2bca",
+          "url": "https://github.com/textlint/textlint/commit/fdf2e3c70fcb0c5f6c6d8552d5ec93c772e88978"
+        },
+        "date": 1797852861832,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.13795093590000002,
+            "range": "± 0.030852512",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.4639024901,
+            "range": "± 0.05043721600000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.2218766311,
+            "range": "± 0.012741100000000005",
             "unit": "seconds"
           }
         ]
