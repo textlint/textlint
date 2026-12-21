@@ -1,6 +1,6 @@
 {
   "name": "@textlint/ast-traverse",
-  "version": "16.1.4",
+  "version": "16.2.0",
   "description": "TxtNode traverse library",
   "keywords": [
     "AST",
