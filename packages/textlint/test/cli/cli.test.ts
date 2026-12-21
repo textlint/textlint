@@ -180,6 +180,44 @@ describe("cli-test", function () {
                 assertNotHasLog();
             });
         });
+        it("should lint the file with an absolute path to a rule file", function () {
+            return runWithMockLog(async ({ getLogs }) => {
+                const targetFile = path.join(__dirname, "fixtures/test.md");
+                const ruleFilePath = path.join(__dirname, "fixtures/rule-file-path/example-rule.mjs");
+                const result = await cli.execute(`${targetFile} --rule ${ruleFilePath}`);
+                assert.strictEqual(result, 1);
+                assert.match(getLogs().join("\n"), /found error message by rule file path/);
+            });
+        });
+        it("should lint the file with a relative path to a rule file", function () {
+            return runWithMockLog(async ({ getLogs }) => {
+                const targetFile = path.join(__dirname, "fixtures/test.md");
+                // The relative path is resolved from the current working directory
+                const relativeRulePath = `./${path
+                    .relative(process.cwd(), path.join(__dirname, "fixtures/rule-file-path/example-rule.mjs"))
+                    .split(path.sep)
+                    .join("/")}`;
+                const result = await cli.execute(`${targetFile} --rule ${relativeRulePath}`);
+                assert.strictEqual(result, 1);
+                assert.match(getLogs().join("\n"), /found error message by rule file path/);
+            });
+        });
+        it("should throw an error when the rule file path does not exist", function () {
+            return runWithMockLog(async () => {
+                const targetFile = path.join(__dirname, "fixtures/test.md");
+                await assert.rejects(
+                    () => cli.execute(`${targetFile} --rule ./path/to/not-found-rule.js`),
+                    (error) => {
+                        assert.ok(error instanceof Error);
+                        // The detail message is in the errors of the cause
+                        const cause = error.cause as { errors?: Error[] } | undefined;
+                        const messages = (cause?.errors ?? []).map((e) => e.message).join("\n");
+                        assert.match(messages, /"\.\/path\/to\/not-found-rule\.js" is not found/);
+                        return true;
+                    }
+                );
+            });
+        });
     });
     describe("When run with --preset", function () {
         it("should lint the file with full name", function () {

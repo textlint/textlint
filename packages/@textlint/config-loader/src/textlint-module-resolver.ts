@@ -18,6 +18,20 @@ export type TextLintModuleResolverResolveResult = {
 };
 
 /**
+ * Return true if `name` is a file path like `./rule.js`, `../rule.js` or an absolute path.
+ * A name like `lib/rule.js` or `@scope/name` is a package name (or its sub path), not a file path.
+ */
+export const isFilePathLike = (name: string): boolean => {
+    return (
+        name.startsWith("./") ||
+        name.startsWith("../") ||
+        name.startsWith(".\\") ||
+        name.startsWith("..\\") ||
+        path.isAbsolute(name)
+    );
+};
+
+/**
  * This class aim to resolve textlint's package name and get the module path.
  *
  * Define
@@ -66,6 +80,21 @@ export class TextLintModuleResolver {
      * @returns {string} return path to module
      */
     resolveRulePackageName(packageName: string): TextLintModuleResolverResolveResult {
+        // A file path like `./path/to/rule.js` is resolved from the current working directory
+        if (isFilePathLike(packageName)) {
+            const resolvedFilePath = this.tryResolvePackagePath(path.resolve(packageName));
+            if (resolvedFilePath) {
+                return {
+                    inputModuleName: packageName,
+                    moduleName: packageName,
+                    filePath: resolvedFilePath
+                };
+            }
+            throw new ReferenceError(`Failed to load textlint's rule module: "${packageName}" is not found.
+The path is resolved from the current working directory: ${path.resolve(packageName)}
+See FAQ: https://github.com/textlint/textlint/blob/master/docs/faq/failed-to-load-textlints-module.md
+`);
+        }
         const baseDir = this.baseDirectory;
         const fullPackageName = createFullPackageName(PackageNamePrefix.rule, packageName);
         // <rule-name> or textlint-rule-<rule-name>
