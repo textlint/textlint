@@ -95,7 +95,7 @@ const formatSummary = (results: readonly TextlintResult[]): string => {
     return [
         "",
         "",
-        "## Textlint results",
+        "## textlint results",
         "",
         "### Rule violations",
         "",

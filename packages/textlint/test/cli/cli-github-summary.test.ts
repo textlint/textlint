@@ -53,7 +53,7 @@ describe("GitHub Actions step summary", () => {
         expect(fs.readFileSync(summaryFile, "utf8")).toMatchInlineSnapshot(`
           "## Existing step output
 
-          ## Textlint results
+          ## textlint results
 
           ### Rule violations
 
@@ -88,7 +88,7 @@ describe("GitHub Actions step summary", () => {
         expect(summary).toMatchInlineSnapshot(`
           "## Existing step output
 
-          ## Textlint results
+          ## textlint results
 
           ### Rule violations
 

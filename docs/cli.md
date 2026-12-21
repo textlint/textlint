@@ -105,6 +105,15 @@ When `GITHUB_STEP_SUMMARY` is set, the GitHub formatter also appends a Markdown 
 npx textlint --format github "docs/**/*.md"
 ```
 
+To skip the summary, run textlint with an empty `GITHUB_STEP_SUMMARY`:
+
+```bash
+GITHUB_STEP_SUMMARY= npx textlint --format github "docs/**/*.md"
+```
+
+Do not pass `$GITHUB_STEP_SUMMARY` to `--output-file`.
+When there are findings, textlint writes the annotations to the output file after the formatter appends the summary, so the annotations replace the summary and any earlier content of the file.
+
 ## Cache
 
 textlint supports caching for performance.

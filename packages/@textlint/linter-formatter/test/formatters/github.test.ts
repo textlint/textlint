@@ -47,7 +47,7 @@ describe("formatter:github", function () {
             expect(readFileSync(summaryPath, "utf8")).toMatchInlineSnapshot(`
               "## Earlier output
 
-              ## Textlint results
+              ## textlint results
 
               ### Rule violations
 
