@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797853962448,
+  "lastUpdate": 1797854025389,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -139901,6 +139901,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.23099971198000002,
             "range": "± 0.0018435769999999851",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "cef4c48e14c8c961afeb8ffb291485b6a1cc7fd4",
+          "message": "fix(linter-formatter): link files only when the repository is at the workspace root\n\nA link in the step summary uses the path from GITHUB_WORKSPACE as the\npath in the repository. That is wrong when the repository is checked out\ninto a subdirectory of the workspace, so link only when the workspace\nhas a .git directory.\n\n- Resolve a relative file path from the current directory\n- Treat a file whose name starts with two dots as inside the workspace\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFo8vdgk3yDmcoUHqs\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-21T11:52:06Z",
+          "tree_id": "cc24b8b4e3d340a25557c5c82d8778cba7745f4e",
+          "url": "https://github.com/textlint/textlint/commit/cef4c48e14c8c961afeb8ffb291485b6a1cc7fd4"
+        },
+        "date": 1797854014612,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.15042504682,
+            "range": "± 0.021008412000000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.48425261362,
+            "range": "± 0.02279112900000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.23367464102,
+            "range": "± 0.006615366000000011",
             "unit": "seconds"
           }
         ]
