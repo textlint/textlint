@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797846651466,
+  "lastUpdate": 1797852644116,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -139439,6 +139439,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36449032004000004,
             "range": "± 0.014709947000000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "7af7683e8c33a7f828a46edf2b9dce903c901e6d",
+          "message": "fix(linter-formatter): keep tests out of the job summary and document opting out\n\nClear GITHUB_STEP_SUMMARY in the linter-formatter tests so that the\nformatter tests do not append tables to this repository's job summary.\nUse the lowercase project name in the summary heading, and document how\nto skip the summary and why --output-file must not be the summary file.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFo8vdgk3yDmcoUHqs\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-21T11:28:59Z",
+          "tree_id": "1b21a59b8998ebe3253fb8e511148419d868b642",
+          "url": "https://github.com/textlint/textlint/commit/7af7683e8c33a7f828a46edf2b9dce903c901e6d"
+        },
+        "date": 1797852628027,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19342960558000002,
+            "range": "± 0.04536055",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.66152674858,
+            "range": "± 0.02908272200000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.30692305778,
+            "range": "± 0.011587379000000009",
             "unit": "seconds"
           }
         ]
