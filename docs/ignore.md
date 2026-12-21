@@ -21,7 +21,8 @@ ignored.md
 vendor/**
 ```
 
-:memo: textlint supports [glob pattern of node-glob](https://github.com/isaacs/node-glob#glob-primer).
+:memo: A line of `.textlintignore` is a [glob pattern of minimatch](https://github.com/isaacs/minimatch#readme).
+textlint compares the pattern with the path of a file from the current directory, so `ignored.md` ignores only `ignored.md` in the current directory. Use `**/ignored.md` to ignore the files in all directories.
 
 You can also specify path to a file containing patterns that describes files to ignore by `--ignore-path` flag.
 

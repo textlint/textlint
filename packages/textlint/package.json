@@ -49,6 +49,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "catalog:",
+    "@secretlint/walker": "catalog:",
     "@textlint/config-loader": "workspace:*",
     "@textlint/feature-flag": "workspace:*",
     "@textlint/fixer-formatter": "workspace:*",
@@ -62,7 +63,7 @@
     "@textlint/utils": "workspace:*",
     "debug": "catalog:",
     "file-entry-cache": "catalog:",
-    "glob": "catalog:",
+    "minimatch": "catalog:",
     "optionator": "catalog:",
     "path-to-glob-pattern": "catalog:",
     "zod": "catalog:"
