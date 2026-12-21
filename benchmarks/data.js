@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797852871531,
+  "lastUpdate": 1797853373268,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -139691,6 +139691,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.2218766311,
             "range": "± 0.012741100000000005",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "e807d0e96f37f7010137d63eebb5bb15422bc9f7",
+          "message": "feat(linter-formatter): list files with problems in the step summary\n\nThe summary now states the number of files checked and of files with\nproblems, then lists the problems for each file and for each rule.\nEach list or table holds one kind of information: the previous layout\nput the totals, the fixable count, and the file states in tables whose\nrows and columns meant different things, and it did not name the files.\n\n- Link each file to the commit of the workflow run when GitHub Actions\n  provides the repository and the commit\n- List the files and the rules with the most problems first\n- List at most 50 files and count the rest, because GitHub Actions\n  rejects a step summary over 1 MiB\n- Write only the file counts when there are no problems\n- Suggest `textlint --fix`\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFo8vdgk3yDmcoUHqs\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-21T11:41:00Z",
+          "tree_id": "7ba755549883634b7014e683535be437185188e9",
+          "url": "https://github.com/textlint/textlint/commit/e807d0e96f37f7010137d63eebb5bb15422bc9f7"
+        },
+        "date": 1797853357880,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22379692356,
+            "range": "± 0.04963451100000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7631312229600001,
+            "range": "± 0.019029476000000045",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36586608636000006,
+            "range": "± 0.01346546500000001",
             "unit": "seconds"
           }
         ]
