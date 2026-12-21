@@ -92,6 +92,7 @@ If each rule had to parse each format by itself, the same rule would be written 
 | Linting and fixing | Runs rules and filter rules over documents and applies fixes | Not written |
 | Configuration loading | Finds `.textlintrc` and loads rules, presets, filter rules, and plugins | Not written |
 | Result output | Prints results with a formatter | Not written |
+| GitHub Actions step summary | Summarizes lint results in the workflow run | [Requirements](features/github-step-summary/requirements.md) |
 | MCP server | Exposes linting to AI agents through the Model Context Protocol | Not written |
 | Performance profile | Shows where the time of a run goes: phases, parsers, rules, and files | [Requirements](features/performance-profile/requirements.md) |
 | Change comparison | Compares the lint results and the performance of two builds on fixed documents, locally and in CI | [Requirements](features/change-comparison/requirements.md) |

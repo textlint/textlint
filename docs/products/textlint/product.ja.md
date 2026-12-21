@@ -92,6 +92,7 @@ textlint でも動かせますが、そのために作られてはいません�
 | Lint と修正 | ルールとフィルタールールを文書に対して実行し、修正を適用する | 未作成 |
 | 設定の読み込み | `.textlintrc` を探し、ルール、プリセット、フィルタールール、プラグインを読み込む | 未作成 |
 | 結果の出力 | フォーマッターで結果を出力する | 未作成 |
+| GitHub Actions のステップサマリー | ワークフローの実行結果に lint の集計を表示する | [要求](features/github-step-summary/requirements.ja.md) |
 | MCP サーバー | Model Context Protocol を通じて AI エージェントに Lint を提供する | 未作成 |
 | パフォーマンスプロファイル | 実行の時間がどこに使われたかを、フェーズ、パーサー、ルール、ファイルごとに示す | [Requirements](features/performance-profile/requirements.ja.md) |
 | 変更の比較 | 2 つのビルドの Lint 結果と性能を、固定した文書で、ローカルと CI で比較する | [Requirements](features/change-comparison/requirements.ja.md) |
