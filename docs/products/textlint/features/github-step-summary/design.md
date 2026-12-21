@@ -88,7 +88,7 @@ A line such as "9 errors and 1 warning in 3 of 120 files" puts four numbers of t
 
 ### List every message
 
-Listing each message with its position reads like the `stylish` formatter, but the annotations already carry that information and the summary would exceed the size limit much sooner.
+Listing each message with its position reads like the `stylish` formatter, but the annotations already carry that information and the summary would exceed the size limit much sooner. A full report of the messages is a different feature from a summary, and belongs to a separate output such as a file uploaded as a workflow artifact.
 
 ## Open questions
 
