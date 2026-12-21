@@ -4,7 +4,7 @@
 
 ## About this document
 
-Writers running [textlint](../../product.md) in GitHub Actions need a count of the lint findings without opening each annotation.
+Writers running [textlint](../../product.md) in GitHub Actions need to see which files and rules have lint findings without opening each annotation.
 
 ### Scope
 
@@ -26,13 +26,25 @@ Scenario: When the step summary file is set, the formatter appends lint counts
 
 - Given: `GITHUB_STEP_SUMMARY` points to a writable file that already contains Markdown, and the lint results include findings and a clean file.
 - When: The `github` formatter formats those results.
-- Then: It appends the counts by rule and for all rules, includes the file counts, and returns the GitHub annotations.
+- Then: It appends the number of files checked and of files with findings, the counts for each file with findings and their total, and the counts for each rule. It returns the GitHub annotations.
 
 Scenario: When the results are clean, the summary reports zero violations
 
 - Given: The step summary file is set and the results contain a clean file.
 - When: The `github` formatter formats those results.
-- Then: The summary reports zero violations and one clean file. The formatter returns an empty annotation string.
+- Then: The summary reports one file checked and zero files with findings, without the file and rule tables. The formatter returns an empty annotation string.
+
+Scenario: When the workflow run identifies the repository and the commit, file names link to the files
+
+- Given: The step summary file is set, GitHub Actions provides the server URL, the repository, the commit, and the workspace, and a file with findings is inside the workspace.
+- When: The `github` formatter formats those results.
+- Then: The file is shown as its path from the root of the repository and links to that file at the commit of the workflow run.
+
+Scenario: When more than 50 files have findings, the summary lists 50 files and counts the rest
+
+- Given: The step summary file is set and 52 files have findings.
+- When: The `github` formatter formats those results.
+- Then: The summary lists the 50 files with the most findings, shows the other 2 files as a count, and reports the total of all 52 files.
 
 Scenario: When the step summary path is unset, the formatter returns annotations
 
@@ -56,7 +68,7 @@ Scenario: When a finding offers a fix, the summary names a working fix command
 
 - Given: The `github` formatter receives a fixable result and writes to a step summary file.
 - When: A writer reads the summary.
-- Then: It directs them to run textlint with `--fix --format stylish`.
+- Then: It reports how many findings can be fixed and directs them to run `textlint --fix`.
 
 ## KPIs
 
@@ -75,11 +87,11 @@ Scenario: When a finding offers a fix, the summary names a working fix command
 
 **Input:** The formatter's lint results and the path supplied in `GITHUB_STEP_SUMMARY`.
 
-**Output:** GitHub annotations and a Markdown summary containing rule and file counts.
+**Output:** GitHub annotations and a Markdown summary containing the number of files, the counts for each file with findings, and the counts for each rule.
 
 #### Applicable conditions
 
-Report error, warning, info, fixable, and total counts per rule and overall. Count files with findings and clean files from the results that reach the formatter, including any lint filters.
+Report the number of files checked and of files with findings from the results that reach the formatter, including any lint filters. Report error, warning, info, and fixable counts for each file with findings, for all files, and for each rule. List files and rules with the most findings first. List at most 50 files and show the rest as a count, so that the summary stays within the size GitHub Actions accepts for a step. When there are no findings, report only the number of files.
 
 #### Exceptional behavior
 
@@ -89,16 +101,17 @@ If the append fails, include a GitHub Actions warning in the formatter output ev
 
 ### Required data
 
-- **Lint results:** The returned files and messages, including rule identifiers, severity, and whether a message has a fix.
+- **Lint results:** The returned files and messages, including file paths, rule identifiers, severity, and whether a message has a fix.
+- **Workflow run:** The server URL, repository, commit, and workspace that GitHub Actions provides, used to link file names.
 - **Step summary path:** The destination supplied in `GITHUB_STEP_SUMMARY`.
 
 ### Relationships
 
-A file can have several messages. Each message contributes to its severity and rule counts and can also contribute to the fixable count.
+A file can have several messages. Each message contributes to the severity counts of its file and of its rule and can also contribute to their fixable counts.
 
 ### Personal information
 
-The summary contains rule identifiers and aggregate counts.
+The summary contains file paths, rule identifiers, and aggregate counts.
 
 ## External service dependencies
 
@@ -109,7 +122,7 @@ The summary contains rule identifiers and aggregate counts.
 
 ## Security considerations
 
-Use the supplied destination and treat rule identifiers as text in the summary table.
+Use the supplied destination and treat file paths and rule identifiers as text in the summary tables.
 
 ## Open questions
 

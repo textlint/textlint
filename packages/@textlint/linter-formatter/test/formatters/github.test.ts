@@ -49,26 +49,124 @@ describe("formatter:github", function () {
 
               ## textlint results
 
-              ### Rule violations
+              - Files checked: **2**
+              - Files with problems: **1**
 
-              | Rule | Error | Warning | Info | Fixable | Total |
-              | --- | ---: | ---: | ---: | ---: | ---: |
-              | No rule | 1 | 0 | 0 | 0 | 1 |
-              | style | 0 | 1 | 1 | 0 | 2 |
-              | All | 1 | 1 | 1 | 0 | 3 |
+              | File | Error | Warning | Info | Fixable |
+              | --- | ---: | ---: | ---: | ---: |
+              | notes.md | 1 | 1 | 1 | 0 |
+              | **Total** | **1** | **1** | **1** | **0** |
 
-              ### Files
-
-              | State | Count |
-              | --- | ---: |
-              | Clean | 1 |
-              | With violations | 1 |
-              | Total | 2 |
+              | Rule | Error | Warning | Info | Fixable |
+              | --- | ---: | ---: | ---: | ---: |
+              | style | 0 | 1 | 1 | 0 |
+              | No rule | 1 | 0 | 0 | 0 |
               "
             `);
         } finally {
             rmSync(directory, { recursive: true, force: true });
         }
+    });
+
+    describe("step summary", () => {
+        const formatSummary = (results: TextlintResult[], env: Record<string, string> = {}) => {
+            const directory = mkdtempSync(join(tmpdir(), "textlint-formatter-github-"));
+            try {
+                const summaryPath = join(directory, "summary.md");
+                vi.stubEnv("GITHUB_STEP_SUMMARY", summaryPath);
+                Object.entries(env).forEach(([name, value]) => vi.stubEnv(name, value));
+                formatter(results);
+                return readFileSync(summaryPath, "utf8");
+            } finally {
+                rmSync(directory, { recursive: true, force: true });
+            }
+        };
+        const error = (ruleId: string, fix?: boolean) =>
+            createTestMessage({
+                ruleId,
+                severity: 2,
+                ...(fix ? { fix: { range: [0, 1] as const, text: "" } } : {})
+            });
+
+        it("lists the files and the rules with the most problems first", () => {
+            const summary = formatSummary([
+                createTestResult({ filePath: "one.md", messages: [error("b-rule")] }),
+                createTestResult({ filePath: "clean.md", messages: [] }),
+                createTestResult({
+                    filePath: "docs/two.md",
+                    messages: [error("a-rule", true), error("b-rule"), createTestMessage({ ruleId: "b-rule" })]
+                })
+            ]);
+            expect(summary).toMatchInlineSnapshot(`
+              "
+
+              ## textlint results
+
+              - Files checked: **3**
+              - Files with problems: **2**
+
+              | File | Error | Warning | Info | Fixable |
+              | --- | ---: | ---: | ---: | ---: |
+              | docs/two.md | 2 | 1 | 0 | 1 |
+              | one.md | 1 | 0 | 0 | 0 |
+              | **Total** | **3** | **1** | **0** | **1** |
+
+              | Rule | Error | Warning | Info | Fixable |
+              | --- | ---: | ---: | ---: | ---: |
+              | b-rule | 2 | 1 | 0 | 0 |
+              | a-rule | 1 | 0 | 0 | 1 |
+
+              1 problem can be fixed with \`textlint --fix\`.
+              "
+            `);
+        });
+
+        it("writes only the number of files when there are no problems", () => {
+            const summary = formatSummary([createTestResult({ filePath: "clean.md", messages: [] })]);
+            expect(summary).toMatchInlineSnapshot(`
+              "
+
+              ## textlint results
+
+              - Files checked: **1**
+              - Files with problems: **0**
+              "
+            `);
+        });
+
+        it("links a file in the workspace to the commit of the workflow run", () => {
+            const workspace = join(tmpdir(), "workspace");
+            const summary = formatSummary(
+                [
+                    createTestResult({ filePath: join(workspace, "docs", "a b.md"), messages: [error("rule")] }),
+                    createTestResult({ filePath: join(tmpdir(), "outside.md"), messages: [error("rule")] })
+                ],
+                {
+                    GITHUB_WORKSPACE: workspace,
+                    GITHUB_SERVER_URL: "https://github.com",
+                    GITHUB_REPOSITORY: "textlint/textlint",
+                    GITHUB_SHA: "0123abc"
+                }
+            );
+            assert.ok(
+                summary.includes(
+                    "| [docs/a b.md](https://github.com/textlint/textlint/blob/0123abc/docs/a%20b.md) | 1 |"
+                )
+            );
+            assert.ok(!summary.includes("outside.md]("));
+        });
+
+        it("lists at most 50 files and counts the rest", () => {
+            const results = Array.from({ length: 52 }, (_, index) =>
+                createTestResult({ filePath: `file-${String(index).padStart(2, "0")}.md`, messages: [error("rule")] })
+            );
+            const summary = formatSummary(results);
+            assert.ok(summary.includes("- Files with problems: **52**"));
+            assert.ok(
+                summary.includes("| file-49.md | 1 | 0 | 0 | 0 |\n| and 2 more files | | | | |\n| **Total** | **52** |")
+            );
+            assert.ok(!summary.includes("file-50.md"));
+        });
     });
 
     describe("when passed no messages", function () {
