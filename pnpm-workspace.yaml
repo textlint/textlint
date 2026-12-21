@@ -16,11 +16,11 @@ allowBuilds:
 # Catalog: centralized external dependency versions
 # https://pnpm.io/catalogs
 catalog:
-  "@babel/cli": "^7.29.7"
-  "@babel/core": "^7.29.16"
-  "@babel/preset-env": "^7.29.14"
-  "@babel/preset-typescript": "^7.29.16"
-  "@babel/register": "^7.29.13"
+  "@babel/cli": "^7.29.17"
+  "@babel/core": "^7.29.17"
+  "@babel/preset-env": "^7.29.17"
+  "@babel/preset-typescript": "^7.29.17"
+  "@babel/register": "^7.29.17"
   "@docusaurus/core": "^3.10.2"
   "@docusaurus/module-type-aliases": "^3.10.2"
   "@docusaurus/plugin-client-redirects": "^3.10.2"
@@ -40,7 +40,7 @@ catalog:
   babel-plugin-static-fs: "^3.0.0"
   chai: "^4.5.0"
   confirmer: "^1.1.2"
-  cross-spawn: "^7.0.6"
+  cross-spawn: "^7.1.2"
   debug: "^4.4.3"
   diff: "^8.0.4"
   eol-converter-cli: "^1.1.0"
