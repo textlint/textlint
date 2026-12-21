@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797854360823,
+  "lastUpdate": 1797854618565,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -140111,6 +140111,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.27974390156,
             "range": "± 0.0063892700000000024",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "azu@users.noreply.github.com",
+            "name": "azu",
+            "username": "azu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c07b061734122c6aec2648d9624a58574dd3de95",
+          "message": "feat(linter-formatter): list files with problems in the GitHub Actions step summary (#2260)\n\n<!-- claude-projects-attribution: {\"github_login\":\"azu\"} -->\n_Requested by **azu** · [project\nthread](https://claude.ai/code/project/chan_01WwDWq4F69cv9Kmg6AeSy8j?thread=cmsg_01WwDWq4F69cv9Kmg6AeSy8jGXJeXPDwmCbGkR638RMCf5)_\n\nFollow-up to #2249. It changes the layout of the GitHub Actions step\nsummary so that it names the files with problems, and fixes a test that\nwrote to this repository's own job summary.\n\n## Layout of the summary\n\nThe summary follows three rules.\n\n- Each list or table holds one kind of information. The previous layout\nput the totals, the fixable count, and the file states in tables whose\nrows and columns meant different things.\n- It names the files with problems, because a writer acts on files. A\ncount of clean and failing files does not say where to look.\n- It stays a summary. Messages and their positions are in the\nannotations.\n\n### Before\n\n> ## Textlint results\n>\n> ### Rule violations\n>\n> | Rule | Error | Warning | Info | Fixable | Total |\n> | --- | ---: | ---: | ---: | ---: | ---: |\n> | ja-technical-writing/max-comma | 0 | 1 | 0 | 0 | 1 |\n> | ja-technical-writing/no-doubled-joshi | 3 | 0 | 0 | 0 | 3 |\n> | ja-technical-writing/sentence-length | 2 | 0 | 0 | 0 | 2 |\n> | prh | 4 | 0 | 0 | 4 | 4 |\n> | All | 9 | 1 | 0 | 4 | 10 |\n>\n> Use `--fix --format stylish` to apply available fixes.\n>\n> ### Files\n>\n> | State | Count |\n> | --- | ---: |\n> | Clean | 117 |\n> | With violations | 3 |\n> | Total | 120 |\n\n### After\n\n> ## textlint results\n>\n> - Files checked: **120**\n> - Files with problems: **3**\n>\n> | File | Error | Warning | Info | Fixable |\n> | --- | ---: | ---: | ---: | ---: |\n> |\n[docs/guide/getting-started.md](https://github.com/textlint/textlint/blob/master/docs/getting-started.md)\n| 5 | 0 | 0 | 3 |\n> |\n[docs/guide/rule.md](https://github.com/textlint/textlint/blob/master/docs/rule.md)\n| 3 | 1 | 0 | 0 |\n> |\n[README.md](https://github.com/textlint/textlint/blob/master/README.md)\n| 1 | 0 | 0 | 1 |\n> | **Total** | **9** | **1** | **0** | **4** |\n>\n> | Rule | Error | Warning | Info | Fixable |\n> | --- | ---: | ---: | ---: | ---: |\n> | prh | 4 | 0 | 0 | 4 |\n> | ja-technical-writing/no-doubled-joshi | 3 | 0 | 0 | 0 |\n> | ja-technical-writing/sentence-length | 2 | 0 | 0 | 0 |\n> | ja-technical-writing/max-comma | 0 | 1 | 0 | 0 |\n>\n> 4 problems can be fixed with `textlint --fix`.\n\nThe numbers above are sample data.\n\n- A file links to the file at the commit of the workflow run when\n`GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, `GITHUB_SHA`, and\n`GITHUB_WORKSPACE` are set, as they are in GitHub Actions. Otherwise it\nis a plain path.\n- Files and rules are sorted by the number of problems, then by name.\n- The file table lists at most 50 files and adds an `and N more files`\nrow. The Total row still counts every file. GitHub Actions [rejects a\nstep summary over 1\nMiB](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands),\nand a row with a link takes about 250 bytes.\n- When there are no problems, the summary has only the two file counts.\n\nThe design document lists the alternatives (totals in one line, a\nseparate table of totals, everything in one table, every message) and\nwhy they were not chosen.\n\n## Tests no longer write to the job summary\n\n`textlint-formatter.test.ts` runs every built-in formatter, including\n`github`. GitHub Actions sets `GITHUB_STEP_SUMMARY` for every step, so\nthe test appended a table to the job summary of this repository.\n`packages/@textlint/linter-formatter/vitest.config.ts` now clears the\nGitHub Actions variables for the tests.\n\n## Docs\n\n`docs/cli.md` explains how to skip the summary (`GITHUB_STEP_SUMMARY=`)\nand that `--output-file \"$GITHUB_STEP_SUMMARY\"` replaces the summary.\n\n## Verification\n\n- `pnpm exec vitest run` in `@textlint/linter-formatter` (144 tests) and\n`test/cli` in `textlint` (80 tests) pass with the GitHub Actions\nvariables set, and nothing is written to the file `GITHUB_STEP_SUMMARY`\npoints to\n- `pnpm run lint` and `./bin/sdev lint` pass\n- Ran the built CLI with `--format github` on two files with the GitHub\nActions variables set and checked the links in the summary\n\nhttps://claude.ai/code/session_01TSdrAFo8vdgk3yDmcoUHqs\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T12:01:59Z",
+          "tree_id": "cc24b8b4e3d340a25557c5c82d8778cba7745f4e",
+          "url": "https://github.com/textlint/textlint/commit/c07b061734122c6aec2648d9624a58574dd3de95"
+        },
+        "date": 1797854602131,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19756799526000002,
+            "range": "± 0.03796859799999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.66606643566,
+            "range": "± 0.02352120499999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.31925794886,
+            "range": "± 0.005752917000000024",
             "unit": "seconds"
           }
         ]
