@@ -15,7 +15,8 @@ The rule can have its own `dependencies`, and you can publish it later without c
 
 ## Create a local rule package
 
-Create a directory for the rule. The following example adds `textlint-rule-no-todo` under `rules/`.
+Create a directory for the rule. The following example adds `@my-project/textlint-rule-no-todo` under `rules/`.
+Use a scoped name such as `@my-project/...`, so that the name does not conflict with a package on npm.
 
 ```
 my-project/
@@ -31,20 +32,22 @@ my-project/
 
 ```json
 {
-  "name": "textlint-rule-no-todo",
+  "name": "@my-project/textlint-rule-no-todo",
   "version": "1.0.0",
   "private": true,
-  "main": "index.js"
+  "type": "module",
+  "exports": "./index.js"
 }
 ```
 
-- `name` follows the [package naming conventions](./rule.md#package-naming-conventions) of a rule: `textlint-rule-<name>`
+- `name` follows the [package naming conventions](./rule.md#package-naming-conventions) of a rule: `@scope/textlint-rule-<name>`
+- `type: module` makes `index.js` an ES module
 - `private: true` prevents publishing the package to npm by mistake
 
 `rules/textlint-rule-no-todo/index.js`:
 
 ```js
-module.exports = function (context) {
+export default function (context) {
     const { Syntax, RuleError, report, getSource, locator } = context;
     return {
         [Syntax.Str](node) {
@@ -60,7 +63,7 @@ module.exports = function (context) {
             }
         }
     };
-};
+}
 ```
 
 For details on writing a rule, see [Creating Rules](./rule.md).
@@ -79,7 +82,7 @@ Add `workspaces` to the root `package.json`:
   "workspaces": ["rules/*"],
   "devDependencies": {
     "textlint": "^16.0.0",
-    "textlint-rule-no-todo": "*"
+    "@my-project/textlint-rule-no-todo": "*"
   }
 }
 ```
@@ -106,7 +109,7 @@ Use the `workspace:` protocol in the root `package.json`:
   "private": true,
   "devDependencies": {
     "textlint": "^16.0.0",
-    "textlint-rule-no-todo": "workspace:*"
+    "@my-project/textlint-rule-no-todo": "workspace:*"
   }
 }
 ```
@@ -126,7 +129,7 @@ npm install --save-dev ./rules/textlint-rule-no-todo
 ```json
 {
   "devDependencies": {
-    "textlint-rule-no-todo": "file:rules/textlint-rule-no-todo"
+    "@my-project/textlint-rule-no-todo": "file:rules/textlint-rule-no-todo"
   }
 }
 ```
@@ -134,13 +137,14 @@ npm install --save-dev ./rules/textlint-rule-no-todo
 ## Use the local rule
 
 Use the local rule by name, in the same way as other rules.
+You can omit `textlint-rule-` from the name.
 
 `.textlintrc.json`:
 
 ```json
 {
   "rules": {
-    "no-todo": true
+    "@my-project/no-todo": true
   }
 }
 ```
@@ -152,7 +156,7 @@ npx textlint README.md
 You can also set the rule with the `--rule` option:
 
 ```sh
-npx textlint --rule no-todo README.md
+npx textlint --rule @my-project/no-todo README.md
 ```
 
 ## Why not a file path?
