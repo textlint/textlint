@@ -102,7 +102,8 @@ const CHARACTER: StringDefinition = { start: p(/'(?:\\[^\n][^'\n]{0,10}|[^\\'\n]
 const REGEXP_PRECEDING_WORDS = "return|typeof|case|in|of|do|else|void|delete|throw|new|and|or|not|if|unless|when|then";
 const SLASH_REGEXP: StringDefinition = {
     start: {
-        pattern: `(?=\\/)(?<=(?:^|[=(,:;!&|?{}[+\\-*~%^<>]|\\b(?:${REGEXP_PRECEDING_WORDS}))[ \\t]*)\\/(?![*/ =])(?:\\\\.|\\[(?:\\\\.|[^\\]\\\\\\n]){0,500}\\]|[^/\\\\\\n[]){1,1000}\\/`
+        // `</` is a closing tag of JSX
+        pattern: `(?=\\/)(?<!<)(?<=(?:^|[=(,:;!&|?{}[+\\-*~%^<>]|\\b(?:${REGEXP_PRECEDING_WORDS}))[ \\t]*)\\/(?![*/ =])(?:\\\\.|\\[(?:\\\\.|[^\\]\\\\\\n]){0,500}\\]|[^/\\\\\\n[]){1,1000}\\/`
     }
 };
 // <<EOF, <<-EOF, <<~EOF, <<'EOF', <<"EOF"

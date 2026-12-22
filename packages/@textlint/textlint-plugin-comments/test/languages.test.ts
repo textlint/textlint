@@ -116,6 +116,7 @@ const samples: Record<string, [code: string, comments: string[]][]> = {
     toml: [["a = '''\n# no\n''' # yes\n", ["yes"]]],
     typescript: [
         ["const a: string = '// no'; // yes\n", ["yes"]],
+        ["<p><b>a</b> {/* in line */}</p>\n", ["in line"]],
         ["<p>\n  {/* yes */}\n  https://example.com\n</p>; // https://example.com\n", ["yes", "https://example.com"]]
     ],
     verilog: [["assign a = 8'hff; // yes\n/* block */\n", ["yes", "block"]]],
