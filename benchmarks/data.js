@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797942436143,
+  "lastUpdate": 1797942541924,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -141329,6 +141329,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.24328713136000002,
             "range": "± 0.0053817690000000085",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "32360912dd728a7fc7c6d4a49316953a7b3615be",
+          "message": "Merge remote-tracking branch 'origin/master' into claude/project-thread-4xjdwu\n\n# Conflicts:\n#\tpnpm-workspace.yaml",
+          "timestamp": "2026-12-22T12:27:28Z",
+          "tree_id": "e9608adca7e65cdb3f0a152c466ac895bab39af9",
+          "url": "https://github.com/textlint/textlint/commit/32360912dd728a7fc7c6d4a49316953a7b3615be"
+        },
+        "date": 1797942527459,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.21331277606,
+            "range": "± 0.165530735",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6126644246599999,
+            "range": "± 0.029987133",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29715977006000005,
+            "range": "± 0.00809177099999997",
             "unit": "seconds"
           }
         ]
