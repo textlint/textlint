@@ -6,6 +6,7 @@
 
 textlint is a pluggable linting tool for natural language.
 It is similar to ESLint, but it checks prose instead of program code.
+The prose can be in a document or in the comments of source code.
 textlint parses the markup of a document, such as Markdown, because markup has a specification.
 It does not parse the natural language inside the markup; rules handle the language.
 This makes textlint a tool that is smarter than a text search (grep) but does not try to understand language like a human.
@@ -89,6 +90,7 @@ If each rule had to parse each format by itself, the same rule would be written 
 | TxtAST | Defines the tree that plugins produce and rules receive | [Requirements](features/txtast/requirements.md) |
 | Markdown parsing | Converts Markdown text into TxtAST for rules | [Requirements](features/markdown-parsing/requirements.md) |
 | Plain text parsing | Converts plain text into TxtAST for rules | [Requirements](features/plain-text-parsing/requirements.md) |
+| Code comment parsing | Converts the comments of source code into TxtAST for rules | [Requirements](features/code-comment-parsing/requirements.md) |
 | Linting and fixing | Runs rules and filter rules over documents and applies fixes | Not written |
 | Configuration loading | Finds `.textlintrc` and loads rules, presets, filter rules, and plugins | Not written |
 | Result output | Prints results with a formatter | Not written |

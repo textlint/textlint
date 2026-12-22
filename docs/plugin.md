@@ -23,6 +23,7 @@ textlint support `.txt` and `.md` by default. These are implemented as `Processo
 
 - [@textlint/textlint-plugin-markdown](https://github.com/textlint/textlint/tree/master/packages/@textlint/textlint-plugin-markdown)
 - [@textlint/textlint-plugin-text](https://github.com/textlint/textlint/tree/master/packages/@textlint/textlint-plugin-text)
+- [@textlint/textlint-plugin-comments](https://github.com/textlint/textlint/tree/master/packages/@textlint/textlint-plugin-comments) for comments in source code
 - [textlint/textlint-plugin-html](https://github.com/textlint/textlint-plugin-html)
 
 `Processor` class example code:
@@ -67,6 +68,9 @@ export default class TextProcessor {
 ### `availableExtensions(): string[]`
 
 It should return supported extension name list.
+
+Each item is an extension with a dot, such as `.txt`, or a file name for files without an extension, such as `Dockerfile`.
+textlint passes the same value to `processor(ext)`.
 
 Notes: 
 

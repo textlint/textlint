@@ -256,6 +256,8 @@ textlint can treat markdown and text file by default.
 
 textlint support other file format by plugin.
 
+- Comments in source code
+    - see [@textlint/textlint-plugin-comments](https://github.com/textlint/textlint/tree/master/packages/@textlint/textlint-plugin-comments)
 - Other plugin
     - see [Processor Plugin list](https://github.com/textlint/textlint/wiki/Collection-of-textlint-rule#processor-plugin-list).
 - How to create a plugin:

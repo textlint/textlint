@@ -6,6 +6,7 @@
 
 textlint は自然言語のためのプラガブルな Lint ツールです。
 ESLint に似ていますが、プログラムのコードではなく文章をチェックします。
+文章は、文書の中にあっても、ソースコードのコメントの中にあってもかまいません。
 textlint は Markdown などの文書のマークアップをパースします。マークアップには仕様があるからです。
 マークアップの中にある自然言語はパースせず、言語の扱いはルールに任せます。
 これにより textlint は、文字列検索（grep）より賢く、しかし人間のように言語を理解しようとはしないツールになっています。
@@ -89,6 +90,7 @@ textlint でも動かせますが、そのために作られてはいません�
 | TxtAST | プラグインが作り、ルールが受け取る木を定義する | [Requirements](features/txtast/requirements.ja.md) |
 | Markdown のパース | Markdown のテキストをルール向けの TxtAST に変換する | [Requirements](features/markdown-parsing/requirements.ja.md) |
 | プレーンテキストのパース | プレーンテキストをルール向けの TxtAST に変換する | [Requirements](features/plain-text-parsing/requirements.ja.md) |
+| コードコメントのパース | ソースコードのコメントをルール向けの TxtAST に変換する | [Requirements](features/code-comment-parsing/requirements.ja.md) |
 | Lint と修正 | ルールとフィルタールールを文書に対して実行し、修正を適用する | 未作成 |
 | 設定の読み込み | `.textlintrc` を探し、ルール、プリセット、フィルタールール、プラグインを読み込む | 未作成 |
 | 結果の出力 | フォーマッターで結果を出力する | 未作成 |

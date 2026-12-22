@@ -141,7 +141,7 @@ Scenario: When a plugin has a structure that no generic node covers, it adds an 
 
 - A **parent node** has `children`, an array of nodes in source order. The array may be empty.
 - A **text node** has `value`, a string. `value` is the content without the markup, so it may differ from `raw`.
-- Other nodes have neither.
+- Other nodes need neither. A parser may give `value` to a node such as `Break`, when `raw` has more than the content.
 
 ##### Properties added at run time
 
