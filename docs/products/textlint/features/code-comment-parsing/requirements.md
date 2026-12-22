@@ -241,6 +241,30 @@ A line that can be prose is read as prose, because losing an error in prose is w
 
 ##### Nodes
 
+A comment itself is not a node. The prose in it becomes nodes, and these are children of `Document` in source order.
+
+| Part of the source code | Node |
+| --- | --- |
+| The whole file | `Document` |
+| Prose of a comment | `Paragraph` with `Str` |
+| A line ending in a paragraph, with the markers of the next line | `Break` |
+| The description of a documentation tag | A `Paragraph` of its own |
+| Markdown in a comment, such as a header, a list, or code | The node of Markdown, such as `Header`, `List`, `Code`, or `CodeBlock` |
+| `textlint-disable` and `textlint-enable` comments | `Comment` |
+| Code, and [what is not prose](#what-is-not-prose) | No node |
+
+For example, `// This is` and `` // a `pen`. `` on consecutive lines become this tree.
+
+```text
+Document
+└── Paragraph
+    ├── Str    "This is"
+    ├── Break  "\n// "   (value: "\n")
+    ├── Str    "a "
+    ├── Code   "`pen`"   (value: "pen")
+    └── Str    "."
+```
+
 The nodes are those of [Markdown parsing](../markdown-parsing/requirements.md), with these differences.
 
 - `raw`, `range`, and `loc` are of the source code. A node of several lines has the markers between its lines in `raw`.

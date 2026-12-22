@@ -241,6 +241,30 @@ Python の docstring、Elixir の `@doc`、GraphQL の説明がこれにあた�
 
 ##### ノード
 
+コメントそのものはノードにならない。その中の文章がノードになり、ソースコードの順に `Document` の子として並ぶ。
+
+| ソースコードの部分 | ノード |
+| --- | --- |
+| ファイル全体 | `Document` |
+| コメントの文章 | `Str` を持つ `Paragraph` |
+| 段落の中の改行と、次の行の記号 | `Break` |
+| ドキュメントのタグの説明 | 独立した `Paragraph` |
+| 見出し、リスト、コードなど、コメントの中の Markdown | `Header`、`List`、`Code`、`CodeBlock` などの Markdown のノード |
+| `textlint-disable` と `textlint-enable` のコメント | `Comment` |
+| コードと、[文章ではないもの](#文章ではないもの) | ノードにならない |
+
+たとえば、連続する行の `// This is` と `` // a `pen`. `` は、次の木になる。
+
+```text
+Document
+└── Paragraph
+    ├── Str    "This is"
+    ├── Break  "\n// "   (value: "\n")
+    ├── Str    "a "
+    ├── Code   "`pen`"   (value: "pen")
+    └── Str    "."
+```
+
 ノードは [Markdown のパース](../markdown-parsing/requirements.ja.md) のものと同じで、次の点が異なる。
 
 - `raw`、`range`、`loc` は、ソースコードのものである。複数行のノードの `raw` は、行の間の記号を含む。
