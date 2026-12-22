@@ -483,10 +483,18 @@ Todo: quick fix this.
 
 Run Lint!
 
+Build the rule, and install the directory of the rule into a project that uses textlint.
+Then, you can use the rule by name.
+
 ```sh
+# In the `textlint-rule-no-todo` project
 $ npm run build
-$ textlint --rulesdir lib/ README.md -f pretty-error
+# In a project that uses textlint
+$ npm install --save-dev ../textlint-rule-no-todo
+$ npx textlint --rule no-todo README.md -f pretty-error
 ```
+
+If you keep the rule in the repository that uses it, see [Using Local Rules](./local-rule.md).
 
 ### Advanced rules
 

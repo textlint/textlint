@@ -98,6 +98,25 @@ Note:
 - `--stdin-filename` is required when using `--stdin` for recognizing the file type.
 - Almost formatter output lint message, but `fixed-result` formatter output `--fix` result text.
 
+## GitHub Actions reports
+
+Run textlint with `--format github` to emit annotations in GitHub Actions.
+When `GITHUB_STEP_SUMMARY` is set, the GitHub formatter also appends a Markdown summary to the workflow run.
+The summary shows the number of files checked, the files with problems, and the number of problems for each file and each rule.
+
+```bash
+npx textlint --format github "docs/**/*.md"
+```
+
+To skip the summary, run textlint with an empty `GITHUB_STEP_SUMMARY`:
+
+```bash
+GITHUB_STEP_SUMMARY= npx textlint --format github "docs/**/*.md"
+```
+
+Do not pass `$GITHUB_STEP_SUMMARY` to `--output-file`.
+When there are findings, textlint writes the annotations to the output file after the formatter appends the summary, so the annotations replace the summary and any earlier content of the file.
+
 ## Cache
 
 textlint supports caching for performance.
