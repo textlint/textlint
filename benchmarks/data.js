@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797943246183,
+  "lastUpdate": 1797943282525,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -141833,6 +141833,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28724758662000005,
             "range": "± 0.009764390000000012",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "8c9726e780693fc8504dd15c467058386f89e37e",
+          "message": "docs(textlint-plugin-comments): note editors that load one configuration\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFJq5nXS47gV4qBWtW\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-22T12:39:55Z",
+          "tree_id": "d9bd117d8855e76179257535cd45453b04b068f5",
+          "url": "https://github.com/textlint/textlint/commit/8c9726e780693fc8504dd15c467058386f89e37e"
+        },
+        "date": 1797943270494,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.2159533758,
+            "range": "± 0.28294094000000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5460260136,
+            "range": "± 0.02073494999999992",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25991387600000004,
+            "range": "± 0.010673624999999964",
             "unit": "seconds"
           }
         ]
