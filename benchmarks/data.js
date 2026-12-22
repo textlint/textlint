@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797942776597,
+  "lastUpdate": 1797942851482,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -141497,6 +141497,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28649760174,
             "range": "± 0.021595202000000036",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "cb453b22282d746d27319ebf6a991a0d6448d6b2",
+          "message": "fix(textlint-plugin-comments): keep the lines of code blocks\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFJq5nXS47gV4qBWtW\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-22T12:31:16Z",
+          "tree_id": "ce3a9f48d9934c3e08d2b99b67c7222bb90b4b4d",
+          "url": "https://github.com/textlint/textlint/commit/cb453b22282d746d27319ebf6a991a0d6448d6b2"
+        },
+        "date": 1797942836353,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22439058078000004,
+            "range": "± 0.158031531",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.70942439718,
+            "range": "± 0.04851589600000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.31721297818000005,
+            "range": "± 0.031892633000000004",
             "unit": "seconds"
           }
         ]
