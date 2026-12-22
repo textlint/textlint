@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797929452336,
+  "lastUpdate": 1797942004621,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -141203,6 +141203,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29674278748000005,
             "range": "± 0.008160475999999972",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "e60f7aaeaafea889ee78a27705a1f277652f859b",
+          "message": "feat(textlint-plugin-comments): add a plugin that lints comments in source code\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFJq5nXS47gV4qBWtW\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-22T12:18:30Z",
+          "tree_id": "9de3f27cdc9a8b58d68fa24d37f18e77549de707",
+          "url": "https://github.com/textlint/textlint/commit/e60f7aaeaafea889ee78a27705a1f277652f859b"
+        },
+        "date": 1797941990601,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19667266587999999,
+            "range": "± 0.11603791100000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6026559406800001,
+            "range": "± 0.009683023999999985",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29299233668,
+            "range": "± 0.009092409999999995",
             "unit": "seconds"
           }
         ]
