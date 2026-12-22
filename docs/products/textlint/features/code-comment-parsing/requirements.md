@@ -26,6 +26,7 @@ Comment syntax is almost fixed for each language, so the table covers the langua
 ### Out of scope
 
 - Checking the code itself, such as names, string literals, and whether a comment matches the code
+- Text in JSX. It is shown to users, but it is not a comment
 - Document formats, such as Markdown, HTML, and LaTeX. Their own plugins handle them
 - Rules made for comments. Rules are separate packages
 - Choosing different rules for each file in one run. A separate configuration file does this

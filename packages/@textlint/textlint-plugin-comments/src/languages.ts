@@ -121,6 +121,9 @@ const PERCENT_STRINGS: StringDefinition[] = [
     { start: p(/%[qQwWiIrx]([|!/])/), end: "$1", multiline: true, interpolation: ["#{", "}"] }
 ];
 
+/** `https://` in the text of JSX is not a comment */
+const SCRIPT_LINE: LineCommentDefinition = p(/(?<!\bhttps?:)\/\//);
+
 // Comments
 const C_BLOCK: BlockCommentDefinition = { start: "/*", end: "*/" };
 const C_BLOCK_NESTED: BlockCommentDefinition = { start: "/*", end: "*/", nested: true };
@@ -411,7 +414,7 @@ export const languages: Record<string, LanguageDefinition> = {
     },
     javascript: {
         extensions: [".js", ".mjs", ".cjs", ".jsx"],
-        lineComments: ["//"],
+        lineComments: [SCRIPT_LINE],
         blockComments: [C_BLOCK],
         strings: [SLASH_REGEXP, DOUBLE, SINGLE, { start: "`", end: "`", multiline: true, interpolation: ["${", "}"] }]
     },
@@ -723,7 +726,7 @@ export const languages: Record<string, LanguageDefinition> = {
     },
     typescript: {
         extensions: [".ts", ".mts", ".cts", ".tsx"],
-        lineComments: ["//"],
+        lineComments: [SCRIPT_LINE],
         blockComments: [C_BLOCK],
         strings: [SLASH_REGEXP, DOUBLE, SINGLE, { start: "`", end: "`", multiline: true, interpolation: ["${", "}"] }]
     },

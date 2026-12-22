@@ -114,7 +114,10 @@ const samples: Record<string, [code: string, comments: string[]][]> = {
     swift: [['let a = #"// no " "# // yes\n/* a /* b */ c */\n', ["yes", "a /* b */ c"]]],
     tcl: [["# one\nset a #no ;# two\n", ["one", "two"]]],
     toml: [["a = '''\n# no\n''' # yes\n", ["yes"]]],
-    typescript: [["const a: string = '// no'; // yes\n", ["yes"]]],
+    typescript: [
+        ["const a: string = '// no'; // yes\n", ["yes"]],
+        ["<p>\n  {/* yes */}\n  https://example.com\n</p>; // https://example.com\n", ["yes", "https://example.com"]]
+    ],
     verilog: [["assign a = 8'hff; // yes\n/* block */\n", ["yes", "block"]]],
     vhdl: [["a <= '1'; -- yes\n", ["yes"]]],
     vim: [['" yes\nlet a = "no"\n', ["yes"]]],

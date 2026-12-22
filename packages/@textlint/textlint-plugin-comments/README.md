@@ -244,6 +244,7 @@ Document formats, such as Markdown, HTML, and LaTeX, are not in the list. Use th
 ## Limitations
 
 - The plugin does not parse the code. An unusual literal can hide a comment, or look like one. Please [create an issue](https://github.com/textlint/textlint/issues) with the code
+- Text in JSX, such as `<p>text</p>`, is not checked, because it is not a comment. A quote or `//` in the text can be misread as a string or a comment
 - textlint has one configuration for all files of a run, so documents and code with different rules need [two configurations](#use-another-configuration-for-source-code)
 - A file name that starts with a dot, such as `.bashrc`, is found by its path but not in a directory
 
