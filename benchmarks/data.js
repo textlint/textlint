@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797901443618,
+  "lastUpdate": 1797901565754,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -140825,6 +140825,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.23996382488,
             "range": "± 0.017767419000000007",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5b4121e489950bfa10bbdd3569a5861752168aeb",
+          "message": "chore(deps): update dependency @babel/core to ^7.29.21",
+          "timestamp": "2026-12-22T01:04:20Z",
+          "tree_id": "0d7c865e500b31068c58875721209d1e148fd94c",
+          "url": "https://github.com/textlint/textlint/commit/5b4121e489950bfa10bbdd3569a5861752168aeb"
+        },
+        "date": 1797901549684,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22030841818,
+            "range": "± 0.03928261799999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7583986355800001,
+            "range": "± 0.03175499999999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.35773561398,
+            "range": "± 0.012384873000000018",
             "unit": "seconds"
           }
         ]
