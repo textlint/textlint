@@ -143,6 +143,13 @@ describe("CommentsProcessor", () => {
                 ["CodeBlock", "code"]
             ]);
         });
+        it("should keep code in code blocks", () => {
+            const code = "if (a) {\n * }\n * @param\n * >>> b\n * //////";
+            assert.deepStrictEqual(blocksOf(`/**\n * \`\`\`ts\n * ${code}\n * \`\`\`\n * a\n */`, ".ts"), [
+                ["CodeBlock", code.replaceAll("\n * ", "\n")],
+                ["Paragraph", "a"]
+            ]);
+        });
         it("should ignore decorations", () => {
             assert.deepStrictEqual(
                 blocksOf("//////////\n// a\n//////////\n\n// ---- b ----\n\n/********\n * c    *\n ********/\n", ".ts"),

@@ -119,6 +119,10 @@ const isCode = (text: string) => {
 /** Examples of a REPL. They continue until an empty line */
 const REPL_LINE = /^(?:>>>|iex(?:\(\d+\))?>|irb>|julia>|\$|=>) /;
 
+/** The start of a code block of Markdown */
+const FENCE = /^(`{3,}(?=[^`]*$)|~{3,})/;
+const isFenceEnd = (text: string) => /^(?:`+|~+)$/.test(text);
+
 const isSpace = (char: string | undefined) => char === " " || char === "\t";
 
 /**
@@ -347,6 +351,8 @@ export class CommentTextReader {
         };
         const empty = (line: ProseLine) => current.push({ start: line.end, end: line.end });
         // `tag`: the next documentation tag, `empty`: an empty line, or the name of the element that is closed
+        // The marker of the code block of Markdown that the line is in
+        let fence: string | undefined;
         let skippingUntil: "tag" | "empty" | (string & {}) | undefined;
         lines.forEach((original) => {
             const line = { ...original };
@@ -365,7 +371,7 @@ export class CommentTextReader {
                 }
                 return;
             }
-            const docTag = DOC_TAG.exec(content);
+            const docTag = fence === undefined ? DOC_TAG.exec(content) : null;
             if ((skippingUntil === "tag" && docTag) || (skippingUntil === "empty" && content === "")) {
                 skippingUntil = undefined;
             }
@@ -374,6 +380,19 @@ export class CommentTextReader {
                     skippingUntil = undefined;
                 }
                 empty(line);
+                return;
+            }
+            // The lines of a code block are code, and Markdown reads them as they are
+            if (fence !== undefined) {
+                if (content.startsWith(fence) && isFenceEnd(content)) {
+                    fence = undefined;
+                }
+                current.push(line);
+                return;
+            }
+            fence = FENCE.exec(content)?.[1];
+            if (fence !== undefined) {
+                current.push(line);
                 return;
             }
             if (REPL_LINE.test(content)) {
