@@ -137,7 +137,12 @@ const TAGS_WITHOUT_PROSE =
 
 /** Tags of XML documentation comments and HTML in Javadoc at the edge of a line */
 const LEADING_TAG = /^<(\/?)([a-zA-Z][\w:.-]*)(?:\s[^<>]*)?\/?>/;
-const TRAILING_TAG = /<\/?[a-zA-Z][\w:.-]*(?:\s[^<>]*)?\/?>$/;
+const TRAILING_TAG = /<\/?([a-zA-Z][\w:.-]*)(?:\s[^<>]*)?\/?>$/;
+/**
+ * Only the tags of blocks separate prose. The others, such as `<b>` and `<c>`, are a part of a sentence, and Markdown reads them
+ */
+const BLOCK_TAG =
+    /^(?:p|para|div|[uod]l|li|dt|dd|table|thead|tbody|t[rdh]|h[1-6]|hr|br|blockquote|pre|code|summary|remarks|returns|param|typeparam|value|exception|permission|example|list|listheader|item|term|description|response)$/i;
 /** The content of the tags is code */
 const CODE_TAG = /^(?:pre|code|example)$/i;
 
@@ -351,6 +356,68 @@ export class CommentTextReader {
         };
         const empty = (line: ProseLine) => current.push({ start: line.end, end: line.end });
         // `tag`: the next documentation tag, `empty`: an empty line, or the name of the element that is closed
+        /** Add the line without the decoration and the tags at its end */
+        const pushProse = ({ start, end }: ProseLine) => {
+            const line = { start, end };
+            const trimEnd = () => {
+                line.end = line.start + text.slice(line.start, line.end).trimEnd().length;
+            };
+            trimEnd();
+            for (;;) {
+                const tag = TRAILING_TAG.exec(text.slice(line.start, line.end));
+                if (!tag || !BLOCK_TAG.test(tag[1]) || CODE_TAG.test(tag[1])) {
+                    break;
+                }
+                line.end -= tag[0].length;
+                trimEnd();
+            }
+            // `---- title ----`, and `* box *`
+            const decorated = /^(\s*)([-=*#~+/_])\2{2,}\s*(.*?)\s*\2*$/.exec(text.slice(line.start, line.end));
+            if (decorated && decorated[3] !== "") {
+                line.start += text.slice(line.start, line.end).indexOf(decorated[3]);
+                line.end = line.start + decorated[3].length;
+            }
+            const box = /\s+(?:[*#|]+|[-/;%]{2,})$/.exec(text.slice(line.start, line.end));
+            if (box) {
+                line.end -= box[0].length;
+            }
+            current.push(line);
+        };
+        /**
+         * Add the line. Tags of blocks separate it: `<p>a</p> <p>b</p>` is `a` and `b`.
+         * Return the name of the tag if the line starts code that continues on the next lines
+         */
+        const pushSeparatedByTags = ({ start, end }: ProseLine): string | undefined => {
+            for (;;) {
+                const lineText = text.slice(start, end);
+                const content = lineText.trimStart();
+                const tag = LEADING_TAG.exec(content);
+                if (!tag || !BLOCK_TAG.test(tag[2])) {
+                    break;
+                }
+                const isOpening = tag[1] === "";
+                const name = tag[2].toLowerCase();
+                const closeStart = isOpening ? content.toLowerCase().indexOf(`</${name}>`) : -1;
+                const isCode = CODE_TAG.test(name);
+                if (isCode && closeStart !== -1) {
+                    // `<code>a</code> is b` is a sentence
+                    break;
+                }
+                flush();
+                const contentStart = end - content.length;
+                start = contentStart + tag[0].length;
+                if (isOpening && isCode) {
+                    return name;
+                }
+                if (closeStart !== -1) {
+                    pushSeparatedByTags({ start, end: contentStart + closeStart });
+                    flush();
+                    start = contentStart + closeStart;
+                }
+            }
+            pushProse({ start, end });
+            return undefined;
+        };
         // The marker of the code block of Markdown that the line is in
         let fence: string | undefined;
         let skippingUntil: "tag" | "empty" | (string & {}) | undefined;
@@ -364,7 +431,7 @@ export class CommentTextReader {
                 return lineText.length - lineText.trimStart().length;
             };
             trimEnd();
-            let content = text.slice(line.start, line.end).trim();
+            const content = text.slice(line.start, line.end).trim();
             if (content.length > MAX_LINE_LENGTH) {
                 if (skippingUntil === undefined) {
                     current.push(line);
@@ -428,40 +495,7 @@ export class CommentTextReader {
                 }
                 return;
             }
-            // <summary>, <p>
-            for (;;) {
-                content = text.slice(line.start, line.end).trim();
-                const tag = LEADING_TAG.exec(content);
-                if (!tag) {
-                    break;
-                }
-                flush();
-                line.start += indentOf() + tag[0].length;
-                if (
-                    tag[1] === "" &&
-                    CODE_TAG.test(tag[2]) &&
-                    !content.toLowerCase().includes(`</${tag[2].toLowerCase()}>`)
-                ) {
-                    skippingUntil = tag[2].toLowerCase();
-                    return;
-                }
-            }
-            const trailing = TRAILING_TAG.exec(text.slice(line.start, line.end));
-            if (trailing) {
-                line.end -= trailing[0].length;
-                trimEnd();
-            }
-            // `---- title ----`, and `* box *`
-            const decorated = /^(\s*)([-=*#~+/_])\2{2,}\s*(.*?)\s*\2*$/.exec(text.slice(line.start, line.end));
-            if (decorated && decorated[3] !== "") {
-                line.start += text.slice(line.start, line.end).indexOf(decorated[3]);
-                line.end = line.start + decorated[3].length;
-            }
-            const box = /\s+(?:[*#|]+|[-/;%]{2,})$/.exec(text.slice(line.start, line.end));
-            if (box) {
-                line.end -= box[0].length;
-            }
-            current.push(line);
+            skippingUntil = pushSeparatedByTags(line);
         });
         flush();
         return blocks;

@@ -216,6 +216,18 @@ describe("CommentsProcessor", () => {
                 paragraphs("text", "the name")
             );
         });
+        it("should separate prose by the tags of blocks, and keep the tags in sentences", () => {
+            const blocks = (comment: string) => parse(comment, ".java").children.map((node) => [node.type, node.raw]);
+            assert.deepStrictEqual(blocks("/** <p>a</p> <p>b</p> */"), paragraphs("a", "b"));
+            assert.deepStrictEqual(blocks("/** <li><p>a</p></li> */"), paragraphs("a"));
+            assert.deepStrictEqual(
+                blocks("/** <summary>a</summary> <remarks>b <c>d</c></remarks> */"),
+                paragraphs("a", "b <c>d</c>")
+            );
+            assert.deepStrictEqual(blocks("/** <b>a</b>: b */"), paragraphs("<b>a</b>: b"));
+            assert.deepStrictEqual(blocks("/** See <a href='a'>b</a> */"), paragraphs("See <a href='a'>b</a>"));
+            assert.deepStrictEqual(blocks("/** <code>a</code> is b */"), paragraphs("<code>a</code> is b"));
+        });
         it("should ignore examples of a REPL", () => {
             assert.deepStrictEqual(blocksOf('"""\na\n\n>>> f(1)\n2\n\nb\n"""\n', ".py"), paragraphs("a", "b"));
         });

@@ -234,11 +234,12 @@ Markdown is used for every language, because most documentation comments use its
 | Commented-out code | `// const a = 1;` |
 | Types and names of documentation tags | `@param {string} name -` |
 | Tags whose content is not prose | `@example`, `@see`, `@author` |
-| Tags of XML documentation comments, and content of code tags | `<summary>`, `<code>...</code>` |
+| Tags of blocks in HTML and XML documentation comments, and content of code blocks | `<summary>`, `<p>`, `<code>` on several lines |
 | Examples of a REPL | From `>>> f(1)` to the next empty line |
 
 Commented-out code is found by the look of one line.
 A line that can be prose is read as prose, because losing an error in prose is worse than reading a line of code.
+A tag of a block, such as `<p>`, separates prose. A tag in a sentence, such as `<b>`, stays as an `Html` node, as in Markdown.
 The lines of a Markdown code block are not removed. They stay in the `CodeBlock` node as they are written.
 
 ##### Nodes
