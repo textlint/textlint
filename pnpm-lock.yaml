@@ -800,6 +800,37 @@ importers:
         specifier: 'catalog:'
         version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.5)(terser@5.42.0)
 
+  packages/@textlint/textlint-plugin-comments:
+    dependencies:
+      '@textlint/ast-node-types':
+        specifier: workspace:*
+        version: link:../ast-node-types
+      '@textlint/markdown-to-ast':
+        specifier: workspace:*
+        version: link:../markdown-to-ast
+      '@textlint/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      '@textlint/ast-tester':
+        specifier: workspace:*
+        version: link:../ast-tester
+      '@textlint/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      rimraf:
+        specifier: 'catalog:'
+        version: 6.1.5
+      typescript:
+        specifier: 'catalog:'
+        version: 5.8.3
+      vitest:
+        specifier: 'catalog:'
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.5)(terser@5.42.0)
+
   packages/@textlint/textlint-plugin-markdown:
     dependencies:
       '@textlint/markdown-to-ast':

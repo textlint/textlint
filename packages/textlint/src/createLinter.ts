@@ -16,7 +16,7 @@ import fs from "node:fs";
 import { Logger } from "./util/logger.js";
 import { TextlintFixResult } from "@textlint/types";
 import debug0 from "debug";
-import { separateByAvailability } from "./util/separate-by-availability.js";
+import { getFileExtension, separateByAvailability } from "./util/separate-by-availability.js";
 import { getTextlintVersion } from "./util/package-json.js";
 
 const debug = debug0("textlint:createTextlint");
@@ -94,7 +94,8 @@ export const createLinter = (options: CreateLinterOptions) => {
         async lintFiles(filesOrGlobs: string[]): Promise<TextlintResult[]> {
             const executeFileBackerManager = await createExecutor(options);
             const patterns = pathsToGlobPatterns(filesOrGlobs, {
-                extensions: options.descriptor.availableExtensions
+                extensions: options.descriptor.availableExtensions,
+                cwd
             });
             const searchResult = await profiler.measureAsync("search-files", undefined, () =>
                 searchFiles(patterns, {
@@ -124,7 +125,7 @@ export const createLinter = (options: CreateLinterOptions) => {
                     // takes less time with the synchronous API than through the thread pool
                     const fileContent = fs.readFileSync(filePath, "utf-8");
                     const kernelOptions = {
-                        ext: path.extname(filePath),
+                        ext: getFileExtension(filePath),
                         filePath: absoluteFilePath,
                         ...baseOptions
                     };
@@ -142,7 +143,7 @@ export const createLinter = (options: CreateLinterOptions) => {
          */
         async lintText(text: string, filePath: string): Promise<TextlintResult> {
             const kernelOptions = {
-                ext: path.extname(filePath),
+                ext: getFileExtension(filePath),
                 filePath,
                 ...baseOptions
             };
@@ -157,7 +158,8 @@ export const createLinter = (options: CreateLinterOptions) => {
         async fixFiles(fileOrGlobs: string[]): Promise<TextlintFixResult[]> {
             const executeFileBackerManager = await createExecutor(options);
             const patterns = pathsToGlobPatterns(fileOrGlobs, {
-                extensions: options.descriptor.availableExtensions
+                extensions: options.descriptor.availableExtensions,
+                cwd
             });
             const searchResult = await profiler.measureAsync("search-files", undefined, () =>
                 searchFiles(patterns, {
@@ -187,7 +189,7 @@ export const createLinter = (options: CreateLinterOptions) => {
                     // takes less time with the synchronous API than through the thread pool
                     const fileContent = fs.readFileSync(filePath, "utf-8");
                     const kernelOptions = {
-                        ext: path.extname(filePath),
+                        ext: getFileExtension(filePath),
                         filePath: absoluteFilePath,
                         ...baseOptions
                     };
@@ -205,7 +207,7 @@ export const createLinter = (options: CreateLinterOptions) => {
          */
         async fixText(text: string, filePath: string): Promise<TextlintFixResult> {
             const kernelOptions = {
-                ext: path.extname(filePath),
+                ext: getFileExtension(filePath),
                 filePath,
                 ...baseOptions
             };

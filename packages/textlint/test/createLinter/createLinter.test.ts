@@ -1,6 +1,8 @@
 import path from "node:path";
 import { describe, it } from "vitest";
 import assert from "node:assert";
+import { TextlintKernelDescriptor } from "@textlint/kernel";
+import textPlugin from "@textlint/textlint-plugin-text";
 import { createLinter, loadTextlintrc } from "../../src/index.js";
 
 describe("createLinter", () => {
@@ -74,6 +76,55 @@ describe("createLinter", () => {
                     `Expected error message to include 'Not found target files', got: ${error.message}`
                 );
             }
+        });
+    });
+    describe("files without an extension", () => {
+        const cwd = path.join(__dirname, "fixtures/file-names");
+        const createFileNameLinter = (extensions: string[]) => {
+            return createLinter({
+                cwd,
+                descriptor: new TextlintKernelDescriptor({
+                    rules: [
+                        {
+                            ruleId: "example",
+                            rule: ({ Syntax, RuleError, report }) => ({
+                                [Syntax.Str](node) {
+                                    report(node, new RuleError("found"));
+                                }
+                            })
+                        }
+                    ],
+                    plugins: [{ pluginId: "text", plugin: textPlugin, options: { extensions } }],
+                    filterRules: []
+                })
+            });
+        };
+        const lintedFiles = async (extensions: string[], patterns: string[]) => {
+            const results = await createFileNameLinter(extensions).lintFiles(patterns);
+            for (const { messages } of results) {
+                assert.strictEqual(messages.length, 1);
+            }
+            return results.map(({ filePath }) => path.relative(cwd, filePath).replaceAll("\\", "/")).sort();
+        };
+        it("should lint the file that the plugin supports by the file name", async () => {
+            assert.deepStrictEqual(await lintedFiles(["Dockerfile"], ["Dockerfile"]), ["Dockerfile"]);
+        });
+        it("should find the files in a directory", async () => {
+            assert.deepStrictEqual(await lintedFiles(["Dockerfile"], ["."]), ["Dockerfile", "sub/Dockerfile"]);
+            assert.deepStrictEqual(await lintedFiles([".example", "Dockerfile"], ["."]), [
+                "Dockerfile",
+                "sub/Dockerfile",
+                "sub/a.example"
+            ]);
+            assert.deepStrictEqual(await lintedFiles([".example", "Dockerfile"], ["sub/"]), [
+                "sub/Dockerfile",
+                "sub/a.example"
+            ]);
+        });
+        it("should lint and fix text with the file name", async () => {
+            const linter = createFileNameLinter(["Dockerfile"]);
+            assert.strictEqual((await linter.lintText("text", "Dockerfile")).messages.length, 1);
+            assert.strictEqual((await linter.fixText("text", "dir/Dockerfile")).output, "text");
         });
     });
     describe("linter.fixFiles", () => {

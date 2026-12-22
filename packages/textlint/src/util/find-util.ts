@@ -1,4 +1,4 @@
-import fs from "node:fs/promises";
+import fs from "node:fs";
 import debug0 from "debug";
 import path from "node:path";
 import { globSync } from "glob";
@@ -6,6 +6,14 @@ import { pathToGlobPattern } from "path-to-glob-pattern";
 
 const debug = debug0("textlint:find-util");
 const DEFAULT_IGNORE_PATTERNS = ["**/.git/**", "**/node_modules/**"];
+
+const isDirectory = (filePath: string): boolean => {
+    try {
+        return fs.statSync(filePath).isDirectory();
+    } catch {
+        return false;
+    }
+};
 
 /**
  * Convert file paths to glob patterns
@@ -16,11 +24,23 @@ export function pathsToGlobPatterns(
     patterns: string[],
     options: { extensions?: string[]; cwd?: string } = {}
 ): string[] {
-    const processPatterns = pathToGlobPattern({
-        extensions: options.extensions || [],
-        cwd: options.cwd || process.cwd()
+    const cwd = options.cwd || process.cwd();
+    const availableExtensions = options.extensions || [];
+    // Plugins support files without an extension by the file name, such as `Dockerfile`
+    const fileNames = availableExtensions.filter((extension) => extension !== "" && !extension.startsWith("."));
+    const extensions = availableExtensions.filter((extension) => extension.startsWith("."));
+    const toGlobPattern = pathToGlobPattern({ extensions, cwd });
+    return patterns.flatMap((pattern) => {
+        if (fileNames.length === 0 || !isDirectory(path.resolve(cwd, pattern))) {
+            return [toGlobPattern(pattern)];
+        }
+        const directory = path
+            .normalize(pattern)
+            .replace(/[/\\]$/, "")
+            .replace(/\\/g, "/");
+        const fileNamePatterns = fileNames.map((fileName) => `${directory}/**/${fileName}`);
+        return extensions.length > 0 ? [toGlobPattern(pattern), ...fileNamePatterns] : fileNamePatterns;
     });
-    return patterns.map(processPatterns);
 }
 export type SearchFilesOptions = {
     cwd: string;
@@ -43,7 +63,7 @@ export type SearchFilesResult =
 const createIgnorePatterns = async (cwd: string, ignoreFilePath: string): Promise<string[]> => {
     try {
         const normalizeIgnoreFilePath = path.resolve(cwd, ignoreFilePath);
-        const ignoreFileContent = await fs.readFile(normalizeIgnoreFilePath, "utf-8");
+        const ignoreFileContent = await fs.promises.readFile(normalizeIgnoreFilePath, "utf-8");
         return ignoreFileContent.split(/\r?\n/).filter((line: string) => !/^\s*$/.test(line) && !/^\s*#/.test(line));
     } catch (error) {
         // If ignore file doesn't exist, return empty array (for default .textlintignore behavior)
@@ -143,7 +163,7 @@ export type ScanFilePathResult =
  * @param options
  */
 export const scanFilePath = async (filePath: string, options: SearchFilesOptions): Promise<ScanFilePathResult> => {
-    const exists = await fs.stat(filePath).catch(() => null);
+    const exists = await fs.promises.stat(filePath).catch(() => null);
     if (!exists) {
         return {
             status: "error",

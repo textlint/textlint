@@ -1,0 +1,59 @@
+{
+  "name": "@textlint/textlint-plugin-comments",
+  "version": "16.2.0",
+  "description": "textlint plugin that lints comments in source code.",
+  "keywords": [
+    "code",
+    "comment",
+    "comments",
+    "plugin",
+    "textlint",
+    "textlintplugin"
+  ],
+  "homepage": "https://github.com/textlint/textlint/tree/master/packages/@textlint/textlint-plugin-comments",
+  "bugs": {
+    "url": "https://github.com/textlint/textlint/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/textlint/textlint.git"
+  },
+  "license": "MIT",
+  "author": "azu",
+  "type": "module",
+  "main": "lib/src/index.js",
+  "types": "lib/src/index.d.ts",
+  "directories": {
+    "test": "test"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "src/",
+    "!*.tsbuildinfo"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rimraf lib/",
+    "prepack": "npm run --if-present build",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "watch": "tsc -b --watch"
+  },
+  "dependencies": {
+    "@textlint/ast-node-types": "workspace:*",
+    "@textlint/markdown-to-ast": "workspace:*",
+    "@textlint/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@textlint/ast-tester": "workspace:*",
+    "@textlint/kernel": "workspace:*",
+    "@types/node": "catalog:",
+    "rimraf": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

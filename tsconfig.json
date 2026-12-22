@@ -3,7 +3,9 @@
   "compilerOptions": {
     "noEmit": true
   },
-  "exclude": ["website/**/*"],
+  "exclude": [
+    "website/**/*"
+  ],
   "references": [
     {
       "path": "packages/textlint"
@@ -55,6 +57,9 @@
     },
     {
       "path": "packages/@textlint/text-to-ast"
+    },
+    {
+      "path": "packages/@textlint/textlint-plugin-comments"
     },
     {
       "path": "packages/@textlint/textlint-plugin-markdown"
