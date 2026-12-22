@@ -91,6 +91,7 @@ If each rule had to parse each format by itself, the same rule would be written 
 | Plain text parsing | Converts plain text into TxtAST for rules | [Requirements](features/plain-text-parsing/requirements.md) |
 | Linting and fixing | Runs rules and filter rules over documents and applies fixes | Not written |
 | Configuration loading | Finds `.textlintrc` and loads rules, presets, filter rules, and plugins | Not written |
+| Per-file rules | Uses different sets of rules for different files in one configuration | [Requirements](features/per-file-rules/requirements.md) |
 | Result output | Prints results with a formatter | Not written |
 | GitHub Actions step summary | Summarizes lint results in the workflow run | [Requirements](features/github-step-summary/requirements.md) |
 | MCP server | Exposes linting to AI agents through the Model Context Protocol | Not written |

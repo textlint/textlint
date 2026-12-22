@@ -91,6 +91,7 @@ textlint でも動かせますが、そのために作られてはいません�
 | プレーンテキストのパース | プレーンテキストをルール向けの TxtAST に変換する | [Requirements](features/plain-text-parsing/requirements.ja.md) |
 | Lint と修正 | ルールとフィルタールールを文書に対して実行し、修正を適用する | 未作成 |
 | 設定の読み込み | `.textlintrc` を探し、ルール、プリセット、フィルタールール、プラグインを読み込む | 未作成 |
+| ファイルごとのルール | 1 つの設定で、ファイルによって違うルール一式を使う | [Requirements](features/per-file-rules/requirements.ja.md) |
 | 結果の出力 | フォーマッターで結果を出力する | 未作成 |
 | GitHub Actions のステップサマリー | ワークフローの実行結果に lint の集計を表示する | [要求](features/github-step-summary/requirements.ja.md) |
 | MCP サーバー | Model Context Protocol を通じて AI エージェントに Lint を提供する | 未作成 |

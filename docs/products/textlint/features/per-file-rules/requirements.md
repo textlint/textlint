@@ -1,0 +1,208 @@
+# Per-file rules
+
+[日本語](requirements.ja.md)
+
+## About this document
+
+Per-file rules let one configuration use different sets of rules for different files.
+A project often keeps several kinds of text together, such as documents and the comments in source code, or articles and books.
+Each kind follows its own writing guidelines, so one set of rules reports too much on one of them or too little on the other.
+The parent Product is [textlint](../../product.md).
+
+The feature chooses one complete set of rules for each file and never merges two sets.
+A reader of the configuration can then see every rule that applies to a file in one place.
+
+### Scope
+
+- Writing sets of rules for files that match patterns, in every configuration format that textlint reads
+- Choosing the set for a file, in the CLI, editors, the MCP server, and the Node.js API
+- Showing the rules that apply to a file
+
+### Out of scope
+
+- Merging sets of rules, inheriting from another configuration, and reading a configuration file in each directory
+- Changing plugins or filter rules for each file. They are shared by all files
+- Choosing which files textlint checks. The arguments of the command, `.textlintignore`, and plugins decide this
+- Configuration files written in TypeScript. The feature needs only data, which JSON can express
+
+## User stories
+
+### Use different rules for documents and code
+
+As a writer, I want to use different rules for documents and for the comments in code, so that each is checked by guidelines that fit it.
+
+**Acceptance criteria:**
+
+Scenario: When a file matches an entry, only the rules of that entry are used
+
+- Given: The outer `rules` enable rules A and B. An entry for `**/*.ts` enables only rule A. A plugin supports `.ts`.
+- When: The user lints `a.ts` and `a.md`, and both files violate A and B.
+- Then: `a.ts` has an error of A, and `a.md` has errors of A and B.
+
+Scenario: When an entry gives a preset without options, the options of the outer preset are not used
+
+- Given: The outer `rules` set the maximum sentence length of a preset to 95. An entry for `**/*.ts` enables the same preset with `true`.
+- When: The user lints a `.ts` file.
+- Then: The maximum sentence length is the default of the preset.
+
+Scenario: When a file matches several entries, the first one is used
+
+- Given: The first entry is for `src/generated/**` and has no rules. The second is for `src/**` and enables rule A.
+- When: The user lints `src/generated/a.md`, which violates A.
+- Then: No error is reported.
+
+Scenario: When a file matches no entry, the outer rules are used
+
+- Given: The only entry is for `**/*.ts`.
+- When: The user lints `a.md`.
+- Then: The outer `rules` are used.
+
+Scenario: When the configuration has no entries, every file uses the outer rules
+
+- Given: A configuration without `fileRules`.
+- When: The user lints any file.
+- Then: The results are the same as those of the outer `rules` for every file.
+
+### Get the same rules everywhere
+
+As a writer, I want my editor and AI agents to choose the same rules as the CLI, so that I see the same errors in all of them.
+
+**Acceptance criteria:**
+
+Scenario: When an editor passes text and a path, the path decides the rules
+
+- Given: An integration loads the configuration with the Node.js API.
+- When: It lints text with the path of a file that matches an entry, and the file is not saved yet.
+- Then: The rules of that entry are used.
+
+Scenario: When textlint runs in another directory, the same rules are chosen
+
+- Given: The entry is for `src/**`, and the configuration file is in the root of the project.
+- When: The user runs textlint in `src/` with `--config ../.textlintrc.json` for `a.md`.
+- Then: The rules of the entry are used, because patterns start from the directory of the configuration file.
+
+Scenario: When a rule is given on the command line, it applies to every file
+
+- Given: A configuration with an entry for `**/*.ts`.
+- When: The user runs textlint with `--rule no-todo` for a `.ts` file and a `.md` file.
+- Then: `no-todo` checks both files, in addition to the set chosen for each.
+
+Scenario: When the rules for a file change, the cache does not hide new errors
+
+- Given: A file without errors is in the cache.
+- When: The user enables a rule that the file violates in the matching entry, and runs textlint with `--cache`.
+- Then: The error is reported.
+
+### Find out which rules apply
+
+As a writer, I want to see the rules that apply to a file and mistakes in my configuration, so that I can fix the configuration.
+
+**Acceptance criteria:**
+
+Scenario: When a file is given to `--print-config`, only its configuration is printed
+
+- Given: An entry for `**/*.ts` turns off one rule of a preset.
+- When: The user runs `textlint --print-config src/a.ts`.
+- Then: The set of rules of the entry is printed, and the rule that is turned off can be told apart from a rule without options.
+
+Scenario: When an entry is not valid, the error names it
+
+- Given: The second entry has no `files`.
+- When: The user runs textlint.
+- Then: No file is linted, the command fails, and the error says that `files` of the second entry is missing.
+
+Scenario: When a rule in an entry cannot be loaded, the error names it
+
+- Given: An entry enables a rule that is not installed.
+- When: The user runs textlint.
+- Then: No file is linted, the command fails, and the error gives the entry and the rule.
+
+## KPIs
+
+### Same results as separate configurations
+
+- **Current value:** Not measured, because the value applies to each change of the feature.
+- **Target value:** One run with per-file rules gives the same messages as one run for each set of rules with its own configuration file.
+- **Measurement method:** Lint a real project that has both documents and code in both ways, and compare the messages of each file.
+- **Measurement period:** When the feature is implemented, and when the choice of rules changes.
+
+## Functional requirements
+
+### Choose a set of rules for a file
+
+**Overview:** `fileRules` in the configuration is a list of entries. Each entry has `files`, a list of patterns, and `rules`, a set of rules in the same form as the outer `rules`.
+
+```json
+{
+  "plugins": { "@textlint/comments": true },
+  "fileRules": [
+    {
+      "files": ["**/*.{js,ts}"],
+      "rules": {
+        "preset-ja-technical-writing": { "ja-no-mixed-period": false }
+      }
+    }
+  ],
+  "rules": {
+    "preset-ja-technical-writing": true
+  }
+}
+```
+
+**Input:** The configuration and the path of the file.
+
+**Output:** One set of rules.
+
+#### Applicable conditions
+
+- Entries are read from top to bottom, and the first entry with a pattern that matches the file is used. A specific entry is therefore written before a general one.
+- The set is used as written. Nothing from the outer `rules` or from another entry is added.
+- Rules given on the command line are added to every set, with the same priority as they have over the outer `rules`.
+- Patterns are globs, relative to the directory of the configuration file, with `/` as the separator on every operating system. They also match files and directories whose names start with a dot. A configuration file in a subdirectory uses `../` to match files outside it.
+- An entry with an empty `rules` turns off all rules of the configuration for its files.
+- A configuration in which only entries have rules is valid.
+
+#### Exceptional behavior
+
+- An entry without `files` or `rules`, or with an empty `files`, is an error. Patterns that match no file are not an error, because a run may cover only part of the project.
+- A pattern that starts with `!` does not exclude files. The order of the entries expresses exceptions.
+
+### Print the configuration of a file
+
+**Overview:** `--print-config` with the path of a file prints the configuration with the set of rules for that file. Without a path, it prints the whole configuration, including the entries.
+
+**Input:** The configuration and an optional path. The file does not have to exist.
+
+**Output:** JSON on the standard output.
+
+#### Exceptional behavior
+
+More than one path is an error, because the output describes one file.
+
+## Data requirements
+
+### Required data
+
+- **Entry:** Patterns of files and a set of rules.
+- **File path:** The path of a file, or the path that an integration gives to a text.
+
+### Relationships
+
+A configuration has zero or more entries in order. A file uses one entry, or the outer `rules`.
+
+### Personal information
+
+None.
+
+## External service dependencies
+
+None.
+
+## Security considerations
+
+Rules in entries are packages that textlint loads and runs, like the outer `rules`. Entries do not give a new way to load code.
+
+## Open questions
+
+- **Name of the key:** `fileRules` is used in these documents. `overrides` is avoided because other tools merge under that name. azu decides before the release, because the name cannot change afterwards without breaking configurations.
+- **Filter rules for each file:** Filter rules are shared by all files. Revisit when a real project needs different filter rules for different files. azu decides.
