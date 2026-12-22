@@ -14,7 +14,7 @@ A reader of the configuration can then see every rule that applies to a file in 
 
 ### Scope
 
-- Writing sets of rules for files that match patterns, in every configuration format that textlint reads
+- Writing several sets of rules in `rules`, each for files that match patterns, in every configuration format that textlint reads
 - Choosing the set for a file, in the CLI, editors, the MCP server, and the Node.js API
 - Showing the rules that apply to a file
 
@@ -35,13 +35,13 @@ As a writer, I want to use different rules for documents and for the comments in
 
 Scenario: When a file matches an entry, only the rules of that entry are used
 
-- Given: The outer `rules` enable rules A and B. An entry for `**/*.ts` enables only rule A. A plugin supports `.ts`.
+- Given: The first entry is for `**/*.ts` and enables only rule A. The second has no `files` and enables rules A and B. A plugin supports `.ts`.
 - When: The user lints `a.ts` and `a.md`, and both files violate A and B.
 - Then: `a.ts` has an error of A, and `a.md` has errors of A and B.
 
-Scenario: When an entry gives a preset without options, the options of the outer preset are not used
+Scenario: When two entries give the same preset, options are not shared between them
 
-- Given: The outer `rules` set the maximum sentence length of a preset to 95. An entry for `**/*.ts` enables the same preset with `true`.
+- Given: The entry without `files` sets the maximum sentence length of a preset to 95. The entry for `**/*.ts` enables the same preset with `true`.
 - When: The user lints a `.ts` file.
 - Then: The maximum sentence length is the default of the preset.
 
@@ -51,17 +51,17 @@ Scenario: When a file matches several entries, the first one is used
 - When: The user lints `src/generated/a.md`, which violates A.
 - Then: No error is reported.
 
-Scenario: When a file matches no entry, the outer rules are used
+Scenario: When a file matches no entry, no rule checks it
 
 - Given: The only entry is for `**/*.ts`.
 - When: The user lints `a.md`.
-- Then: The outer `rules` are used.
+- Then: No error is reported for `a.md`.
 
-Scenario: When the configuration has no entries, every file uses the outer rules
+Scenario: When `rules` is an object, every file uses the same rules
 
-- Given: A configuration without `fileRules`.
-- When: The user lints any file.
-- Then: The results are the same as those of the outer `rules` for every file.
+- Given: A configuration whose `rules` is an object of rule names and options.
+- When: The user lints any files.
+- Then: All of them are checked by those rules.
 
 ### Get the same rules everywhere
 
@@ -83,9 +83,9 @@ Scenario: When textlint runs in another directory, the same rules are chosen
 
 Scenario: When a rule is given on the command line, it applies to every file
 
-- Given: A configuration with an entry for `**/*.ts`.
+- Given: The only entry is for `**/*.ts`.
 - When: The user runs textlint with `--rule no-todo` for a `.ts` file and a `.md` file.
-- Then: `no-todo` checks both files, in addition to the set chosen for each.
+- Then: `no-todo` checks both files, and the `.ts` file is also checked by the rules of the entry.
 
 Scenario: When the rules for a file change, the cache does not hide new errors
 
@@ -107,9 +107,15 @@ Scenario: When a file is given to `--print-config`, only its configuration is pr
 
 Scenario: When an entry is not valid, the error names it
 
-- Given: The second entry has no `files`.
+- Given: The second entry has no `rules`.
 - When: The user runs textlint.
-- Then: No file is linted, the command fails, and the error says that `files` of the second entry is missing.
+- Then: No file is linted, the command fails, and the error says that `rules` of the second entry is missing.
+
+Scenario: When an entry can never be used, the error names it
+
+- Given: The first entry has no `files`, and the second is for `**/*.ts`.
+- When: The user runs textlint.
+- Then: No file is linted, the command fails, and the error says that the second entry is never used because the first one matches every file.
 
 Scenario: When a rule in an entry cannot be loaded, the error names it
 
@@ -130,22 +136,24 @@ Scenario: When a rule in an entry cannot be loaded, the error names it
 
 ### Choose a set of rules for a file
 
-**Overview:** `fileRules` in the configuration is a list of entries. Each entry has `files`, a list of patterns, and `rules`, a set of rules in the same form as the outer `rules`.
+**Overview:** `rules` in the configuration is an object, which is one set of rules for every file, or a list of entries. Each entry has `rules`, a set of rules in the form of the object, and optional `files`, a list of patterns.
 
 ```json
 {
   "plugins": { "@textlint/comments": true },
-  "fileRules": [
+  "rules": [
     {
       "files": ["**/*.{js,ts}"],
       "rules": {
         "preset-ja-technical-writing": { "ja-no-mixed-period": false }
       }
+    },
+    {
+      "rules": {
+        "preset-ja-technical-writing": true
+      }
     }
-  ],
-  "rules": {
-    "preset-ja-technical-writing": true
-  }
+  ]
 }
 ```
 
@@ -155,16 +163,17 @@ Scenario: When a rule in an entry cannot be loaded, the error names it
 
 #### Applicable conditions
 
-- Entries are read from top to bottom, and the first entry with a pattern that matches the file is used. A specific entry is therefore written before a general one.
-- The set is used as written. Nothing from the outer `rules` or from another entry is added.
-- Rules given on the command line are added to every set, with the same priority as they have over the outer `rules`.
+- Entries are read from top to bottom, and the first entry that matches the file is used. A specific entry is therefore written before a general one.
+- An entry without `files` matches every file, so it is written last.
+- The set is used as written. Nothing from another entry is added.
+- A file that matches no entry has no rules from the configuration.
+- Rules given on the command line are added for every file, with the same priority as they have over an object of `rules`.
 - Patterns are globs, relative to the directory of the configuration file, with `/` as the separator on every operating system. They also match files and directories whose names start with a dot. A configuration file in a subdirectory uses `../` to match files outside it.
 - An entry with an empty `rules` turns off all rules of the configuration for its files.
-- A configuration in which only entries have rules is valid.
 
 #### Exceptional behavior
 
-- An entry without `files` or `rules`, or with an empty `files`, is an error. Patterns that match no file are not an error, because a run may cover only part of the project.
+- An entry without `rules`, or with an empty `files`, is an error. So is an entry after one without `files`, because it is never used. Patterns that match no file are not an error, because a run may cover only part of the project.
 - A pattern that starts with `!` does not exclude files. The order of the entries expresses exceptions.
 
 ### Print the configuration of a file
@@ -183,12 +192,12 @@ More than one path is an error, because the output describes one file.
 
 ### Required data
 
-- **Entry:** Patterns of files and a set of rules.
+- **Entry:** A set of rules, and optional patterns of files.
 - **File path:** The path of a file, or the path that an integration gives to a text.
 
 ### Relationships
 
-A configuration has zero or more entries in order. A file uses one entry, or the outer `rules`.
+A configuration has one set of rules for every file, or a list of entries in order. A file uses at most one entry.
 
 ### Personal information
 
@@ -200,9 +209,8 @@ None.
 
 ## Security considerations
 
-Rules in entries are packages that textlint loads and runs, like the outer `rules`. Entries do not give a new way to load code.
+Rules in entries are packages that textlint loads and runs, like rules in an object. Entries do not give a new way to load code.
 
 ## Open questions
 
-- **Name of the key:** `fileRules` is used in these documents. `overrides` is avoided because other tools merge under that name. azu decides before the release, because the name cannot change afterwards without breaking configurations.
 - **Filter rules for each file:** Filter rules are shared by all files. Revisit when a real project needs different filter rules for different files. azu decides.

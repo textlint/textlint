@@ -34,16 +34,20 @@ The choice returns one of the lists as it is, which keeps the behavior explainab
 
 The flow is a straight line, so a list describes it.
 
-1. The configuration loader checks the entries of `fileRules` and loads the rules of each entry in the same way as the outer `rules`.
-2. `loadTextlintrc` puts the outer rules and the entries into one descriptor.
-3. The CLI adds the rules of the command line to the outer rules and to every entry.
+1. When `rules` is a list, the configuration loader checks the entries and loads the rules of each entry in the same way as an object of `rules`.
+2. `loadTextlintrc` puts the entries into one descriptor.
+3. The CLI adds the rules of the command line for every file.
 4. `createLinter` prepares the kernel options of each set once.
-5. For each file, `createLinter` finds the first entry that matches the path and passes its options, or the options of the outer rules, to the kernel.
+5. For each file, `createLinter` finds the first entry that matches the path and passes its options to the kernel. When no entry matches, the options have only the rules of the command line.
 
 ## Data model and ER diagrams
 
-`TextlintKernelDescriptor` holds the entries next to the outer rules, plugins, and filter rules.
+`TextlintKernelDescriptor` holds the entries next to the plugins and filter rules.
 An entry has the patterns and a list of rules, and the order of entries is the order in the configuration.
+An object of `rules` is held as it is without entries, so a configuration without a list follows the same path as before.
+
+The descriptor also has one list of rules for callers that do not choose by file.
+For a list of entries, it is the set of the entry without `files`, or an empty list when there is no such entry.
 
 A preset in two entries becomes two lists of rules with different options.
 The rule modules themselves are shared, because Node.js loads a module once.
@@ -53,12 +57,14 @@ Data that a rule module keeps, such as a dictionary, is therefore not loaded aga
 
 ### Configuration loader
 
-The type of the configuration gains an optional `fileRules`.
-The result of loading has the entries only when the configuration has them, so existing callers see the same result as before.
+The type of `rules` in the configuration becomes an object or a list of entries.
+A list can be told apart from an object by its type, so no other key marks the form.
+The result of loading has the entries only when `rules` is a list, so callers that load an object see the same result.
+A developer who reads `rules` from the raw configuration has to handle both forms.
 
-An error in `fileRules` includes the position of the entry in the list.
+An error in an entry includes its position in the list.
 `loadTextlintrc` throws this error.
-Other failures of loading make it return only the built-in plugins, and the CLI then says that there are no rules, which does not tell the user what to fix.
+When an object of `rules` fails to load, it returns only the built-in plugins, and the CLI then says that there are no rules, which does not tell the user what to fix.
 
 ### Kernel descriptor
 
@@ -66,12 +72,12 @@ The descriptor gains a method that returns the descriptor for one file.
 The caller passes a function that tests patterns, because matching paths needs Node.js and the kernel also runs in browsers.
 The returned descriptor has one list of rules and no entries.
 
-`concat`, which combines the command line and the configuration, adds the outer rules of one side to the entries of the other.
+`concat`, which combines the command line and the configuration, adds the rules of the command line to every entry, and keeps them for files that match no entry.
 The existing priority applies: when both sides have the same rule, the first one wins.
-The check for "no rules" looks at the outer rules and at all entries.
+The check for "no rules" looks at all entries.
 
-`toKernelOptions` keeps returning the outer rules.
-An integration that passes the descriptor to the kernel directly, without `createLinter`, uses the outer rules for every file unless it chooses the descriptor first.
+`toKernelOptions` returns the list of rules for callers that do not choose by file.
+An integration that passes the descriptor to the kernel directly, without `createLinter`, uses the entry without `files` for every file unless it chooses the descriptor first.
 
 ### Matching
 
@@ -94,7 +100,7 @@ Enabled rules keep their form, so tools that read the JSON continue to work.
 ### Cache
 
 The hash of the configuration is made from the JSON of the whole descriptor, including the entries.
-Any change of `fileRules` makes the whole cache invalid.
+Any change of the entries makes the whole cache invalid.
 The mark for a rule that is turned off is part of the hash, so turning a rule on also makes the cache invalid.
 
 ## External service integration
@@ -115,23 +121,35 @@ Patterns come from the configuration of the project, which can already load and 
 
 ## Deployment notes
 
-Versions of textlint without this feature ignore `fileRules` and use the outer `rules` for every file.
-The documentation of the feature states the first version that supports it.
+Versions of textlint without this feature cannot load a list in `rules`. They say that there are no rules and exit with status 1, so files are not checked by the wrong rules.
+The documentation states the first version that supports a list. It also explains that only the first matching entry is used, because ESLint merges all matching objects of its list.
 
-`@textlint/script-compiler`, which builds a configuration into a script for browsers, uses the outer rules only.
+`@textlint/script-compiler`, which builds a configuration into a script for browsers, uses only the entry without `files`.
 
 ## Alternatives considered
 
-### Merge overrides into the outer rules
+### Merge overrides into the rules
 
 Biome, ESLint, and oxlint merge the settings that match a file, so a user writes only the difference.
 In textlint, a set of rules contains presets, and a preset has options for each of its rules and its own defaults.
-Replacing the options of a preset as a whole loses options that the user wrote in the outer rules.
+Replacing the options of a preset as a whole loses options that the user wrote for all files.
 Merging them deeply needs a decision for every list, such as whether allowed words are added or replaced.
 textlint already does not merge the options of a user with those of a preset, and per-file rules follow the same principle.
 
 The cost of not merging is that shared options are written twice.
 A user with many shared options can write the configuration in JavaScript and share them with a variable, where the way they are combined is visible.
+
+### A separate key for the entries
+
+A key next to `rules`, such as `fileRules` or `overrides`, keeps `rules` an object.
+The configuration then has two places for rules, and the user has to learn which one wins and how they relate.
+Versions without the feature ignore the new key and check files by the wrong rules without a message.
+With a list in `rules`, the order alone explains the choice.
+
+### Rule names next to `files` in an entry
+
+Writing rule names directly in an entry avoids `rules` inside `rules`.
+`files` could then not be told apart from a rule with that name.
 
 ### An array as the whole configuration
 
@@ -155,4 +173,4 @@ Editors load one configuration for a project, so they cannot use this method.
 
 ## Open questions
 
-None. The name of the key is an open question of the requirements.
+None.
