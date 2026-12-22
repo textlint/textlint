@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797944049504,
+  "lastUpdate": 1797944203116,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -141917,6 +141917,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28402199478000006,
             "range": "± 0.022853108999999983",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "37e25193b733c3b20c38bfa4ba52589468e64a53",
+          "message": "docs: add Requirements and Design of per-file rules\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAG1mC5nLw9F3QtMGGC\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-22T12:54:59Z",
+          "tree_id": "10931a2430017563b0fe359d3a4cc8228848557f",
+          "url": "https://github.com/textlint/textlint/commit/37e25193b733c3b20c38bfa4ba52589468e64a53"
+        },
+        "date": 1797944185548,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.21007749478,
+            "range": "± 0.046629637",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.70387595678,
+            "range": "± 0.012355181999999965",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.33279065657999995,
+            "range": "± 0.01676644100000002",
             "unit": "seconds"
           }
         ]
