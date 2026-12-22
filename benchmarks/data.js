@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797944203116,
+  "lastUpdate": 1797948639374,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -141959,6 +141959,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.33279065657999995,
             "range": "± 0.01676644100000002",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "3ec81ab3b7b3d416e7c5c7d83e62b73bb92a9e7a",
+          "message": "docs: write per-file rules as a list in rules\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAG1mC5nLw9F3QtMGGC\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-22T14:08:53Z",
+          "tree_id": "c7ef67503476c1e59e5a29650b9837762b797091",
+          "url": "https://github.com/textlint/textlint/commit/3ec81ab3b7b3d416e7c5c7d83e62b73bb92a9e7a"
+        },
+        "date": 1797948622642,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22300340138000005,
+            "range": "± 0.03024074900000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.75040087938,
+            "range": "± 0.014701597000000066",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.37574841358000005,
+            "range": "± 0.033188874000000035",
             "unit": "seconds"
           }
         ]
