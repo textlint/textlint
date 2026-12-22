@@ -29,7 +29,7 @@ Comment syntax is almost fixed for each language, so the table covers the langua
 - Text in JSX. It is shown to users, but it is not a comment
 - Document formats, such as Markdown, HTML, and LaTeX. Their own plugins handle them
 - Rules made for comments. Rules are separate packages
-- Choosing different rules for each file in one run. A separate configuration file does this
+- Choosing different rules for each file in one run. It is a feature of the configuration of textlint, and it does not depend on this plugin. Without it, users run textlint with a separate configuration file for code
 - The properties and conventions shared by all formats. See [TxtAST](../txtast/requirements.md)
 - The syntax of Markdown in comments. See [Markdown parsing](../markdown-parsing/requirements.md)
 
@@ -369,13 +369,6 @@ A definition of a user can have a regular expression, and the user is responsibl
 A fix must not turn prose into code, because a comment that ends early runs the rest of its text as code.
 
 ## Open questions
-
-### Different rules for documents and code in one run
-
-- **What is open:** Whether textlint gets a way to set rules for each file pattern in one configuration.
-- **Interim treatment:** Users run textlint twice, with a separate configuration file for code.
-- **Revisit condition:** When users ask for it after they use the plugin, or when an editor integration needs one configuration.
-- **Who decides:** azu.
 
 ### Enabling the plugin by default
 
