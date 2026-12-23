@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798010427276,
+  "lastUpdate": 1798010909854,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142211,6 +142211,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.33510529974000003,
             "range": "± 0.010441882000000013",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "e2e0b16e8dabd5a2762fd8c19d0af44e11e69d43",
+          "message": "docs: remove the note about --fix from the plugin guide\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:26:54Z",
+          "tree_id": "24bad6b8c31af2fa47ce09278790a80c94ee840b",
+          "url": "https://github.com/textlint/textlint/commit/e2e0b16e8dabd5a2762fd8c19d0af44e11e69d43"
+        },
+        "date": 1798010894827,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19329478858,
+            "range": "± 0.08153437599999996",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6155750689800001,
+            "range": "± 0.04233002699999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29778094697999996,
+            "range": "± 0.005616994999999958",
             "unit": "seconds"
           }
         ]
