@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798010107212,
+  "lastUpdate": 1798010352357,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142127,6 +142127,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28756256816,
             "range": "± 0.010910342000000017",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "2d58487a66086e1c0ec91a298eb69e33f4d102bb",
+          "message": "fix(textlint): do not use the cache for --fix\n\nA file that the cache skips has no fix result, so `--fix --cache` threw an\nerror when one file was not changed. A file with only messages of rules that\ncannot fix was also cached as a file without messages. Writing all files hid\nboth with the metadata strategy.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:16:32Z",
+          "tree_id": "0f84959f4088a5cada3f59fac897bffd0f211d4f",
+          "url": "https://github.com/textlint/textlint/commit/2d58487a66086e1c0ec91a298eb69e33f4d102bb"
+        },
+        "date": 1798010337794,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.16804759370000003,
+            "range": "± 0.041383808999999994",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6015039441000001,
+            "range": "± 0.081014327",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.2726235453,
+            "range": "± 0.021059947999999995",
             "unit": "seconds"
           }
         ]
