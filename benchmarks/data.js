@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798010091494,
+  "lastUpdate": 1798010107212,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142085,6 +142085,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.26303934108,
             "range": "± 0.024007788000000002",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "bd9afa9f91db5b8755e5741aad6e03894951d6a5",
+          "message": "fix(kernel, textlint): leave a file as it is when --fix fixes nothing\n\n`--fix` started from the text of the plugin and wrote it back even when no\nrule fixed anything. A plugin whose `preProcess` returns `{ text, ast }`\nlost the original content of the file, and a BOM was removed.\n\nThe fixer now starts from the original text and uses the AST that is already\nparsed for it. A result without applied fixes is not written. A BOM is also\nkept when a fix is applied.\n\nFixes #2269\n\nCo-authored-by: YusukeHirao <953956+YusukeHirao@users.noreply.github.com>\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:13:29Z",
+          "tree_id": "753f180126c4b22906c264994de2170fb0842f99",
+          "url": "https://github.com/textlint/textlint/commit/bd9afa9f91db5b8755e5741aad6e03894951d6a5"
+        },
+        "date": 1798010092750,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18181237536,
+            "range": "± 0.05784534399999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6017135821600001,
+            "range": "± 0.009296909999999992",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28756256816,
+            "range": "± 0.010910342000000017",
             "unit": "seconds"
           }
         ]
