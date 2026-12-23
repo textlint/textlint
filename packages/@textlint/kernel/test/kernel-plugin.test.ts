@@ -96,13 +96,13 @@ describe("kernel-plugin", () => {
             assert.strictEqual(result.applyingMessages.length, 1);
         });
         it("should not apply a fix after another fix made the plugin transform the text", async () => {
-            // the plugin removes tags, and the first rule inserts a tag
-            const { plugin } = createBinaryPluginStub({ transform: (text) => text.replace(/<[^>]+>/g, "") });
-            const insertTag: TextlintRuleReporter = (context) => {
+            // the plugin removes marks, and the first rule inserts a mark
+            const { plugin } = createBinaryPluginStub({ transform: (text) => text.replace("[mark]", "") });
+            const insertMark: TextlintRuleReporter = (context) => {
                 const { Syntax, RuleError, fixer, report } = context;
                 return {
                     [Syntax.Str](node) {
-                        report(node, new RuleError("tag", { fix: fixer.insertTextBefore(node, "<br>") }));
+                        report(node, new RuleError("mark", { fix: fixer.insertTextBefore(node, "[mark]") }));
                     }
                 };
             };
@@ -111,14 +111,14 @@ describe("kernel-plugin", () => {
                 ext: ".out",
                 plugins: [{ pluginId: "example", plugin }],
                 rules: [
-                    { ruleId: "tag", rule: { linter: insertTag, fixer: insertTag } },
+                    { ruleId: "mark", rule: { linter: insertMark, fixer: insertMark } },
                     { ruleId: "fix", rule: fixRule }
                 ]
             });
-            assert.strictEqual(result.output, "<br>foo");
+            assert.strictEqual(result.output, "[mark]foo");
             assert.deepStrictEqual(
                 result.applyingMessages.map((message) => message.ruleId),
-                ["tag"]
+                ["mark"]
             );
             assert.deepStrictEqual(
                 result.remainingMessages.map((message) => message.ruleId),
