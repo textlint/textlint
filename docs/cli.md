@@ -138,6 +138,8 @@ $ textlint --cache --cache-strategy metadata README.md
 $ textlint --cache --cache-strategy content README.md
 ```
 
+`--fix` does not use the cache: it processes all files, and it does not add files to the cache.
+
 If you want to clear the cache, you can use the `--no-cache` option or just remove `--cache` option.
 
 

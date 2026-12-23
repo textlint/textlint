@@ -155,7 +155,10 @@ export const createLinter = (options: CreateLinterOptions) => {
          * @returns {Promise<TextlintFixResult[]>} The results for all files that were linted and fixed.
          */
         async fixFiles(fileOrGlobs: string[]): Promise<TextlintFixResult[]> {
-            const executeFileBackerManager = await createExecutor(options);
+            // The cache has the files that had no messages in a lint, and it does not have the text of a file.
+            // A fix needs the text of all files for its results, and it does not run the rules that only lint,
+            // so it does not use the cache or add files to it.
+            const executeFileBackerManager = await createExecutor({ ...options, cache: false });
             const patterns = pathsToGlobPatterns(fileOrGlobs, {
                 extensions: options.descriptor.availableExtensions
             });

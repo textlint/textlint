@@ -456,6 +456,50 @@ describe("cli-test", function () {
                 assert.strictEqual(result, 0);
             });
         });
+        describe("with --fix", function () {
+            const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+            let dir: string;
+            beforeEach(() => {
+                dir = fs.mkdtempSync(path.join(os.tmpdir(), "textlint-fix-cache-"));
+            });
+            afterEach(() => {
+                fs.rmSync(dir, { recursive: true, force: true });
+            });
+            for (const strategy of ["metadata", "content"]) {
+                it(`should fix a changed file when another file is not changed (${strategy})`, function () {
+                    return runWithMockLog(async () => {
+                        const cleanFile = path.join(dir, "clean.md");
+                        const changedFile = path.join(dir, "changed.md");
+                        fs.writeFileSync(cleanFile, "clean.");
+                        fs.writeFileSync(changedFile, "clean.");
+                        const cache = `--cache --cache-location ${path.join(
+                            dir,
+                            "cache"
+                        )} --cache-strategy ${strategy}`;
+                        const args = `${cache} --rulesdir ${ruleDir} ${cleanFile} ${changedFile}`;
+                        assert.strictEqual(await cli.execute(args), 0);
+                        assert.strictEqual(await cli.execute(`--fix ${args}`), 0);
+                        fs.writeFileSync(changedFile, "This is fix<REMOVE_MARK>");
+                        assert.strictEqual(await cli.execute(`--fix ${args}`), 0);
+                        assert.strictEqual(fs.readFileSync(changedFile, "utf-8"), "This is fixed.");
+                        assert.strictEqual(fs.readFileSync(cleanFile, "utf-8"), "clean.");
+                    });
+                });
+                it(`should report the messages of a rule that only lints after --fix (${strategy})`, function () {
+                    return runWithMockLog(async () => {
+                        const file = path.join(dir, "todo.md");
+                        fs.writeFileSync(file, "TODO: this is todo");
+                        const cache = `--cache --cache-location ${path.join(
+                            dir,
+                            "cache"
+                        )} --cache-strategy ${strategy}`;
+                        const args = `${cache} --rule textlint-rule-no-todo ${file}`;
+                        assert.strictEqual(await cli.execute(`--fix ${args}`), 0);
+                        assert.strictEqual(await cli.execute(args), 1);
+                    });
+                });
+            }
+        });
         describe("--cache-strategy", function () {
             const ruleModuleName = "textlint-rule-no-todo";
             // passing content for textlint-rule-no-todo; "todo:\n" is the same
