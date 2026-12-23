@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798011142358,
+  "lastUpdate": 1798011226476,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142337,6 +142337,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3889390301200001,
             "range": "± 0.02369604000000003",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "17100fd3b4fe416b1a59009797962152e0d488e2",
+          "message": "fix(kernel): do not fix a text that the plugin transformed\n\nWhen `preProcess` returns `{ text, ast }` and `text` is not the original\ntext, a fix cannot be applied to the original file, and `--fix` replaced the\nfile with the fixed text of the plugin. The messages now have no `fix`, so a\nplugin does not have to remove it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:31:55Z",
+          "tree_id": "01c57892909eb772958aeaf5eacc17fac660eb02",
+          "url": "https://github.com/textlint/textlint/commit/17100fd3b4fe416b1a59009797962152e0d488e2"
+        },
+        "date": 1798011210186,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.2555710504,
+            "range": "± 0.223144522",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7616284472,
+            "range": "± 0.026506523000000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36377604880000003,
+            "range": "± 0.012300870999999991",
             "unit": "seconds"
           }
         ]
