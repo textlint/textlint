@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798011367330,
+  "lastUpdate": 1798011475312,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142421,6 +142421,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28552334432000004,
             "range": "± 0.00893492600000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "7f611a333b4d3ccd52553f4566977135cfec6d30",
+          "message": "test(kernel): use a plain mark instead of a tag in the plugin test\n\nCodeQL reports removing tags with a regular expression as an incomplete\nsanitization. The test does not need HTML.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:35:59Z",
+          "tree_id": "f5738db805d3f0edd89937224d41bf70ee307cec",
+          "url": "https://github.com/textlint/textlint/commit/7f611a333b4d3ccd52553f4566977135cfec6d30"
+        },
+        "date": 1798011461211,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18999709782000002,
+            "range": "± 0.19954526600000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.52052894382,
+            "range": "± 0.022166710000000034",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25060360882,
+            "range": "± 0.01383488699999999",
             "unit": "seconds"
           }
         ]
