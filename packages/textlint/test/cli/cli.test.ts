@@ -325,6 +325,15 @@ describe("cli-test", function () {
                 const expectedContent = await fs.promises.readFile(expectedFilePath, "utf-8");
                 assert.strictEqual(resultContent, expectedContent);
             });
+            it("should not write the file when nothing is fixed", async function () {
+                const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                // these bytes are not valid as UTF-8, so writing the text back would change them
+                const content = Buffer.from([0x61, 0xff, 0xfe, 0x2e, 0x0a]);
+                await fs.promises.writeFile(targetFilePath, content);
+                const result = await cli.execute(`--rulesdir ${ruleDir} --fix ${targetFilePath}`);
+                assert.strictEqual(result, 0);
+                assert.deepStrictEqual(await fs.promises.readFile(targetFilePath), content);
+            });
             it("should not modify the file when --dry-run", async function () {
                 const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
                 const inputFilePath = path.join(__dirname, "fixtures/fixer-rules/input.md");

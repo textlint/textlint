@@ -166,6 +166,19 @@ class BinaryExampleProcessor {
 }
 ```
 
+If nothing is fixed, `textlint --fix` leaves the file as it is.
+If a fix is applied, `textlint --fix` replaces the file with the fixed intermediate text, because textlint can not convert it back to the original format.
+If your plugin only lints, remove `fix` from the messages in `postProcess`:
+
+```js
+postProcess(messages, filePath) {
+    return {
+        filePath: filePath || "<example>",
+        messages: messages.map(({ fix, ...message }) => message)
+    };
+}
+```
+
 For more details, see <https://github.com/textlint/textlint/issues/649>
 
 #### `postProcess(messages, filePath)`

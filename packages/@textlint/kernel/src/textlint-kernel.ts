@@ -266,6 +266,8 @@ See https://textlint.org/docs/plugin.html`
                 ruleDescriptors: descriptor.rule,
                 filterRules: descriptor.filterRule,
                 sourceCode,
+                originalText: text,
+                originalParseResult: { text: textForAST, ast },
                 configBaseDir
             })
             .catch((error) => {

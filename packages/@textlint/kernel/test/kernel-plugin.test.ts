@@ -6,7 +6,7 @@ import * as path from "node:path";
 import * as assert from "node:assert";
 import { createBinaryPluginStub } from "./helper/BinaryPlugin.js";
 import { createAsyncPluginStub } from "./helper/AsyncPlugin.js";
-import type { TextlintRuleReporter } from "@textlint/types";
+import type { TextlintFixableRuleModule, TextlintRuleReporter } from "@textlint/types";
 import { TextlintKernelOptions } from "../src/textlint-kernel-interface";
 import { TxtDocumentNode } from "@textlint/ast-node-types";
 import { coreFlags, resetFlags } from "@textlint/feature-flag";
@@ -50,6 +50,52 @@ describe("kernel-plugin", () => {
             return kernel.lintText("text", options).then((_result) => {
                 assert.ok(isStrCalled);
             });
+        });
+    });
+    describe("fixText", () => {
+        // replace `foo` with `bar`
+        const report: TextlintRuleReporter = (context) => {
+            const { Syntax, RuleError, fixer, getSource, report } = context;
+            return {
+                [Syntax.Str](node) {
+                    const index = getSource(node).indexOf("foo");
+                    if (index !== -1) {
+                        const range = [index, index + "foo".length] as const;
+                        report(node, new RuleError("foo", { index, fix: fixer.replaceTextRange(range, "bar") }));
+                    }
+                }
+            };
+        };
+        const fixRule: TextlintFixableRuleModule = { linter: report, fixer: report };
+        const fixText = (text: string, plugin: TextlintPluginCreator, ext: string) => {
+            return new TextlintKernel().fixText(text, {
+                filePath: `/path/to/file${ext}`,
+                ext,
+                plugins: [{ pluginId: "example", plugin }],
+                rules: [{ ruleId: "fix", rule: fixRule }]
+            });
+        };
+        it("should return the original text if nothing is fixed, when preProcess returns {text, ast}", async () => {
+            const { plugin } = createBinaryPluginStub({ dummyText: "Hello" });
+            const result = await fixText("<p>Hello</p>", plugin, ".out");
+            assert.strictEqual(result.output, "<p>Hello</p>");
+            assert.strictEqual(result.applyingMessages.length, 0);
+        });
+        it("should return the original text if postProcess removes all fixes", async () => {
+            const { plugin } = createBinaryPluginStub({ dummyText: "foo", removeFix: true });
+            const result = await fixText("<p>foo</p>", plugin, ".out");
+            assert.strictEqual(result.output, "<p>foo</p>");
+            assert.strictEqual(result.applyingMessages.length, 0);
+            assert.strictEqual(result.remainingMessages.length, 1);
+        });
+        it("should keep a BOM if nothing is fixed", async () => {
+            const result = await fixText("\uFEFFHello", createPluginStub({ extensions: [".md"] }).plugin, ".md");
+            assert.strictEqual(result.output, "\uFEFFHello");
+        });
+        it("should keep a BOM if the text is fixed", async () => {
+            const result = await fixText("\uFEFFa foo", createPluginStub({ extensions: [".md"] }).plugin, ".md");
+            assert.strictEqual(result.output, "\uFEFFa bar");
+            assert.strictEqual(result.applyingMessages.length, 1);
         });
     });
     describe("#constructor", () => {
@@ -158,7 +204,8 @@ describe("kernel-plugin", () => {
             };
             const text = "text";
             return kernel.fixText(text, options).then((_result) => {
-                assert.strictEqual(getPreProcessArgs().text, dummyText);
+                // a rule does not fix the text, so the text of the plugin is not given to preProcess
+                assert.strictEqual(getPreProcessArgs().text, text);
                 assert.strictEqual(getPreProcessArgs().filePath, options.filePath);
             });
         });
