@@ -14,6 +14,7 @@ import { applyFixesToSourceCode } from "@textlint/source-code-fixer";
 import { invariant } from "../util/invariant.js";
 import { parseByPlugin } from "../util/parse-by-plugin.js";
 import { profiler } from "../profile/profiler.js";
+import { isTransformedText, removeFixFromMessages } from "../util/transformed-text.js";
 
 const debug = _debug("textlint:fixer-processor");
 
@@ -83,6 +84,8 @@ export default class FixerProcessor {
         // original means original for applyingMessages and remainingMessages
         // pre-applyingMessages + remainingMessages
         const originalMessages: TextlintMessage[] = [];
+        // A text that the plugin transformed can not be written back to the original format, so it is not fixed
+        const isTransformed = isTransformedText(originalText, originalParseResult.text);
         // apply fixes to sourceText sequentially
         // It starts from the original text, not from the text of the plugin, so the output is the original text if nothing is fixed.
         let sourceText = originalText;
@@ -127,9 +130,10 @@ export default class FixerProcessor {
             const processMessages = async () => {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const result = await postProcess(messages as any, sourceCode.filePath);
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const processedMessages = this.messageProcessManager.process(result.messages as any);
                 return {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    messages: this.messageProcessManager.process(result.messages as any),
+                    messages: isTransformed ? removeFixFromMessages(processedMessages) : processedMessages,
                     filePath: result.filePath ? result.filePath : `<Unknown{sourceCode.ext}>`
                 };
             };

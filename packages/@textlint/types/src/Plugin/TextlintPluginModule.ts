@@ -14,6 +14,7 @@ export declare type TextlintPluginOptions = {
  * Result with transformed text that differs from the input.
  * Used when the plugin handles binary or other intermediate formats.
  * The text property contains the transformed text, and ast corresponds to that transformed text.
+ * textlint can not write the transformed text back to the original format, so it does not fix the file, and the messages have no `fix`.
  * @see https://github.com/textlint/textlint/issues/649
  */
 export type TextlintPluginPreProcessWithTransformedText = { text: string; ast: TxtDocumentNode };

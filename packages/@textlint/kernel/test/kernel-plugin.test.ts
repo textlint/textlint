@@ -81,12 +81,34 @@ describe("kernel-plugin", () => {
             assert.strictEqual(result.output, "<p>Hello</p>");
             assert.strictEqual(result.applyingMessages.length, 0);
         });
-        it("should return the original text if postProcess removes all fixes", async () => {
-            const { plugin } = createBinaryPluginStub({ dummyText: "foo", removeFix: true });
+        it("should not apply a fix to a text that the plugin transformed", async () => {
+            const { plugin } = createBinaryPluginStub({ dummyText: "foo" });
             const result = await fixText("<p>foo</p>", plugin, ".out");
             assert.strictEqual(result.output, "<p>foo</p>");
             assert.strictEqual(result.applyingMessages.length, 0);
             assert.strictEqual(result.remainingMessages.length, 1);
+            assert.strictEqual(result.remainingMessages[0].fix, undefined);
+        });
+        it("should apply a fix if {text, ast} has the original text", async () => {
+            const { plugin } = createBinaryPluginStub({ dummyText: "foo" });
+            const result = await fixText("foo", plugin, ".out");
+            assert.strictEqual(result.output, "bar");
+            assert.strictEqual(result.applyingMessages.length, 1);
+        });
+        it("should lint a text that the plugin transformed without fix in the messages", async () => {
+            const lintText = (text: string) =>
+                new TextlintKernel().lintText(text, {
+                    filePath: "/path/to/file.out",
+                    ext: ".out",
+                    plugins: [{ pluginId: "example", plugin: createBinaryPluginStub({ dummyText: "foo" }).plugin }],
+                    rules: [{ ruleId: "fix", rule: fixRule }]
+                });
+            const transformed = await lintText("<p>foo</p>");
+            assert.strictEqual(transformed.messages.length, 1);
+            assert.strictEqual(transformed.messages[0].fix, undefined);
+            const original = await lintText("foo");
+            assert.strictEqual(original.messages.length, 1);
+            assert.deepStrictEqual(original.messages[0].fix, { range: [0, 3], text: "bar" });
         });
         it("should keep a BOM if nothing is fixed", async () => {
             const result = await fixText("\uFEFFHello", createPluginStub({ extensions: [".md"] }).plugin, ".md");

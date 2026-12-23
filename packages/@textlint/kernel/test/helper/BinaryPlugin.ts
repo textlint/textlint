@@ -13,10 +13,6 @@ export interface CreateBinaryPluginOptions {
      * It simulates intermediate text for a binary,
      */
     dummyText?: string;
-    /**
-     * Remove `fix` from the messages in postProcess, as a plugin that only lints does.
-     */
-    removeFix?: boolean;
 }
 
 /**
@@ -114,9 +110,7 @@ export const createBinaryPluginStub = (options?: CreateBinaryPluginOptions) => {
                             postProcess(messages: TextlintMessage[], filePath: string) {
                                 postProcessArgs = { messages, filePath };
                                 return {
-                                    messages: options?.removeFix
-                                        ? messages.map((message) => ({ ...message, fix: undefined }))
-                                        : messages,
+                                    messages,
                                     filePath: filePath || "unknown"
                                 };
                             }

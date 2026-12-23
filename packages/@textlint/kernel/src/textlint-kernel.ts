@@ -21,6 +21,7 @@ import _debug from "debug";
 import { parseByPlugin } from "./util/parse-by-plugin.js";
 import { createDummyTextLintResult } from "./util/createDummyTextLintResult.js";
 import { profiler } from "./profile/profiler.js";
+import { isTransformedText } from "./util/transformed-text.js";
 
 const debug = _debug("textlint:kernel");
 
@@ -194,6 +195,7 @@ See https://textlint.org/docs/plugin.html`
                 ruleDescriptors: descriptor.rule,
                 filterRuleDescriptors: descriptor.filterRule,
                 sourceCode,
+                isTransformed: isTransformedText(text, textForAST),
                 configBaseDir
             })
             .catch((error) => {
