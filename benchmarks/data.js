@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798011226476,
+  "lastUpdate": 1798011367330,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142379,6 +142379,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36377604880000003,
             "range": "± 0.012300870999999991",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "9f4de359b2ac849debe6206d46a9e603c8d2f9b4",
+          "message": "fix(kernel): check for a transformed text before each fixable rule\n\nA fix can change whether the plugin transforms the text, so checking only the\noriginal text let a later fix write the text of the plugin. A BOM that the\nplugin removes from `text` is also kept.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:34:36Z",
+          "tree_id": "37faec4bf9ea0c9a86e6b8a545ceb3eedd43ad47",
+          "url": "https://github.com/textlint/textlint/commit/9f4de359b2ac849debe6206d46a9e603c8d2f9b4"
+        },
+        "date": 1798011352702,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18094959772000002,
+            "range": "± 0.056017631999999984",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5970168945200001,
+            "range": "± 0.011713952000000027",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28552334432000004,
+            "range": "± 0.00893492600000001",
             "unit": "seconds"
           }
         ]
