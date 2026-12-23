@@ -95,6 +95,41 @@ describe("kernel-plugin", () => {
             assert.strictEqual(result.output, "bar");
             assert.strictEqual(result.applyingMessages.length, 1);
         });
+        it("should not apply a fix after another fix made the plugin transform the text", async () => {
+            // the plugin removes tags, and the first rule inserts a tag
+            const { plugin } = createBinaryPluginStub({ transform: (text) => text.replace(/<[^>]+>/g, "") });
+            const insertTag: TextlintRuleReporter = (context) => {
+                const { Syntax, RuleError, fixer, report } = context;
+                return {
+                    [Syntax.Str](node) {
+                        report(node, new RuleError("tag", { fix: fixer.insertTextBefore(node, "<br>") }));
+                    }
+                };
+            };
+            const result = await new TextlintKernel().fixText("foo", {
+                filePath: "/path/to/file.out",
+                ext: ".out",
+                plugins: [{ pluginId: "example", plugin }],
+                rules: [
+                    { ruleId: "tag", rule: { linter: insertTag, fixer: insertTag } },
+                    { ruleId: "fix", rule: fixRule }
+                ]
+            });
+            assert.strictEqual(result.output, "<br>foo");
+            assert.deepStrictEqual(
+                result.applyingMessages.map((message) => message.ruleId),
+                ["tag"]
+            );
+            assert.deepStrictEqual(
+                result.remainingMessages.map((message) => message.ruleId),
+                ["fix"]
+            );
+        });
+        it("should keep a BOM if {text, ast} has the original text without the BOM", async () => {
+            const { plugin } = createBinaryPluginStub({ transform: (text) => text.replace(/^\uFEFF/, "") });
+            const result = await fixText("\uFEFFa foo", plugin, ".out");
+            assert.strictEqual(result.output, "\uFEFFa bar");
+        });
         it("should lint a text that the plugin transformed without fix in the messages", async () => {
             const lintText = (text: string) =>
                 new TextlintKernel().lintText(text, {

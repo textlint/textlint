@@ -84,8 +84,6 @@ export default class FixerProcessor {
         // original means original for applyingMessages and remainingMessages
         // pre-applyingMessages + remainingMessages
         const originalMessages: TextlintMessage[] = [];
-        // A text that the plugin transformed can not be written back to the original format, so it is not fixed
-        const isTransformed = isTransformedText(originalText, originalParseResult.text);
         // apply fixes to sourceText sequentially
         // It starts from the original text, not from the text of the plugin, so the output is the original text if nothing is fixed.
         let sourceText = originalText;
@@ -111,8 +109,12 @@ export default class FixerProcessor {
                 }
                 parseResult = newParseResult;
             }
+            // A text that the plugin transformed can not be written back to the original format, so it is not fixed.
+            // It is checked for every rule, because a fix can change whether the plugin transforms the text.
+            const isTransformed = isTransformedText(sourceText, parseResult.text);
             const newSourceCode = new TextlintSourceCodeImpl({
-                text: parseResult.text,
+                // if the text is not transformed, it differs only in a BOM, and the BOM of the file is kept
+                text: isTransformed ? parseResult.text : sourceText,
                 ast: parseResult.ast,
                 filePath: resultFilePath,
                 ext: sourceCode.ext
