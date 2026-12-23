@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797995489435,
+  "lastUpdate": 1798010091494,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142043,6 +142043,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3646323560000001,
             "range": "± 0.009322041999999975",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "ddec3d100c64a5738cbb48dcfa18b6378a0cbcbd",
+          "message": "fix(textlint): do not write the file of --stdin-filename with --stdin --fix\n\n`--stdin-filename` only tells the file type of the text of stdin, but\n`--stdin --fix` wrote the result to the file of that name. It replaced the\nfile, or created it if it did not exist. Now the result is only in the output.\n\nCo-authored-by: contputer0x0 <340606769+contputer0x0@users.noreply.github.com>\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-23T07:13:30Z",
+          "tree_id": "3f3e3b3660d7f524969afb3d11d19f31827be8f0",
+          "url": "https://github.com/textlint/textlint/commit/ddec3d100c64a5738cbb48dcfa18b6378a0cbcbd"
+        },
+        "date": 1798010080746,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17425463568000002,
+            "range": "± 0.033794078000000005",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5501116250800001,
+            "range": "± 0.015039337000000041",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.26303934108,
+            "range": "± 0.024007788000000002",
             "unit": "seconds"
           }
         ]
