@@ -94,6 +94,7 @@ $ cat README.md | npx textlint --stdin --stdin-filename README.md --fix --format
 Note: 
 
 - `--stdin-filename` is required when using `--stdin` for recognizing the file type.
+- With `--stdin`, `--fix` does not write the file of `--stdin-filename`. The result is only in the output.
 - Almost formatter output lint message, but `fixed-result` formatter output `--fix` result text.
 
 ## GitHub Actions reports

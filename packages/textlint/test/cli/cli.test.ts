@@ -360,6 +360,31 @@ describe("cli-test", function () {
                     assert.match(output, /\+ This is fixed\./);
                 });
             });
+            it("should not write the file of --stdin-filename when --stdin is given", async () => {
+                return runWithMockLog(async ({ getLogs }) => {
+                    const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                    await fs.promises.writeFile(targetFilePath, "text on the disk");
+                    const result = await cli.execute(
+                        `--rulesdir ${ruleDir} --fix --stdin --stdin-filename ${targetFilePath} --format fixed-result`,
+                        "This is fix<REMOVE_MARK>"
+                    );
+                    assert.strictEqual(result, 0);
+                    assert.strictEqual(getLogs()[0], "This is fixed.");
+                    assert.strictEqual(await fs.promises.readFile(targetFilePath, "utf-8"), "text on the disk");
+                });
+            });
+            it("should not create the file of --stdin-filename when --stdin is given", async () => {
+                return runWithMockLog(async ({ getLogs }) => {
+                    const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                    const result = await cli.execute(
+                        `--rulesdir ${ruleDir} --fix --stdin --stdin-filename ${targetFilePath} --format fixed-result`,
+                        "This is fix<REMOVE_MARK>"
+                    );
+                    assert.strictEqual(result, 0);
+                    assert.strictEqual(getLogs()[0], "This is fixed.");
+                    assert.strictEqual(fs.existsSync(targetFilePath), false);
+                });
+            });
             // Regression test for #2043
             it("should output fixed-result to stdout without appending an extra newline", async () => {
                 const originWrite = Logger.write;
