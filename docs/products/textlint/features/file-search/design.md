@@ -12,7 +12,7 @@ People and agents who change how textlint finds files or reads ignore files.
 
 ### Prerequisites
 
-- [The README of `@secretlint/walker`](https://github.com/secretlint/secretlint/tree/main/packages/@secretlint/walker): the glob syntax of `patterns`, the `.gitignore` meaning of `ignoreRules` and `ignoreFileNames`, and the options for dot files and symbolic links
+- [The README of `@secretlint/walker`](https://github.com/secretlint/secretlint/tree/a178f55d42a7bc93b395e95b1068ab8d0a257b6e/packages/@secretlint/walker) (v15.1.0): the glob syntax of `patterns`, the `.gitignore` meaning of `ignoreRules` and `ignoreFileNames`, and the options for dot files and symbolic links
 - `createLinter()` in `packages/textlint/src/createLinter.ts`, which calls file search from `lintFiles()`, `fixFiles()`, and `scanFilePath()`
 
 ### Outside this document
