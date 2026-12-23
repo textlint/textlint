@@ -217,7 +217,6 @@ export const cli = {
                     ? [await linter.fixText(executeOptions.text, executeOptions.stdinFilename)]
                     : await linter.fixFiles(executeOptions.files);
                 debug("fix results: %j", results);
-                const fixer = new TextLintFixer();
                 const formatter = await loadFixerFormatter({
                     formatterName: cliOptions.format,
                     color: cliOptions.color,
@@ -230,7 +229,11 @@ export const cli = {
                     return printResultsOrSkip(output, cliOptions) ? Promise.resolve(0) : Promise.resolve(2);
                 }
                 // modify file and return exit status
-                await profiler.measureAsync("write-files", undefined, () => fixer.write(results));
+                // --stdin-filename only tells the file type of the text of stdin, so the file of that name is not written
+                if (!isStdinExecution(executeOptions)) {
+                    const fixer = new TextLintFixer();
+                    await profiler.measureAsync("write-files", undefined, () => fixer.write(results));
+                }
                 if (printResultsOrSkip(output, cliOptions)) {
                     if (cliOptions.outputFile) {
                         return 0; // if --output-file option is specified, exit status is always 0

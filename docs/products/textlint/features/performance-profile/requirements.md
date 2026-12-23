@@ -135,7 +135,7 @@ With `--output-file`, the lint results are written to the file as without `--pro
 | post-process | The plugin and the kernel processing the messages of a file | Sum over files. In lint |
 | apply-fixes | Applying the fixes of a rule to the text, with `--fix` | Sum over files. In lint |
 | format | The formatter creating the output | Once |
-| write-files | Writing fixed files, with `--fix` and without `--dry-run` | Once |
+| write-files | Writing fixed files, with `--fix` and without `--dry-run` and `--stdin` | Once |
 
 A phase that runs in another phase is shown under it with `depth` 1. The time of lint includes the phases in it and the time when the files are read.
 The phases in lint are sums of the times of each file.
