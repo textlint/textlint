@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798072974796,
+  "lastUpdate": 1798074290335,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142757,6 +142757,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28222689622,
             "range": "± 0.004714324999999964",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "de7e349963260349b8c71a74af3209bd8e927863",
+          "message": "v16.2.1 (#2272)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Features\n* fix(kernel, textlint): leave a file as it is when --fix cannot fix it,\nand add supportsAutofix by @azu in\nhttps://github.com/textlint/textlint/pull/2270\n### Bug Fixes\n* fix(textlint): do not write the file of --stdin-filename with --stdin\n--fix by @azu in https://github.com/textlint/textlint/pull/2271\n### CI\n* chore(deps): update github/codeql-action action to v3.39.7 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2268\n### Dependency Updates\n* chore(deps): update minor updates (minor) by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2265\n* chore(deps): update patch updates (patch) by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2264\n* chore(deps): update dependency js-yaml to ^5.6.1 by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2267\n* chore(deps): update dependency @babel/core to ^7.29.21 by\n@renovate[bot] in https://github.com/textlint/textlint/pull/2266\n\n\n**Full Changelog**:\nhttps://github.com/textlint/textlint/compare/v16.2.0...v16.2.1\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-24T01:03:31Z",
+          "tree_id": "8d8eb43ccaa881c4d3b78b0d63ae705e681f684f",
+          "url": "https://github.com/textlint/textlint/commit/de7e349963260349b8c71a74af3209bd8e927863"
+        },
+        "date": 1798074279308,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18930166702,
+            "range": "± 0.259752741",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.47245314402000005,
+            "range": "± 0.016790052",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.22769254142,
+            "range": "± 0.008621474000000018",
             "unit": "seconds"
           }
         ]
