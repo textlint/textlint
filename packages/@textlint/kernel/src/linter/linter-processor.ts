@@ -8,6 +8,7 @@ import MessageProcessManager from "../messages/MessageProcessManager.js";
 import { TextlintFilterRuleDescriptors, TextlintRuleDescriptors } from "../descriptor/index.js";
 import { invariant } from "../util/invariant.js";
 import { profiler } from "../profile/profiler.js";
+import { removeFixFromMessages } from "../util/transformed-text.js";
 import type { TextlintSourceCode, TextlintPluginProcessor, TextlintResult } from "@textlint/types";
 
 export interface LinterProcessorArgs {
@@ -16,6 +17,11 @@ export interface LinterProcessorArgs {
     ruleDescriptors: TextlintRuleDescriptors;
     filterRuleDescriptors: TextlintFilterRuleDescriptors;
     sourceCode: TextlintSourceCode;
+    /**
+     * Whether to remove `fix` from the messages:
+     * the plugin does not support fixes, or the text of `sourceCode` is a text that the plugin transformed
+     */
+    removeFix: boolean;
 }
 
 export default class LinterProcessor {
@@ -39,7 +45,8 @@ export default class LinterProcessor {
         configBaseDir,
         ruleDescriptors,
         filterRuleDescriptors,
-        sourceCode
+        sourceCode,
+        removeFix
     }: LinterProcessorArgs): Promise<TextlintResult> {
         const { preProcess, postProcess } = this.processor.processor(sourceCode.ext);
         invariant(
@@ -58,7 +65,8 @@ export default class LinterProcessor {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = await postProcess(messages as any, sourceCode.filePath);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            result.messages = this.messageProcessManager.process(result.messages as any);
+            const processedMessages = this.messageProcessManager.process(result.messages as any);
+            result.messages = removeFix ? removeFixFromMessages(processedMessages) : processedMessages;
             return result;
         };
         const result = profiler.enabled

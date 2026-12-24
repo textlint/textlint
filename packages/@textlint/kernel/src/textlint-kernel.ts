@@ -21,6 +21,7 @@ import _debug from "debug";
 import { parseByPlugin } from "./util/parse-by-plugin.js";
 import { createDummyTextLintResult } from "./util/createDummyTextLintResult.js";
 import { profiler } from "./profile/profiler.js";
+import { isTransformedText } from "./util/transformed-text.js";
 
 const debug = _debug("textlint:kernel");
 
@@ -139,7 +140,7 @@ export class TextlintKernel {
         }
         debug("used plugin %j", plugin.id);
         const processor = plugin.processor;
-        const { preProcess, postProcess } = processor.processor(ext);
+        const { preProcess, postProcess, supportsAutofix } = processor.processor(ext);
         invariant(
             typeof preProcess === "function" && typeof postProcess === "function",
             `${plugin.id} processor should implements {preProcess, postProcess}`
@@ -194,6 +195,7 @@ See https://textlint.org/docs/plugin.html`
                 ruleDescriptors: descriptor.rule,
                 filterRuleDescriptors: descriptor.filterRule,
                 sourceCode,
+                removeFix: supportsAutofix === false || isTransformedText(text, textForAST),
                 configBaseDir
             })
             .catch((error) => {
@@ -266,6 +268,8 @@ See https://textlint.org/docs/plugin.html`
                 ruleDescriptors: descriptor.rule,
                 filterRules: descriptor.filterRule,
                 sourceCode,
+                originalText: text,
+                originalParseResult: { text: textForAST, ast },
                 configBaseDir
             })
             .catch((error) => {
