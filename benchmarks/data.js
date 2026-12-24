@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798034991954,
+  "lastUpdate": 1798071925794,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142505,6 +142505,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.35545328086000005,
             "range": "± 0.017575927999999963",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "55369fe90f38a8da63b979fcfeb2f35595258b1c",
+          "message": "feat(kernel, types): add supportsAutofix to the processor of a plugin\n\nA plugin that cannot be fixed sets `supportsAutofix: false`. The messages\nthen have no `fix`, and `--fix` does not change the files. The default is\n`true`, which keeps the behavior of the existing plugins.\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHQnK6Y9YuB4DLBuBE\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-24T00:23:41Z",
+          "tree_id": "04227316f1633865c2b0012c82ec9aac475daa1c",
+          "url": "https://github.com/textlint/textlint/commit/55369fe90f38a8da63b979fcfeb2f35595258b1c"
+        },
+        "date": 1798071909597,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18502701296000004,
+            "range": "± 0.057369213",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.63162476856,
+            "range": "± 0.025437178000000005",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.30281733816,
+            "range": "± 0.018718940000000017",
             "unit": "seconds"
           }
         ]
