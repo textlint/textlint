@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798074436530,
+  "lastUpdate": 1798102243761,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142841,6 +142841,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36724884648,
             "range": "± 0.012154500999999984",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5393781aa91248e19c0248b4b37c7ca07b06d29c",
+          "message": "chore(deps): update dependency mocha to ^11.8.2",
+          "timestamp": "2026-12-24T08:49:13Z",
+          "tree_id": "30fc79b51e83758b62b0c7e0451c19deda29979b",
+          "url": "https://github.com/textlint/textlint/commit/5393781aa91248e19c0248b4b37c7ca07b06d29c"
+        },
+        "date": 1798102230664,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.20620264380000003,
+            "range": "± 0.2795787169999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5186131668,
+            "range": "± 0.020134504000000053",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.2516135564,
+            "range": "± 0.0066856459999999895",
             "unit": "seconds"
           }
         ]
