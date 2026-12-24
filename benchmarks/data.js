@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798072348781,
+  "lastUpdate": 1798072479780,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142631,6 +142631,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28624644530000004,
             "range": "± 0.011864403999999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "bd7c4234f20bd7996f0a4e8e0882295a6dae61e6",
+          "message": "chore(deps): update dependency rimraf to ^6.1.6",
+          "timestamp": "2026-12-24T00:32:57Z",
+          "tree_id": "851bf912cddc07896823a4940d2dfd36432d2659",
+          "url": "https://github.com/textlint/textlint/commit/bd7c4234f20bd7996f0a4e8e0882295a6dae61e6"
+        },
+        "date": 1798072467108,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18276117404,
+            "range": "± 0.165487993",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.52235482544,
+            "range": "± 0.017687326999999975",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24913631524,
+            "range": "± 0.011475369000000013",
             "unit": "seconds"
           }
         ]
