@@ -72,7 +72,7 @@ export default class FixerProcessor {
         originalParseResult
     }: FixerProcessorProcessArgs): Promise<TextlintFixResult> {
         invariant(sourceCode);
-        const { preProcess, postProcess } = this.processor.processor(sourceCode.ext);
+        const { preProcess, postProcess, supportsAutofix } = this.processor.processor(sourceCode.ext);
         // messages
         let resultFilePath = sourceCode.filePath;
         // applied fixing messages
@@ -112,6 +112,8 @@ export default class FixerProcessor {
             // A text that the plugin transformed can not be written back to the original format, so it is not fixed.
             // It is checked for every rule, because a fix can change whether the plugin transforms the text.
             const isTransformed = isTransformedText(sourceText, parseResult.text);
+            // A plugin that does not support fixes is not fixed either
+            const removeFix = supportsAutofix === false || isTransformed;
             const newSourceCode = new TextlintSourceCodeImpl({
                 // if the text is not transformed, it differs only in a BOM, and the BOM of the file is kept
                 text: isTransformed ? parseResult.text : sourceText,
@@ -135,7 +137,7 @@ export default class FixerProcessor {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const processedMessages = this.messageProcessManager.process(result.messages as any);
                 return {
-                    messages: isTransformed ? removeFixFromMessages(processedMessages) : processedMessages,
+                    messages: removeFix ? removeFixFromMessages(processedMessages) : processedMessages,
                     filePath: result.filePath ? result.filePath : `<Unknown{sourceCode.ext}>`
                 };
             };

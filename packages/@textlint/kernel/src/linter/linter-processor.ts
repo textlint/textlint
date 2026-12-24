@@ -18,9 +18,10 @@ export interface LinterProcessorArgs {
     filterRuleDescriptors: TextlintFilterRuleDescriptors;
     sourceCode: TextlintSourceCode;
     /**
-     * Whether the text of `sourceCode` is a text that the plugin transformed
+     * Whether to remove `fix` from the messages:
+     * the plugin does not support fixes, or the text of `sourceCode` is a text that the plugin transformed
      */
-    isTransformed: boolean;
+    removeFix: boolean;
 }
 
 export default class LinterProcessor {
@@ -45,7 +46,7 @@ export default class LinterProcessor {
         ruleDescriptors,
         filterRuleDescriptors,
         sourceCode,
-        isTransformed
+        removeFix
     }: LinterProcessorArgs): Promise<TextlintResult> {
         const { preProcess, postProcess } = this.processor.processor(sourceCode.ext);
         invariant(
@@ -65,7 +66,7 @@ export default class LinterProcessor {
             const result = await postProcess(messages as any, sourceCode.filePath);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const processedMessages = this.messageProcessManager.process(result.messages as any);
-            result.messages = isTransformed ? removeFixFromMessages(processedMessages) : processedMessages;
+            result.messages = removeFix ? removeFixFromMessages(processedMessages) : processedMessages;
             return result;
         };
         const result = profiler.enabled

@@ -168,12 +168,51 @@ class BinaryExampleProcessor {
 
 For more details, see <https://github.com/textlint/textlint/issues/649>
 
+textlint can not write the intermediate text back to the target file.
+When the intermediate text differs from the content of the target file, textlint does not apply `fix`, and `textlint --fix` does not change the file.
+Applying a fix to the target file in its own format is the responsibility of your plugin. `postProcess` gets the messages with `fix` for the intermediate text.
+
 #### `postProcess(messages, filePath)`
 
 `postProcess` method should return `{ messages, filePath }`.
 Also, `postProcess` method can return `Promise<{ messages, filePath }>`.
 
 `filePath` argument may be undefined when text was input from stdin. 
+
+`messages` are the messages that the rules reported, and a message can have `fix`.
+Your plugin can change the messages before it returns them. For example, it can remove `fix` from a message that it can not fix.
+
+Note that `postProcess` is also called when textlint only lints and with `--dry-run`, and `textlint --fix` calls it once for each fixable rule.
+
+#### `supportsAutofix`
+
+If textlint can not fix the files of your plugin, set `supportsAutofix` to `false`.
+Then the messages have no `fix`, and `textlint --fix` does not change the files. The problems are still reported.
+
+The default is `true`.
+
+```js
+class LintOnlyProcessor {
+    availableExtensions() {
+        return [".lint-only-example"];
+    }
+
+    processor() {
+        return {
+            supportsAutofix: false,
+            preProcess(text, filePath) {
+                return AST_OBJECT;
+            },
+            postProcess(messages, filePath) {
+                return {
+                    filePath: filePath || "<example>",
+                    messages
+                };
+            }
+        };
+    }
+}
+```
 
 ## Plugin configuration
 

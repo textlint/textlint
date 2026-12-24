@@ -14,7 +14,8 @@ export const isTransformedText = (originalText: string, pluginText: string): boo
 
 /**
  * Remove `fix` from messages.
- * The range of `fix` is a range of the transformed text, so it can not be applied to the original text.
+ * It is for a plugin that does not support fixes, and for a text that the plugin transformed:
+ * the range of `fix` is a range of the transformed text, so it can not be applied to the original text.
  */
 export const removeFixFromMessages = (messages: TextlintMessage[]): TextlintMessage[] => {
     return messages.map((message) => {

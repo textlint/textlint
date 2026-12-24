@@ -140,7 +140,7 @@ export class TextlintKernel {
         }
         debug("used plugin %j", plugin.id);
         const processor = plugin.processor;
-        const { preProcess, postProcess } = processor.processor(ext);
+        const { preProcess, postProcess, supportsAutofix } = processor.processor(ext);
         invariant(
             typeof preProcess === "function" && typeof postProcess === "function",
             `${plugin.id} processor should implements {preProcess, postProcess}`
@@ -195,7 +195,7 @@ See https://textlint.org/docs/plugin.html`
                 ruleDescriptors: descriptor.rule,
                 filterRuleDescriptors: descriptor.filterRule,
                 sourceCode,
-                isTransformed: isTransformedText(text, textForAST),
+                removeFix: supportsAutofix === false || isTransformedText(text, textForAST),
                 configBaseDir
             })
             .catch((error) => {

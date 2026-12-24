@@ -130,6 +130,39 @@ describe("kernel-plugin", () => {
             const result = await fixText("\uFEFFa foo", plugin, ".out");
             assert.strictEqual(result.output, "\uFEFFa bar");
         });
+        it("should not apply a fix if the plugin does not support fixes", async () => {
+            const { plugin } = createPluginStub({ extensions: [".md"], supportsAutofix: false });
+            const result = await fixText("a foo", plugin, ".md");
+            assert.strictEqual(result.output, "a foo");
+            assert.strictEqual(result.applyingMessages.length, 0);
+            assert.strictEqual(result.remainingMessages.length, 1);
+            assert.strictEqual(result.remainingMessages[0].fix, undefined);
+        });
+        it("should apply a fix if the plugin supports fixes", async () => {
+            const { plugin } = createPluginStub({ extensions: [".md"], supportsAutofix: true });
+            const result = await fixText("a foo", plugin, ".md");
+            assert.strictEqual(result.output, "a bar");
+            assert.strictEqual(result.applyingMessages.length, 1);
+        });
+        it("should lint without fix in the messages if the plugin does not support fixes", async () => {
+            const lintText = (supportsAutofix?: boolean) =>
+                new TextlintKernel().lintText("a foo", {
+                    filePath: "/path/to/file.md",
+                    ext: ".md",
+                    plugins: [
+                        {
+                            pluginId: "example",
+                            plugin: createPluginStub({ extensions: [".md"], supportsAutofix }).plugin
+                        }
+                    ],
+                    rules: [{ ruleId: "fix", rule: fixRule }]
+                });
+            const unsupported = await lintText(false);
+            assert.strictEqual(unsupported.messages.length, 1);
+            assert.strictEqual(unsupported.messages[0].fix, undefined);
+            const byDefault = await lintText();
+            assert.deepStrictEqual(byDefault.messages[0].fix, { range: [2, 5], text: "bar" });
+        });
         it("should lint a text that the plugin transformed without fix in the messages", async () => {
             const lintText = (text: string) =>
                 new TextlintKernel().lintText(text, {

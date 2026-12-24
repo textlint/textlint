@@ -70,6 +70,12 @@ export declare class TextlintPluginProcessor {
             messages: Array<TextlintMessage>,
             filePath?: string
         ): TextlintPluginPostProcessResult | Promise<TextlintPluginPostProcessResult>;
+        /**
+         * Whether textlint can fix the files of this plugin.
+         * If it is `false`, the messages have no `fix`, and `textlint --fix` does not change the files.
+         * Default: `true`
+         */
+        supportsAutofix?: boolean;
     };
 }
 
