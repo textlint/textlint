@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798153259610,
+  "lastUpdate": 1798167455414,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -142967,6 +142967,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3664730775,
             "range": "± 0.012355826999999986",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4264158a007edc827b8ab9c575ce4da604945386",
+          "message": "chore(deps): update dependency textlint-rule-preset-jtf-style to ^3.1.1",
+          "timestamp": "2026-12-25T02:55:56Z",
+          "tree_id": "5c7b45d6caee339d5a1dccbdfde3dbdef88e765a",
+          "url": "https://github.com/textlint/textlint/commit/4264158a007edc827b8ab9c575ce4da604945386"
+        },
+        "date": 1798167440324,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19200510258,
+            "range": "± 0.02659600000000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6790153075800001,
+            "range": "± 0.027443415999999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.32252478898000003,
+            "range": "± 0.006969040000000037",
             "unit": "seconds"
           }
         ]
