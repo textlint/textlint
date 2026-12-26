@@ -280,4 +280,17 @@ describe("formatter:junit", function () {
             );
         });
     });
+
+    describe("when the file path has XML special characters", function () {
+        const code: TextlintResult[] = [
+            {
+                filePath: 'docs/Q&A "draft".md',
+                messages: [createTestMessage({ message: "Unexpected foo.", ruleId: "foo" })]
+            }
+        ];
+
+        it("should escape the file path", function () {
+            assert.ok(formatter(code).includes('name="docs/Q&amp;A &quot;draft&quot;.md"'));
+        });
+    });
 });

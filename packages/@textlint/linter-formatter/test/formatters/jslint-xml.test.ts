@@ -201,4 +201,12 @@ describe("formatter:jslint-xml", function () {
             );
         });
     });
+
+    describe("when the file path has XML special characters", function () {
+        const code: TextlintResult[] = [createTestResult({ filePath: 'docs/Q&A "draft".md' })];
+
+        it("should escape the file path", function () {
+            assert.ok(formatter(code).includes('<file name="docs/Q&amp;A &quot;draft&quot;.md">'));
+        });
+    });
 });
