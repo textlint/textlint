@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798192548238,
+  "lastUpdate": 1798278256789,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143093,6 +143093,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36132751601999996,
             "range": "± 0.014105951999999977",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "stileex@gmail.com",
+            "name": "Simon Vasconcelos Lee",
+            "username": "simon-vasconcelos-lee"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "72659c314b784fb09026cebb8ae1a945256bfbcd",
+          "message": "docs(website): add Simafri to the users list (#2277)\n\nAdds [Simafri](https://www.simafri.com/en/) to the \"Who's Using This?\"\nlist.\n\nSimafri is a VPS and managed VPS hosting provider. Our public\ndocumentation, https://docs.simafri.com, is written in Markdown and MDX\nin 24 languages. textlint reads every page at the start of each build,\nwith two rules of our own: one for the dashes our style guide rules out,\none for the exact spelling of product names (WordPress, PrestaShop,\nLet's Encrypt and others).\n\nThe logo is added as `website/static/img/simafri.png` (256x256, 12 KB,\nwhite background), like the SORACOM and FrontendAtlas entries.\n\nDisclosure: I work at Simafri.",
+          "timestamp": "2026-12-26T09:42:51Z",
+          "tree_id": "4596ded7253f1e4aff68f66d92501bf5e0802913",
+          "url": "https://github.com/textlint/textlint/commit/72659c314b784fb09026cebb8ae1a945256bfbcd"
+        },
+        "date": 1798278244279,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18040863601999999,
+            "range": "± 0.029722850999999995",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59924252242,
+            "range": "± 0.01605024300000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28559611002,
+            "range": "± 0.006986201999999997",
             "unit": "seconds"
           }
         ]
