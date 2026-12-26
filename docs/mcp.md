@@ -50,7 +50,7 @@ npx textlint --mcp --config .textlintrc.dev.json --quiet --ignore-path .textlint
 The following CLI flags can be combined with `--mcp`:
 
 - `--config <path>`: Specify a custom configuration file path
-- `--ignore-path <path>`: Specify a custom `.textlintignore` file path
+- `--ignore-path <path>`: Specify a custom ignore file path, which is read instead of the `.textlintignore` files
 - `--quiet`: Report errors only (suppress warnings)
 - `--rules-base-directory <path>`: Set custom node_modules directory for loading rules
 

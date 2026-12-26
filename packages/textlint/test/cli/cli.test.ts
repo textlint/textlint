@@ -633,6 +633,96 @@ describe("cli-test", function () {
             });
         });
     });
+    describe(".textlintignore", function () {
+        let tmpDir: string;
+        let originalCwd: string;
+        beforeEach(() => {
+            originalCwd = process.cwd();
+            tmpDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "textlint-cli-ignore-")));
+            fs.mkdirSync(path.join(tmpDir, "sub"));
+            fs.writeFileSync(path.join(tmpDir, "sub/.textlintignore"), "todo.md\n");
+            fs.writeFileSync(path.join(tmpDir, "sub/todo.md"), "- [ ] TODO\n");
+            fs.writeFileSync(path.join(tmpDir, "custom.textlintignore"), "nothing.md\n");
+            process.chdir(tmpDir);
+        });
+        afterEach(() => {
+            process.chdir(originalCwd);
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        });
+        it("should read .textlintignore in subdirectories", async function () {
+            const result = await cli.execute(
+                `--rules-base-directory "${path.join(__dirname, "../../node_modules")}" --rule textlint-rule-no-todo .`
+            );
+            assert.strictEqual(result, 0);
+        });
+        it("should read only the file of --ignore-path when it is given", async function () {
+            return runWithMockLog(async () => {
+                const result = await cli.execute(
+                    `--rules-base-directory "${path.join(
+                        __dirname,
+                        "../../node_modules"
+                    )}" --rule textlint-rule-no-todo --ignore-path custom.textlintignore .`
+                );
+                assert.strictEqual(result, 1);
+            });
+        });
+    });
+    describe(".gitignore", function () {
+        let tmpDir: string;
+        let originalCwd: string;
+        const rulesBaseDirectory = path.join(__dirname, "../../node_modules");
+        beforeEach(() => {
+            originalCwd = process.cwd();
+            tmpDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "textlint-cli-gitignore-")));
+            fs.mkdirSync(path.join(tmpDir, "dist"));
+            fs.writeFileSync(path.join(tmpDir, ".gitignore"), "dist/\n");
+            fs.writeFileSync(path.join(tmpDir, "dist/todo.md"), "- [ ] TODO\n");
+            fs.writeFileSync(path.join(tmpDir, "custom.textlintignore"), "nothing.md\n");
+            process.chdir(tmpDir);
+        });
+        afterEach(() => {
+            process.chdir(originalCwd);
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        });
+        it("should read .gitignore by default", async function () {
+            const result = await cli.execute(
+                `--rules-base-directory "${rulesBaseDirectory}" --rule textlint-rule-no-todo .`
+            );
+            assert.strictEqual(result, 0);
+        });
+        it("should read .gitignore with --ignore-path", async function () {
+            const result = await cli.execute(
+                `--rules-base-directory "${rulesBaseDirectory}" --rule textlint-rule-no-todo --ignore-path custom.textlintignore .`
+            );
+            assert.strictEqual(result, 0);
+        });
+        it("should lint ignored files with --no-ignore", async function () {
+            fs.writeFileSync(path.join(tmpDir, ".textlintignore"), "todo.md\n");
+            fs.writeFileSync(path.join(tmpDir, "todo.md"), "- [ ] TODO\n");
+            return runWithMockLog(async () => {
+                const result = await cli.execute(
+                    `--rules-base-directory "${rulesBaseDirectory}" --rule textlint-rule-no-todo --no-ignore todo.md dist/todo.md`
+                );
+                assert.strictEqual(result, 1);
+            });
+        });
+        it("should not lint an ignored file given by its path without --no-ignore", async function () {
+            fs.writeFileSync(path.join(tmpDir, ".textlintignore"), "todo.md\n");
+            fs.writeFileSync(path.join(tmpDir, "todo.md"), "- [ ] TODO\n");
+            const result = await cli.execute(
+                `--rules-base-directory "${rulesBaseDirectory}" --rule textlint-rule-no-todo todo.md dist/todo.md`
+            );
+            assert.strictEqual(result, 0);
+        });
+        it("should not read .gitignore with --no-gitignore", async function () {
+            return runWithMockLog(async () => {
+                const result = await cli.execute(
+                    `--rules-base-directory "${rulesBaseDirectory}" --rule textlint-rule-no-todo --no-gitignore .`
+                );
+                assert.strictEqual(result, 1);
+            });
+        });
+    });
     describe("--ignore-path /path/to/.textlintignore", function () {
         it("should ignore todo.md with glob", async function () {
             const fixtureDir = path.posix.join(__dirname, "fixtures");

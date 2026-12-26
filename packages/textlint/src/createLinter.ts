@@ -40,7 +40,17 @@ Reason: ${errors.map((e) => e.type).join(", ") || "Unknown error"}`);
 export type CreateLinterOptions = {
     // You can get config descriptor from `loadTextlintrc()`
     descriptor: TextlintKernelDescriptor;
+    /**
+     * The path of an ignore file.
+     * Its rules have the meaning of `.gitignore`, and they are matched from `cwd`.
+     */
     ignoreFilePath?: string;
+    /**
+     * The names of ignore files, such as `[".textlintignore"]`, that are read in `cwd` and in each of its subdirectories.
+     * The rules of a file have the meaning of `.gitignore`, and they apply to its directory and below.
+     * Default: `[]` (no ignore file is read)
+     */
+    ignoreFileNames?: string[];
     quiet?: boolean;
     cache?: boolean;
     cacheLocation?: string;
@@ -99,7 +109,8 @@ export const createLinter = (options: CreateLinterOptions) => {
             const searchResult = await profiler.measureAsync("search-files", undefined, () =>
                 searchFiles(patterns, {
                     cwd,
-                    ignoreFilePath: options.ignoreFilePath
+                    ignoreFilePath: options.ignoreFilePath,
+                    ignoreFileNames: options.ignoreFileNames
                 })
             );
             if (!searchResult.ok) {
@@ -165,7 +176,8 @@ export const createLinter = (options: CreateLinterOptions) => {
             const searchResult = await profiler.measureAsync("search-files", undefined, () =>
                 searchFiles(patterns, {
                     cwd,
-                    ignoreFilePath: options.ignoreFilePath
+                    ignoreFilePath: options.ignoreFilePath,
+                    ignoreFileNames: options.ignoreFileNames
                 })
             );
             if (!searchResult.ok) {
@@ -227,7 +239,8 @@ export const createLinter = (options: CreateLinterOptions) => {
         async scanFilePath(filePath: string): Promise<ScanFilePathResult> {
             return scanFilePath(filePath, {
                 cwd,
-                ignoreFilePath: options.ignoreFilePath
+                ignoreFilePath: options.ignoreFilePath,
+                ignoreFileNames: options.ignoreFileNames
             });
         }
     };
