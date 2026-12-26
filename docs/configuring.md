@@ -181,9 +181,9 @@ Can use the following format:
 
 ## Rule-preset
 
-Rule-preset is a collection of rules.
-
-The way of configuration is same with textlint-rule.
+A preset collects several rules in one package. For example, to enable the
+default rules in `textlint-rule-preset-example`, use the short name
+`preset-example` in `.textlintrc.json`.
 
 ```json
 {
@@ -193,13 +193,35 @@ The way of configuration is same with textlint-rule.
 }
 ```
 
-Put the config of `foo` rule in `text-rule-preset-example` rule-preset.
+### Configure a rule from a lint message
 
-```json5
+Suppose textlint reports `example/foo`. The first part, `example`, identifies
+the preset. The second part, `foo`, is the rule key inside that preset.
+In the configuration, keep the `preset-` prefix and nest the rule under
+the preset.
+
+To disable `example/foo` and keep the other rules at their preset defaults,
+replace `true` with an object.
+
+```json
 {
   "rules": {
     "preset-example": {
-        "foo": true // configuration for "textlint-rule-foo" in "textlint-rule-preset-bar"
+      "foo": false
+    }
+  }
+}
+```
+
+For a scoped package such as `@scope/textlint-rule-preset-example`,
+keep the scope with the preset name. If textlint reports
+`@scope/example/foo`, use the following configuration to disable it.
+
+```json
+{
+  "rules": {
+    "@scope/preset-example": {
+      "foo": false
     }
   }
 }
