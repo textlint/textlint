@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798278390538,
+  "lastUpdate": 1798278581628,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143177,6 +143177,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3531331832000001,
             "range": "± 0.005227919000000025",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "153391076+Cohesive-Staff-Envelope@users.noreply.github.com",
+            "name": "Cohesive-Staff-Envelope",
+            "username": "Cohesive-Staff-Envelope"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "756ea21535c6b98fcb097c9e68d7ba4083417759",
+          "message": "fix(linter-formatter): escape the file path in junit and jslint-xml (#2278)\n\nThe `junit` and `jslint-xml` formatters write the file path into an XML\nattribute without escaping it. If a path contains `&` or `\"`, the report\nis not well-formed and XML parsers reject the whole file:\n\n```\n$ textlint -f junit \"docs/Q&A.md\"\n<testsuite package=\"org.eslint\" time=\"0\" tests=\"1\" errors=\"1\" name=\"docs/Q&A.md\">\n```\n\nThe `checkstyle` formatter already escapes the path. Both formatters now\ndo the same with the `escapeHtml` helper that they use for the message.\n\nI added a test for each formatter. Both tests fail without the change,\nand all tests of `@textlint/linter-formatter` pass.",
+          "timestamp": "2026-12-26T09:48:06Z",
+          "tree_id": "91ef095bda9851f86fe1d4e958a46ef67fbbe07e",
+          "url": "https://github.com/textlint/textlint/commit/756ea21535c6b98fcb097c9e68d7ba4083417759"
+        },
+        "date": 1798278569218,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19495581326000003,
+            "range": "± 0.267821498",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.49511645706000007,
+            "range": "± 0.015874659999999985",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.23870568686000002,
+            "range": "± 0.008621329999999983",
             "unit": "seconds"
           }
         ]
