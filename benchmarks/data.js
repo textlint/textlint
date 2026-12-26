@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798278663529,
+  "lastUpdate": 1798279497784,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143261,6 +143261,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.25065974248,
             "range": "± 0.006040580000000018",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c0b0e2e1d12f4f4da431e37546c948eae9aba3a1",
+          "message": "v16.2.2 (#2279)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Bug Fixes\n* fix(linter-formatter): escape the file path in junit and jslint-xml by\n@Cohesive-Staff-Envelope in\nhttps://github.com/textlint/textlint/pull/2278\n### Dependency Updates\n* chore(deps): update dependency mocha to ^11.8.2 by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2274\n* chore(deps): update dependency textlint-rule-preset-jtf-style to\n^3.1.1 by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2275\n### Other Changes\n* docs(website): add Simafri to the users list by @simon-vasconcelos-lee\nin https://github.com/textlint/textlint/pull/2277\n\n## New Contributors\n* @simon-vasconcelos-lee made their first contribution in\nhttps://github.com/textlint/textlint/pull/2277\n* @Cohesive-Staff-Envelope made their first contribution in\nhttps://github.com/textlint/textlint/pull/2278\n\n**Full Changelog**:\nhttps://github.com/textlint/textlint/compare/v16.2.1...v16.2.2\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-26T10:03:43Z",
+          "tree_id": "10ae919ac37ee9c5aba2dfbae87b0b9c32f33115",
+          "url": "https://github.com/textlint/textlint/commit/c0b0e2e1d12f4f4da431e37546c948eae9aba3a1"
+        },
+        "date": 1798279486696,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.16258135716,
+            "range": "± 0.03071291100000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5295929279599999,
+            "range": "± 0.02005009499999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.26373051576,
+            "range": "± 0.007965302000000007",
             "unit": "seconds"
           }
         ]
