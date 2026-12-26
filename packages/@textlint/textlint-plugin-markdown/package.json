@@ -1,6 +1,6 @@
 {
   "name": "@textlint/textlint-plugin-markdown",
-  "version": "16.2.1",
+  "version": "16.2.2",
   "description": "Markdown support for textlint.",
   "keywords": [
     "markdown",
