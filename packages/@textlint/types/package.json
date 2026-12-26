@@ -1,6 +1,6 @@
 {
   "name": "@textlint/types",
-  "version": "16.2.1",
+  "version": "16.2.2",
   "description": "Type definition package for textlint",
   "keywords": [
     "definition",
