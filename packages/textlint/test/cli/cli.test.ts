@@ -369,6 +369,17 @@ describe("cli-test", function () {
                     assert.match(output, /\+ This is fixed\./);
                 });
             });
+            it("should not output the help message when the text of stdin is empty", async () => {
+                return runWithMockLog(async ({ getLogs }) => {
+                    const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                    const result = await cli.execute(
+                        `--rulesdir ${ruleDir} --fix --stdin --stdin-filename test.md --format fixed-result`,
+                        ""
+                    );
+                    assert.strictEqual(result, 0);
+                    assert.strictEqual(getLogs().join(""), "");
+                });
+            });
             it("should not write the file of --stdin-filename when --stdin is given", async () => {
                 return runWithMockLog(async ({ getLogs }) => {
                     const ruleDir = path.join(__dirname, "fixtures/fixer-rules");

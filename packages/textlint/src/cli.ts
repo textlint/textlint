@@ -141,14 +141,15 @@ export const cli = {
             process.once("SIGINT", closeMcpServer);
             process.once("SIGTERM", closeMcpServer);
             return 0;
-        } else if (currentOptions.help || (!files.length && !text)) {
+        } else if (currentOptions.help || (!files.length && text === undefined)) {
             Logger.log(options.generateHelp());
         } else {
             // specify file name of stdin content
             const stdinFilename = currentOptions.stdinFilename;
             debug(`textlint --version: ${version}`);
-            debug(`Running on ${text ? "text" : "files"}, stdin-filename: ${stdinFilename}`);
-            if (text) {
+            debug(`Running on ${text !== undefined ? "text" : "files"}, stdin-filename: ${stdinFilename}`);
+            // the text of stdin can be empty
+            if (text !== undefined) {
                 if (!stdinFilename) {
                     throw new Error("Please specify --stdin-filename option");
                 }
