@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798279616228,
+  "lastUpdate": 1798330959912,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143345,6 +143345,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3779192344200001,
             "range": "± 0.007869913000000006",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "284884424+luxiaoyu070@users.noreply.github.com",
+            "name": "Leo",
+            "username": "luxiaoyu070"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b0dfbede795ef981ca524af6c9162e1a25cd824e",
+          "message": "docs: fix imports in Node module examples (#2280)\n\nThe CLI example reaches `assert.strictEqual` without importing `assert`.\nThe custom descriptor example also imports `./custom-plugin` for both\nentries, so the `custom-rule` entry receives the plugin instead of the\nrule.\n\nImport Node's strict assert module and load the rule and plugin from\ntheir respective modules.\n\nI ran the CLI snippet in Node's ES module mode with `cli.execute`\nstubbed to return 0. This reproduced `ReferenceError: assert is not\ndefined` before the change and passed afterwards. I also syntax-checked\nthe descriptor snippet and checked the two import paths against their\nIDs. I did not run the full documentation suite.",
+          "timestamp": "2026-12-27T00:21:05Z",
+          "tree_id": "a5188eb7dd2ff0250d041b5531edf2ca297341db",
+          "url": "https://github.com/textlint/textlint/commit/b0dfbede795ef981ca524af6c9162e1a25cd824e"
+        },
+        "date": 1798330945560,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18455757444000004,
+            "range": "± 0.029226288000000017",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.62040050844,
+            "range": "± 0.026003888999999947",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29823587244,
+            "range": "± 0.013633054000000033",
             "unit": "seconds"
           }
         ]
