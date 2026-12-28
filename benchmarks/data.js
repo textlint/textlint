@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798421488414,
+  "lastUpdate": 1798421866082,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143807,6 +143807,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29818230343999996,
             "range": "± 0.00982873900000003",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fa3388bcd664098cab2899171687bda32b546085",
+          "message": "v16.2.3 (#2284)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Bug Fixes\n* fix(textlint): use the plugins of the config before the built-in\nplugins by @azu in https://github.com/textlint/textlint/pull/2282\n* fix(config-loader): keep the order of the plugins in the config by\n@azu in https://github.com/textlint/textlint/pull/2283\n### Documentation\n* docs: fix imports in Node module examples by @luxiaoyu070 in\nhttps://github.com/textlint/textlint/pull/2280\n\n## New Contributors\n* @luxiaoyu070 made their first contribution in\nhttps://github.com/textlint/textlint/pull/2280\n\n**Full Changelog**:\nhttps://github.com/textlint/textlint/compare/v16.2.2...v16.2.3\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T01:36:01Z",
+          "tree_id": "0b0e7c51e72575c18741eb234bb7b72c010d8870",
+          "url": "https://github.com/textlint/textlint/commit/fa3388bcd664098cab2899171687bda32b546085"
+        },
+        "date": 1798421853025,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.21133603992000002,
+            "range": "± 0.31057157800000007",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5149343509200002,
+            "range": "± 0.023264779999999985",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24931141492000003,
+            "range": "± 0.006037352000000024",
             "unit": "seconds"
           }
         ]
