@@ -481,6 +481,17 @@ describe("cli-test", function () {
                 assert.strictEqual(result, 0);
             });
         });
+        it("should report the warnings that a run with --quiet did not show", function () {
+            return runWithMockLog(async ({ getLogs }) => {
+                const targetFile = path.join(__dirname, "fixtures/todo.html");
+                const configFile = path.join(__dirname, "fixtures/quite.textlintrc.json");
+                const args = `--cache --cache-location "${cacheLocation}" -c ${configFile} ${targetFile}`;
+                await cli.execute(`--quiet ${args}`);
+                assert.strictEqual(getLogs().length, 0);
+                await cli.execute(args);
+                assert.match(getLogs().join("\n"), /warning/);
+            });
+        });
         describe("with --fix", function () {
             const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
             let dir: string;

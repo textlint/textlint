@@ -67,10 +67,12 @@ const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Pr
 const createExecutor = async (options: CreateLinterOptions): Promise<ExecuteFileBackerManager> => {
     const executeFileBackerManager = new ExecuteFileBackerManager();
     if (options.cache) {
+        const hashOfDescriptor = await createHashForDescriptor(options.descriptor);
         const cacheBaker = new CacheBacker({
             cache: options.cache ?? false,
             cacheLocation: options.cacheLocation ?? path.resolve(process.cwd(), ".textlintcache"),
-            hash: await createHashForDescriptor(options.descriptor),
+            // The result with `quiet` has no warnings, so a file cached with it can have messages without it
+            hash: options.quiet ? `${hashOfDescriptor}-quiet` : hashOfDescriptor,
             cacheStrategy: options.cacheStrategy ?? "metadata"
         });
         executeFileBackerManager.add(cacheBaker);
