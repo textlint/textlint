@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798420654259,
+  "lastUpdate": 1798420728153,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143639,6 +143639,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36052043120000005,
             "range": "± 0.012410760999999992",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "7100fce9e8f2b520e42215730f8a9f8f91868a22",
+          "message": "refactor(config-loader): load the plugins without reassigning a variable\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEpNZVnvDCTRvYy2Uu\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T01:17:08Z",
+          "tree_id": "1c00486aff0848615425d68d189286cbfa2adfc0",
+          "url": "https://github.com/textlint/textlint/commit/7100fce9e8f2b520e42215730f8a9f8f91868a22"
+        },
+        "date": 1798420716029,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22296685398,
+            "range": "± 0.37248742500000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.51131418978,
+            "range": "± 0.009979029000000028",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24738409338,
+            "range": "± 0.01114963400000002",
             "unit": "seconds"
           }
         ]
