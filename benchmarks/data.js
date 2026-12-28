@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798455597515,
+  "lastUpdate": 1798456048517,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143975,6 +143975,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.32789932108000003,
             "range": "± 0.009608110000000003",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "86d87a45e51d487860cdc4f0d842931b87e406bd",
+          "message": "v16.2.4 (#2286)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Bug Fixes\n* fix(textlint): do not share the cache between --quiet and other runs\nby @SolRaze in https://github.com/textlint/textlint/pull/2285\n\n## New Contributors\n* @SolRaze made their first contribution in\nhttps://github.com/textlint/textlint/pull/2285\n\n**Full Changelog**:\nhttps://github.com/textlint/textlint/compare/v16.2.3...v16.2.4\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T11:05:56Z",
+          "tree_id": "e6109a7a4d9e7f49abf6d4aa068b4ab1c5a660a6",
+          "url": "https://github.com/textlint/textlint/commit/86d87a45e51d487860cdc4f0d842931b87e406bd"
+        },
+        "date": 1798456033223,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.1807762275,
+            "range": "± 0.06096855500000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5875668661000001,
+            "range": "± 0.02716544300000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28050819949999994,
+            "range": "± 0.006955622999999966",
             "unit": "seconds"
           }
         ]
