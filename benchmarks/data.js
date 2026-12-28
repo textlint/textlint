@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798419722425,
+  "lastUpdate": 1798420506772,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143555,6 +143555,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.25018182642000003,
             "range": "± 0.012503520000000018",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "b19c196bed5e55e356a057cec0cdfb72971d9807",
+          "message": "fix(config-loader): keep the order of the plugins in the config\n\nThe plugins were listed in the order in which they finished loading. textlint\nuses the first plugin that supports the file extension, so when two plugins\nsupport the same extension, the load time decided which one was used.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEpNZVnvDCTRvYy2Uu\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T01:13:29Z",
+          "tree_id": "9f11f61bbdf44a68d3cb849177b5f18b1b11ffd0",
+          "url": "https://github.com/textlint/textlint/commit/b19c196bed5e55e356a057cec0cdfb72971d9807"
+        },
+        "date": 1798420493490,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18049736264000002,
+            "range": "± 0.16101863100000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.52109328444,
+            "range": "± 0.019025658",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25021670044,
+            "range": "± 0.008766849999999993",
             "unit": "seconds"
           }
         ]
