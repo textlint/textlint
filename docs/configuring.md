@@ -282,6 +282,9 @@ For example, if you want to treat `.hown` as markdown, put following config to `
 }
 ```
 
+The plugins in your config take precedence over the built-in plugins.
+If a plugin in your config supports `.md` or `.txt`, textlint uses it, with its options, for these files.
+
 
 ## Sharable Configuration
 
