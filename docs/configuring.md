@@ -255,6 +255,7 @@ One more example, `very-nice-rule` is useful, but you want to ignore some report
 textlint can treat markdown and text file by default.
 
 textlint support other file format by plugin.
+If more than one plugin in your config supports the same file extension, textlint uses the one that is written first.
 
 - Other plugin
     - see [Processor Plugin list](https://github.com/textlint/textlint/wiki/Collection-of-textlint-rule#processor-plugin-list).
