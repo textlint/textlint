@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798421975029,
+  "lastUpdate": 1798455495242,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143891,6 +143891,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.2904133803800001,
             "range": "± 0.006313060999999953",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "68471507+SolRaze@users.noreply.github.com",
+            "name": "sol",
+            "username": "SolRaze"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2243bc38f6b9b8bbe9c4171b3bd09546cc072b4d",
+          "message": "fix(textlint): do not share the cache between --quiet and other runs (#2285)\n\nWith `--cache`, warnings are lost after a run with `--quiet`.\n`docs/a.md` has one warning and no errors:\n\n```\n$ textlint --cache --quiet docs/a.md\n$ textlint --cache docs/a.md\n(no output, the warning is missing)\n```\n\nA file without messages is added to the cache. `--quiet` removes the\nwarnings before that, so a file that only has warnings is cached as a\nfile without problems, and the next run without `--quiet` skips it.\n\nNow a run with `--quiet` has its own hash in the cache, so the other run\nlints the file again. The hash without `--quiet` stays the same, so\nexisting caches stay valid.\n\nThe added test fails without the change.",
+          "timestamp": "2026-12-28T10:56:31Z",
+          "tree_id": "4e3ddbbc29ef7116ca8e92baeaa2fa1927ada68e",
+          "url": "https://github.com/textlint/textlint/commit/2243bc38f6b9b8bbe9c4171b3bd09546cc072b4d"
+        },
+        "date": 1798455475264,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.1983320802,
+            "range": "± 0.041142486000000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6931766258000001,
+            "range": "± 0.03727566999999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.32221814080000005,
+            "range": "± 0.01159577500000003",
             "unit": "seconds"
           }
         ]
