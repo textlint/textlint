@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798418616837,
+  "lastUpdate": 1798419417436,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143471,6 +143471,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.21309899704000004,
             "range": "± 0.00984301700000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "1bbdec478a6c70dbd48160a6c90f1e4b0b991a21",
+          "message": "docs: make the root of the configuration a list for per-file configuration\n\nThe configuration is an object for every file, or a list of entries with\nrequired `files`. The first matching entry is used without merging. Files\nthat match no entry are reported in a notice.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAG1mC5nLw9F3QtMGGC\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T00:55:23Z",
+          "tree_id": "5490fd3d5bc354c9d51bfd14c9dd8a89d2d41e0d",
+          "url": "https://github.com/textlint/textlint/commit/1bbdec478a6c70dbd48160a6c90f1e4b0b991a21"
+        },
+        "date": 1798419403794,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.28150715094,
+            "range": "± 0.514247326",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.62080623794,
+            "range": "± 0.011945253000000045",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.30207575934,
+            "range": "± 0.03417774200000001",
             "unit": "seconds"
           }
         ]
