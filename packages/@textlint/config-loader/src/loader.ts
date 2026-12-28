@@ -27,12 +27,15 @@ export const loadPlugins = async ({
         errors: Error[];
     };
 }> => {
-    const plugins: TextlintConfigDescriptor["plugins"] = [];
+    type LoadedPlugin = TextlintConfigDescriptor["plugins"][number];
+    // Keep the order of the config regardless of which plugin is loaded first,
+    // because textlint uses the first plugin that supports the file extension.
+    let loadedPlugins: Array<LoadedPlugin | undefined> = [];
     const pluginErrors: Error[] = [];
     if (Array.isArray(pluginsObject)) {
         // { plugins: ["a", "b"] }
-        await Promise.all(
-            pluginsObject.map(async (pluginId) => {
+        loadedPlugins = await Promise.all(
+            pluginsObject.map(async (pluginId): Promise<LoadedPlugin | undefined> => {
                 const resolvedModule = moduleResolver.resolvePluginPackageName(pluginId);
                 const mod = await dynamicImport(resolvedModule.filePath, {
                     parentModule: "config-loader"
@@ -48,22 +51,22 @@ FilePath: ${resolvedModule.filePath}
 For more details, See FAQ: https://github.com/textlint/textlint/blob/master/docs/faq/failed-to-load-textlints-module.md
 `)
                     );
-                    return;
+                    return undefined;
                 }
-                plugins.push({
+                return {
                     type: "Plugin",
                     pluginId,
                     plugin,
                     filePath: resolvedModule.filePath,
                     moduleName: resolvedModule.moduleName,
                     inputModuleName: resolvedModule.inputModuleName
-                });
+                };
             })
         );
     } else {
         // { plugins: { "a": true, "b": options } }
-        await Promise.all(
-            Object.entries(pluginsObject).map(async ([pluginId, pluginOptions]) => {
+        loadedPlugins = await Promise.all(
+            Object.entries(pluginsObject).map(async ([pluginId, pluginOptions]): Promise<LoadedPlugin | undefined> => {
                 try {
                     // Test Replace logic
                     const replacedDefinition =
@@ -73,7 +76,7 @@ For more details, See FAQ: https://github.com/textlint/textlint/blob/master/docs
                         });
                     if (replacedDefinition) {
                         // for debug
-                        plugins.push(replacedDefinition);
+                        return replacedDefinition;
                     } else {
                         const resolvedPlugin = moduleResolver.resolvePluginPackageName(pluginId);
                         const mod = await dynamicImport(resolvedPlugin.filePath, {
@@ -90,10 +93,10 @@ FilePath: ${resolvedPlugin.filePath}
 For more details, See FAQ: https://github.com/textlint/textlint/blob/master/docs/faq/failed-to-load-textlints-module.md
 `)
                             );
-                            return;
+                            return undefined;
                         }
 
-                        plugins.push({
+                        return {
                             type: "Plugin",
                             pluginId,
                             plugin,
@@ -102,16 +105,17 @@ For more details, See FAQ: https://github.com/textlint/textlint/blob/master/docs
                             filePath: resolvedPlugin.filePath,
                             moduleName: resolvedPlugin.moduleName,
                             inputModuleName: resolvedPlugin.inputModuleName
-                        });
+                        };
                     }
                 } catch (error) {
                     pluginErrors.push(error as Error);
+                    return undefined;
                 }
             })
         );
     }
     return {
-        plugins,
+        plugins: loadedPlugins.filter((plugin) => plugin !== undefined),
         pluginsError:
             pluginErrors.length === 0
                 ? null
