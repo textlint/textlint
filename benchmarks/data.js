@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798331049014,
+  "lastUpdate": 1798418616837,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143429,6 +143429,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.24513824610000007,
             "range": "± 0.01104503300000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "54af8b76b01ea44868ea6f18de0bcfd79a16d0c7",
+          "message": "docs: let plugin options differ by file in the per-file rules specs\n\n`plugins` takes the same list of entries as `rules`. The two lists are\nchosen separately, and the first matching entry of each is used.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAG1mC5nLw9F3QtMGGC\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T00:42:25Z",
+          "tree_id": "fbea9f25d18725ad2c255c63c5de521bf1e6a630",
+          "url": "https://github.com/textlint/textlint/commit/54af8b76b01ea44868ea6f18de0bcfd79a16d0c7"
+        },
+        "date": 1798418606441,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.13473496284000003,
+            "range": "± 0.026055135000000007",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.43687249924000005,
+            "range": "± 0.015786889000000026",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.21309899704000004,
+            "range": "± 0.00984301700000001",
             "unit": "seconds"
           }
         ]
