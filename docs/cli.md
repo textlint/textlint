@@ -94,6 +94,7 @@ $ cat README.md | npx textlint --stdin --stdin-filename README.md --fix --format
 Note: 
 
 - `--stdin-filename` is required when using `--stdin` for recognizing the file type.
+- With `--stdin`, `--fix` does not write the file of `--stdin-filename`. The result is only in the output.
 - Almost formatter output lint message, but `fixed-result` formatter output `--fix` result text.
 
 ## GitHub Actions reports
@@ -137,6 +138,8 @@ $ textlint --cache --cache-strategy metadata README.md
 # Use content hash (CI-safe)
 $ textlint --cache --cache-strategy content README.md
 ```
+
+`--fix` does not use the cache: it processes all files, and it does not add files to the cache.
 
 If you want to clear the cache, you can use the `--no-cache` option or just remove `--cache` option.
 

@@ -14,6 +14,7 @@ import { applyFixesToSourceCode } from "@textlint/source-code-fixer";
 import { invariant } from "../util/invariant.js";
 import { parseByPlugin } from "../util/parse-by-plugin.js";
 import { profiler } from "../profile/profiler.js";
+import { isTransformedText, removeFixFromMessages } from "../util/transformed-text.js";
 
 const debug = _debug("textlint:fixer-processor");
 
@@ -23,6 +24,15 @@ export interface FixerProcessorProcessArgs {
     ruleDescriptors: TextlintRuleDescriptors;
     filterRules: TextlintFilterRuleDescriptors;
     sourceCode: TextlintSourceCode;
+    /**
+     * The text given to textlint, before `preProcess` of the plugin.
+     * It can have a BOM, and it can differ from the text of `sourceCode`.
+     */
+    originalText: string;
+    /**
+     * The result of `preProcess` for `originalText`
+     */
+    originalParseResult: { text: string; ast: TxtNode };
 }
 
 export default class FixerProcessor {
@@ -48,6 +58,8 @@ export default class FixerProcessor {
      * @param {TextlintKernelRule[]} [rules]
      * @param {TextlintKernelFilterRule[]} [filterRules]
      * @param {SourceCode} sourceCode
+     * @param {string} originalText
+     * @param {{text: string, ast: TxtNode}} originalParseResult
      * @returns {Promise.<TextlintFixResult>}
      */
     async process({
@@ -55,10 +67,12 @@ export default class FixerProcessor {
         configBaseDir,
         ruleDescriptors,
         filterRules,
-        sourceCode
+        sourceCode,
+        originalText,
+        originalParseResult
     }: FixerProcessorProcessArgs): Promise<TextlintFixResult> {
         invariant(sourceCode);
-        const { preProcess, postProcess } = this.processor.processor(sourceCode.ext);
+        const { preProcess, postProcess, supportsAutofix } = this.processor.processor(sourceCode.ext);
         // messages
         let resultFilePath = sourceCode.filePath;
         // applied fixing messages
@@ -71,11 +85,12 @@ export default class FixerProcessor {
         // pre-applyingMessages + remainingMessages
         const originalMessages: TextlintMessage[] = [];
         // apply fixes to sourceText sequentially
-        let sourceText = sourceCode.text;
+        // It starts from the original text, not from the text of the plugin, so the output is the original text if nothing is fixed.
+        let sourceText = originalText;
         // The parse result of `sourceText`.
         // While the rules do not fix the text, the next rule uses the same AST, as the rules of a lint share an AST.
         // It is parsed again only after a rule fixed the text.
-        let parseResult: { text: string; ast: TxtNode } | undefined;
+        let parseResult: { text: string; ast: TxtNode } | undefined = originalParseResult;
         for (const ruleDescriptor of ruleDescriptors.fixableDescriptors) {
             if (parseResult === undefined) {
                 const parse = () =>
@@ -94,8 +109,14 @@ export default class FixerProcessor {
                 }
                 parseResult = newParseResult;
             }
+            // A text that the plugin transformed can not be written back to the original format, so it is not fixed.
+            // It is checked for every rule, because a fix can change whether the plugin transforms the text.
+            const isTransformed = isTransformedText(sourceText, parseResult.text);
+            // A plugin that does not support fixes is not fixed either
+            const removeFix = supportsAutofix === false || isTransformed;
             const newSourceCode = new TextlintSourceCodeImpl({
-                text: parseResult.text,
+                // if the text is not transformed, it differs only in a BOM, and the BOM of the file is kept
+                text: isTransformed ? parseResult.text : sourceText,
                 ast: parseResult.ast,
                 filePath: resultFilePath,
                 ext: sourceCode.ext
@@ -113,9 +134,10 @@ export default class FixerProcessor {
             const processMessages = async () => {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const result = await postProcess(messages as any, sourceCode.filePath);
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const processedMessages = this.messageProcessManager.process(result.messages as any);
                 return {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    messages: this.messageProcessManager.process(result.messages as any),
+                    messages: removeFix ? removeFixFromMessages(processedMessages) : processedMessages,
                     filePath: result.filePath ? result.filePath : `<Unknown{sourceCode.ext}>`
                 };
             };

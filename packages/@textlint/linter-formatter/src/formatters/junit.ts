@@ -37,7 +37,9 @@ function formatter(results: TextlintResult[]) {
         const messages = result.messages;
 
         if (messages.length) {
-            output += `<testsuite package="org.eslint" time="0" tests="${messages.length}" errors="${messages.length}" name="${result.filePath}">\n`;
+            output += `<testsuite package="org.eslint" time="0" tests="${messages.length}" errors="${
+                messages.length
+            }" name="${escapeHtml(result.filePath)}">\n`;
         }
 
         messages.forEach(function (message) {

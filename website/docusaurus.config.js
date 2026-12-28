@@ -64,6 +64,12 @@ export default {
                 image: "/img/frontendatlas.png",
                 infoLink: "https://frontendatlas.com",
                 pinned: true
+            },
+            {
+                caption: "Simafri",
+                image: "/img/simafri.png",
+                infoLink: "https://www.simafri.com/en/",
+                pinned: true
             }
         ],
         repoUrl: "https://github.com/textlint/textlint"
