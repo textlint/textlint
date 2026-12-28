@@ -1,11 +1,11 @@
-# Per-file rules design
+# Per-file rules and plugin options design
 
 [日本語](design.ja.md)
 
 ## About this document
 
-This design explains how textlint chooses a set of rules for each file.
-It implements the [per-file rules requirements](requirements.md) of [textlint](../../product.md).
+This design explains how textlint chooses a set of rules and a set of plugins for each file.
+It implements the [per-file rules and plugin options requirements](requirements.md) of [textlint](../../product.md).
 
 ### Audience
 
@@ -21,11 +21,11 @@ How a rule package is resolved, and how the kernel runs rules on a text.
 
 ## Implementation approach
 
-The sets are loaded together with the configuration, and the set for a file is chosen just before the kernel lints it.
-The kernel still receives one flat list of rules for each text, so rules, plugins, and the kernel do not know about per-file rules.
+The sets are loaded together with the configuration, and the sets for a file are chosen just before the kernel lints it.
+The kernel still receives one flat list of rules and one flat list of plugins for each text, so rules, plugins, and the kernel do not know that they were chosen by file.
 
 The choice happens inside `createLinter`.
-Editors and the MCP server already use `loadTextlintrc` and `createLinter`, so they get per-file rules without a change of their own.
+Editors and the MCP server already use `loadTextlintrc` and `createLinter`, so they get the feature without a change of their own.
 
 No code merges two sets.
 The choice returns one of the lists as it is, which keeps the behavior explainable by reading the configuration.
@@ -34,19 +34,22 @@ The choice returns one of the lists as it is, which keeps the behavior explainab
 
 The flow is a straight line, so a list describes it.
 
-1. When `rules` is a list, the configuration loader checks the entries and loads the rules of each entry in the same way as an object of `rules`.
-2. `loadTextlintrc` puts the entries into one descriptor.
-3. The CLI adds the rules of the command line for every file.
-4. `createLinter` prepares the kernel options of each set once.
-5. For each file, `createLinter` finds the first entry that matches the path and passes its options to the kernel. When no entry matches, the options have only the rules of the command line.
+1. When `rules` or `plugins` is a list of entries, the configuration loader checks the entries and loads the packages of each entry in the same way as an object.
+2. `loadTextlintrc` puts the entries into one descriptor, and adds the built-in plugins after the plugins of every entry.
+3. The CLI adds the rules and plugins of the command line for every file.
+4. `createLinter` searches for files with the extensions of all plugins.
+5. For each file, `createLinter` finds the first matching entry of each list and passes the rules and the plugins to the kernel. When no entry matches, only the rules of the command line, or the plugins of the command line and the built-in ones, are left.
+6. When none of the chosen plugins supports the file, `createLinter` skips it.
+
+The kernel options of a pair of entries are prepared once and reused, because many files share the same pair.
 
 ## Data model and ER diagrams
 
-`TextlintKernelDescriptor` holds the entries next to the plugins and filter rules.
-An entry has the patterns and a list of rules, and the order of entries is the order in the configuration.
-An object of `rules` is held as it is without entries, so a configuration without a list follows the same path as before.
+`TextlintKernelDescriptor` holds the entries of rules and the entries of plugins next to the filter rules.
+An entry has the patterns and a list of rules or plugins, and the order of entries is the order in the configuration.
+An object is held as it is without entries, so a configuration without a list follows the same path as before.
 
-The descriptor also has one list of rules for callers that do not choose by file.
+The descriptor also has one list of rules and one list of plugins for callers that do not choose by file.
 For a list of entries, it is the set of the entry without `files`, or an empty list when there is no such entry.
 
 A preset in two entries becomes two lists of rules with different options.
@@ -66,18 +69,27 @@ An error in an entry includes its position in the list.
 `loadTextlintrc` throws this error.
 When an object of `rules` fails to load, it returns only the built-in plugins, and the CLI then says that there are no rules, which does not tell the user what to fix.
 
+`plugins` can already be a list of names.
+A list of entries is told apart by its members: a name is a string, and an entry is an object.
+
 ### Kernel descriptor
 
 The descriptor gains a method that returns the descriptor for one file.
 The caller passes a function that tests patterns, because matching paths needs Node.js and the kernel also runs in browsers.
-The returned descriptor has one list of rules and no entries.
+The returned descriptor has one list of rules, one list of plugins, and no entries.
 
-`concat`, which combines the command line and the configuration, adds the rules of the command line to every entry, and keeps them for files that match no entry.
+`concat`, which combines the command line and the configuration, adds the rules and plugins of the command line to every entry, and keeps them for files that match no entry.
 The existing priority applies: when both sides have the same rule, the first one wins.
 The check for "no rules" looks at all entries.
 
 `toKernelOptions` returns the list of rules for callers that do not choose by file.
 An integration that passes the descriptor to the kernel directly, without `createLinter`, uses the entry without `files` for every file unless it chooses the descriptor first.
+
+`availableExtensions` returns the extensions of the plugins in all entries.
+Editors use it to decide which files to lint, and the search for files uses it as well.
+
+The plugins of the configuration come before the built-in ones.
+The kernel uses the first plugin that supports an extension, so with the built-in ones first, options for the Markdown plugin would have no effect on `.md` files.
 
 ### Matching
 
@@ -121,7 +133,7 @@ Patterns come from the configuration of the project, which can already load and 
 
 ## Deployment notes
 
-Versions of textlint without this feature cannot load a list in `rules`. They say that there are no rules and exit with status 1, so files are not checked by the wrong rules.
+Versions of textlint without this feature cannot load a list of entries. They fail without linting a file, so files are not checked by the wrong rules or options.
 The documentation states the first version that supports a list. It also explains that only the first matching entry is used, because ESLint merges all matching objects of its list.
 
 `@textlint/script-compiler`, which builds a configuration into a script for browsers, uses only the entry without `files`.
@@ -154,7 +166,21 @@ Writing rule names directly in an entry avoids `rules` inside `rules`.
 ### An array as the whole configuration
 
 ESLint uses an array of objects, each with optional patterns.
-It changes the form of every configuration and also needs rules for combining plugins and filter rules, while only the rules need to differ.
+It changes the form of every configuration.
+An object also has both rules and plugins, so without merging, a project that needs different options of one plugin has to repeat all of its rules.
+
+### Plugins in the entries of `rules`
+
+An entry with `files`, `rules`, and `plugins` shows everything about a file in one place.
+It has the same repetition as an array for the whole configuration, and `plugins` inside `rules` does not say what it is.
+Separate lists let the rules follow the kind of text and the plugin options follow the format of the file.
+
+### A list of options for each plugin
+
+Entries could be written in the options of one plugin, such as `"html": [{ "files": [...], "options": {...} }]`.
+Other plugins would not be repeated.
+However, a plugin can already receive any object as its options, and the form would differ from that of `rules`.
+Repetition is small in practice, because a configuration has few plugins and a file is parsed by only one of them.
 
 ### The nearest configuration file
 
