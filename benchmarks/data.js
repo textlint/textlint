@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798419417436,
+  "lastUpdate": 1798419722425,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -143513,6 +143513,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.30207575934,
             "range": "± 0.03417774200000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "e43ebabaaab6d130c3f1e22d38a570af265acf60",
+          "message": "fix(textlint): use the plugins of the config before the built-in plugins\n\n`loadTextlintrc` put the built-in plugins first, and the first plugin that\nsupports the file extension is used. So the options of `@textlint/markdown`,\nsuch as `cjkFriendlyEmphasis`, had no effect on `.md` files.\n\nThe fake plugins of the MCP snapshot tests returned a string instead of an AST,\nwhich was hidden because they were never used. They re-export the real plugins now.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEpNZVnvDCTRvYy2Uu\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-28T01:00:24Z",
+          "tree_id": "111d91db26f2f56c9215290ded0267fe7a039a61",
+          "url": "https://github.com/textlint/textlint/commit/e43ebabaaab6d130c3f1e22d38a570af265acf60"
+        },
+        "date": 1798419709569,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22702464342,
+            "range": "± 0.397872098",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.51817055802,
+            "range": "± 0.015417208999999987",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25018182642000003,
+            "range": "± 0.012503520000000018",
             "unit": "seconds"
           }
         ]
