@@ -36,6 +36,7 @@ describe("options", () => {
             { args: ["--config", "a,b"], expected: { config: "a,b" } },
             { args: ["--config", ""], expected: { config: "" } },
             { args: ["-o", "-"], expected: { outputFile: "-" } },
+            { args: ["--config", "-2026.json"], expected: { config: "-2026.json" } },
             { args: ["--stdin", "--stdin-filename", "R M.md"], expected: { stdin: true, stdinFilename: "R M.md" } },
             { args: ["--cache-strategy", "content"], expected: { cacheStrategy: "content" } },
             // list
@@ -45,6 +46,11 @@ describe("options", () => {
             { args: ["--rule=[a,b]"], expected: { rule: ["a", "b"] } },
             { args: ["--rule", "'a'"], expected: { rule: ["a"] } },
             { args: ["--rule", ""], expected: { rule: [] } },
+            {
+                args: ["--rulesdir", `["Client, Inc./rules", 'a,b', c]`],
+                expected: { rulesdir: ["Client, Inc./rules", "a,b", "c"] }
+            },
+            { args: ["--rulesdir", "it's,b's"], expected: { rulesdir: ["it's", "b's"] } },
             { args: ["--rulesdir", "C:\\my rules"], expected: { rulesdir: ["C:\\my rules"] } }
         ];
         patterns.forEach(({ args, expected }) => {
@@ -77,6 +83,12 @@ describe("options", () => {
             assert.deepStrictEqual(actual.rule, ["a"]);
             assert.strictEqual(actual.config, "my config.json");
             assert.deepStrictEqual(actual._, ["a b.md", "c.md"]);
+        });
+
+        it("should keep escaped quotes in a command line string", () => {
+            const actual = options.parse(String.raw`--stdin-filename "Review \"draft copy\".md" a.md`);
+            assert.strictEqual(actual.stdinFilename, String.raw`Review \"draft copy\".md`);
+            assert.deepStrictEqual(actual._, ["a.md"]);
         });
 
         const errorPatterns: { args: string[]; message: RegExp }[] = [

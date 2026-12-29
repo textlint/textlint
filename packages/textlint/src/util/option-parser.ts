@@ -23,22 +23,30 @@ const isList = (definition: OptionDefinition) => definition.type.startsWith("[")
 
 /**
  * Split a command line string to arguments. Quoted text is one argument.
+ * An escaped quote like `\"` does not start or end quoted text.
  */
 const splitCommandLine = (commandLine: string): string[] => {
-    const args = commandLine.match(/(?:[^\s"']|"[^"]*"|'[^']*')+/g) ?? [];
-    return args.map((arg) => arg.replace(/"([^"]*)"|'([^']*)'/g, (_, double, single) => double ?? single));
+    const args = commandLine.match(/(?:\\["']|[^\s"']|"(?:\\"|[^"])*"|'(?:\\'|[^'])*')+/g) ?? [];
+    return args.map((arg) =>
+        arg.replace(
+            /\\["']|"((?:\\"|[^"])*)"|'((?:\\'|[^'])*)'/g,
+            (escapedQuote, double, single) => double ?? single ?? escapedQuote
+        )
+    );
 };
 
 /**
- * `a,b` and `[a, b]` are the list of `a` and `b`
+ * `a,b` and `[a, b]` are the list of `a` and `b`. A quoted item like `"a,b"` can include commas.
  */
 const parseList = (value: string): string[] => {
-    return value
-        .replace(/^\[(.*)\]$/, "$1")
-        .split(",")
-        .map((item) => item.trim().replace(/^(["'])(.*)\1$/, "$2"))
-        .filter((item) => item !== "");
+    const items = value.replace(/^\[(.*)\]$/, "$1").match(/\s*(?:"[^"]*"|'[^']*')\s*(?=,|$)|[^,]+/g) ?? [];
+    return items.map((item) => item.trim().replace(/^(["'])(.*)\1$/, "$2")).filter((item) => item !== "");
 };
+
+/**
+ * `-f`, `--fix`, `--` and `-1` are not values, but a file name like `-2026.json` is a value
+ */
+const isOptionLike = (value: string): boolean => /^-(?:-|[a-zA-Z]|\d+$)/.test(value);
 
 const parseBoolean = (value: string | undefined, name: string): boolean => {
     if (value === undefined || value === "true") {
@@ -120,8 +128,7 @@ export const createOptionParser = <Options>({ prepend, options }: OptionParserCo
                 // `-f=json` is same with `-f json`
                 const isShort = !token.rawName.startsWith("--");
                 const value = isShort && token.inlineValue ? token.value.replace(/^=/, "") : token.value;
-                const isMissing = token.inlineValue ? value === "" : value !== "-" && value?.startsWith("-");
-                if (value === undefined || isMissing) {
+                if (value === undefined || (token.inlineValue ? value === "" : isOptionLike(value))) {
                     throw new Error(`Value for '${option}' of type '${type}' required.`);
                 }
                 if (definition.enum && !definition.enum.includes(value)) {
