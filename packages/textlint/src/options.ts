@@ -3,8 +3,7 @@
 import { getFormatterList, FormatterDetail } from "@textlint/linter-formatter";
 import { getFixerFormatterList, FixerFormatterDetail } from "@textlint/fixer-formatter";
 import path from "node:path";
-// @ts-expect-error: no type definition
-import optionator from "optionator";
+import { createOptionParser } from "./util/option-parser.js";
 
 const concatFormatterList = (formatterList: FormatterDetail[] | FixerFormatterDetail[]) => {
     return formatterList
@@ -48,10 +47,8 @@ export type CliOptions = {
     profile: boolean;
     _: string[];
 };
-export const options = optionator({
+export const options = createOptionParser<CliOptions>({
     prepend: "textlint [options] file.md [file|dir|glob*]",
-    concatRepeatedArrays: true,
-    mergeRepeatedObjects: true,
     options: [
         { heading: "Options" },
         {
@@ -248,7 +245,4 @@ export const options = optionator({
             example: "--mcp"
         }
     ]
-}) as {
-    generateHelp(): string;
-    parse(argv: string | Array<string>): CliOptions;
-};
+});

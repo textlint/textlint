@@ -120,9 +120,6 @@ catalogs:
     npm-run-all2:
       specifier: ^8.0.4
       version: 8.0.4
-    optionator:
-      specifier: ^0.9.4
-      version: 0.9.4
     oxlint:
       specifier: ^1.59.0
       version: 1.59.0
@@ -955,9 +952,6 @@ importers:
       glob:
         specifier: 'catalog:'
         version: 13.0.7
-      optionator:
-        specifier: 'catalog:'
-        version: 0.9.4
       path-to-glob-pattern:
         specifier: 'catalog:'
         version: 2.0.1

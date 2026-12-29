@@ -81,16 +81,12 @@ textlint --rule no-todo --output-file output.txt file-with-error.md
 #### 1.7 Invalid CLI options
 ```bash
 textlint --invalid-option
-# Exit Status: 1 (when run from command line)
-# Exit Status: 0 (when executed programmatically, shows help)
-# Error message: Error: Invalid option '--invalid-option' - perhaps you meant...
+# Exit Status: 1
+# Error message: Error: Invalid option '--invalid-option'
 ```
 
-> **Note**: Invalid options behave differently between command line execution and programmatic CLI execution:
-> - Command line: optionator library throws error, exit status 1
-> - Programmatic: Help is displayed, exit status 0
-> 
-> This difference is due to optionator library's internal implementation and TTY environment differences.
+> **Note**: Invalid options exit with status 1.
+> When you pass an array to `cli.execute()`, use the format of `process.argv`: the first two items are ignored.
 
 ### 2. Lint Error Cases (Exit Status: 1)
 

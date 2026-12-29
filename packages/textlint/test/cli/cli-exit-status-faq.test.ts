@@ -22,9 +22,8 @@ import * as os from "node:os";
  *   - Output writing errors
  *   - Unexpected errors
  *
- * Note: There are some differences between CLI execution in test environment vs.
- * actual command line usage. For example, invalid options show help (exit 0) in tests
- * but return exit status 1 when run from command line due to optionator behavior.
+ * Note: `cli.execute()` takes an array in the format of `process.argv` and ignores the first two items.
+ * The tests that pass an array of one option show help (exit 0) because that option is ignored.
  *
  */
 
