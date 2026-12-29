@@ -10,6 +10,7 @@ import type { TextlintFixableRuleModule, TextlintRuleReporter } from "@textlint/
 import { TextlintKernelOptions } from "../src/textlint-kernel-interface";
 import { TxtDocumentNode } from "@textlint/ast-node-types";
 import { coreFlags, resetFlags } from "@textlint/feature-flag";
+import { applyFixesToText } from "@textlint/source-code-fixer";
 
 describe("kernel-plugin", () => {
     describe("binary plugin", () => {
@@ -187,6 +188,25 @@ describe("kernel-plugin", () => {
             assert.strictEqual(result.output, "\uFEFFa bar");
             assert.strictEqual(result.applyingMessages.length, 1);
         });
+        it.each([
+            { name: "a BOM and a fix", text: "\uFEFFa foo b", expected: "\uFEFFa bar b" },
+            { name: "a BOM and fixes in some lines", text: "\uFEFFfoo\n\na foo\n", expected: "\uFEFFbar\n\na bar\n" },
+            { name: "a BOM and no fix", text: "\uFEFFHello", expected: "\uFEFFHello" },
+            { name: "no BOM", text: "a foo b", expected: "a bar b" }
+        ])(
+            "should get the same text from lintText and applyFixesToText as from fixText: $name",
+            async ({ text, expected }) => {
+                const { plugin } = createPluginStub({ extensions: [".md"] });
+                const { messages } = await new TextlintKernel().lintText(text, {
+                    filePath: "/path/to/file.md",
+                    ext: ".md",
+                    plugins: [{ pluginId: "example", plugin }],
+                    rules: [{ ruleId: "fix", rule: fixRule }]
+                });
+                assert.strictEqual(applyFixesToText(text, messages), expected);
+                assert.strictEqual((await fixText(text, plugin, ".md")).output, expected);
+            }
+        );
     });
     describe("#constructor", () => {
         it("should receive {} by default", () => {
