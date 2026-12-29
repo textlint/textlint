@@ -150,6 +150,13 @@ describe("SourceCodeFixer", function () {
                 const output = applyFixesToText(sourceCode.text, [INSERT_AT_END]);
                 assert.strictEqual(output, TEST_CODE + INSERT_AT_END.fix?.text);
             });
+            it("should keep a single BOM when the text has one", function () {
+                const output = applyFixesToText("\uFEFF" + TEST_CODE, [INSERT_AT_END]);
+                assert.strictEqual(output, "\uFEFF" + TEST_CODE + INSERT_AT_END.fix?.text);
+            });
+            it("should keep a single BOM when no fix is applied", function () {
+                assert.strictEqual(applyFixesToText("\uFEFF" + TEST_CODE, []), "\uFEFF" + TEST_CODE);
+            });
         });
         describe("Text Insertion", function () {
             it("should insert text at the end of the code", function () {
