@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798456172053,
+  "lastUpdate": 1798529865617,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144059,6 +144059,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.32535080489999996,
             "range": "± 0.013713796",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "147548129d1623f28ea6439761eb2894ecc5ad0d",
+          "message": "test: cover a text with a BOM from lint to fix\n\nCheck that applyFixesToText with the messages of lintText returns the same text as fixText,\nand that the CLI keeps a single BOM with --fix.\nUse template literals in the tests of applyFixesToText to pass the lint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHYe6HoYzV9UgyZ2Qs\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-29T07:36:15Z",
+          "tree_id": "57e10c8608fc1bcb5d544d9781c1d73b8a9a660d",
+          "url": "https://github.com/textlint/textlint/commit/147548129d1623f28ea6439761eb2894ecc5ad0d"
+        },
+        "date": 1798529851059,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17956504930000003,
+            "range": "± 0.06712173200000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6001641329,
+            "range": "± 0.021619323999999995",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.2872391145,
+            "range": "± 0.012911774000000042",
             "unit": "seconds"
           }
         ]
