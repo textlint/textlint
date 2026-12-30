@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import { describe, it } from "vitest";
+import * as os from "node:os";
 import * as path from "node:path";
 import * as assert from "node:assert";
 import { loadRawConfig, loadPackagesFromRawConfig } from "../src/index.js";
@@ -161,6 +162,32 @@ describe("@textlint/config-loader", () => {
         it("should keep the order of the plugins array", async () => {
             assert.deepStrictEqual(await loadPluginIds(["slow-b", "custom"]), ["slow-b", "custom"]);
             assert.deepStrictEqual(await loadPluginIds(["custom", "slow-b"]), ["custom", "slow-b"]);
+        });
+    });
+    describe("when a library has the same name as a scoped preset without the prefix", () => {
+        it("should load the preset and not the library", async () => {
+            const nodeModulesDir = fs.mkdtempSync(path.join(os.tmpdir(), "textlint-config-loader-"));
+            const installPackage = (packageName: string, code: string) => {
+                const packageDir = path.join(nodeModulesDir, packageName);
+                fs.mkdirSync(packageDir, { recursive: true });
+                fs.writeFileSync(path.join(packageDir, "package.json"), JSON.stringify({ name: packageName }));
+                fs.writeFileSync(path.join(packageDir, "index.js"), code);
+            };
+            try {
+                installPackage("@scope/example", "module.exports = {};");
+                installPackage(
+                    "@scope/textlint-rule-preset-example",
+                    "module.exports = { rules: { a: () => ({}) }, rulesConfig: { a: true } };"
+                );
+                const result = await loadPackagesFromRawConfig({
+                    rawConfig: { rules: { "@scope/preset-example": true } },
+                    node_moduleDir: nodeModulesDir
+                });
+                assert.ok(result.ok, JSON.stringify(result));
+                assert.strictEqual(result.config.rules.length, 1);
+            } finally {
+                fs.rmSync(nodeModulesDir, { recursive: true, force: true });
+            }
         });
     });
     describe("when config file is not encoded in UTF-8", () => {

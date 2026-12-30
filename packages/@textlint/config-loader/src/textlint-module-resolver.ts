@@ -187,6 +187,16 @@ See FAQ: https://github.com/textlint/textlint/blob/master/docs/faq/failed-to-loa
                 filePath: resultFullPresetPackagePath
             };
         }
+        // @scope/textlint-rule-preset-<preset-name>
+        // Try it before the name without the prefix, because that name can be a library that is not a preset
+        const resultFullPackagePath = this.tryResolvePackagePath(path.join(baseDir, fullPackageName));
+        if (resultFullPackagePath) {
+            return {
+                inputModuleName: packageName,
+                moduleName: fullPackageName,
+                filePath: resultFullPackagePath
+            };
+        }
         // <preset-name>
         const resultPresetPackagePath = this.tryResolvePackagePath(path.join(baseDir, packageNameWithoutPreset));
         if (resultPresetPackagePath) {
@@ -194,15 +204,6 @@ See FAQ: https://github.com/textlint/textlint/blob/master/docs/faq/failed-to-loa
                 inputModuleName: packageName,
                 moduleName: packageNameWithoutPreset,
                 filePath: resultPresetPackagePath
-            };
-        }
-        // <rule-name>
-        const resultFullPackagePath = this.tryResolvePackagePath(path.join(baseDir, fullPackageName));
-        if (resultFullPackagePath) {
-            return {
-                inputModuleName: packageName,
-                moduleName: fullPackageName,
-                filePath: resultFullPackagePath
             };
         }
         // <package-name>
