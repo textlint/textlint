@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798595891583,
+  "lastUpdate": 1798596510805,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144605,6 +144605,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28548529476000006,
             "range": "± 0.006499010999999999",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "c4bf76354b0535dd59e47212c8a88b46bfa10846",
+          "message": "fix(resolver): look for rules from the current working directory too\n\ntextlint resolved rules, presets, plugins, and custom formatters only from\nthe place where textlint is installed. It could not find a rule of the\nproject when textlint is outside the project: a globally installed textlint,\nor the global virtual store of pnpm.\n\nNow it looks from the current working directory when the package is not found\nfrom the place of textlint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFzb1JeThGPrSaFvGc\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-30T02:06:52Z",
+          "tree_id": "0548cf1e0fc2589e45413043cba82b9ea4206603",
+          "url": "https://github.com/textlint/textlint/commit/c4bf76354b0535dd59e47212c8a88b46bfa10846"
+        },
+        "date": 1798596493546,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.20447958384000003,
+            "range": "± 0.08578715300000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.67172049024,
+            "range": "± 0.023681786000000038",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.31751368464000007,
+            "range": "± 0.00913079",
             "unit": "seconds"
           }
         ]
