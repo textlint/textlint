@@ -55,7 +55,7 @@ catalogs:
       specifier: ^2.11.0
       version: 2.11.0
     '@secretlint/walker':
-      specifier: ^15.1.0
+      specifier: ^15.5.0
       version: 15.5.0
     '@types/debug':
       specifier: ^4.1.13
@@ -15349,7 +15349,7 @@ snapshots:
       espree: 10.4.0
       esquery: 1.6.0
       esutils: 2.0.3
-      fast-deep-equal: 3.1.3
+      fast-deep-equal: 3.1.5
       file-entry-cache: 8.0.0
       find-up: 5.0.0
       glob-parent: 6.0.2

@@ -12,7 +12,7 @@ textlint がファイルを探す方法や無視ファイルを読む方法を�
 
 ### 前提知識
 
-- [`@secretlint/walker` の README](https://github.com/secretlint/secretlint/tree/a178f55d42a7bc93b395e95b1068ab8d0a257b6e/packages/@secretlint/walker)（v15.1.0）：`patterns` の glob の構文、`ignoreRules` と `ignoreFileNames` の `.gitignore` の意味、ドットファイルとシンボリックリンクのオプション
+- [`@secretlint/walker` の README](https://github.com/secretlint/secretlint/tree/f4c15774e057b0043b7f0997166f530580c5f81d/packages/@secretlint/walker)（v15.5.0）：`patterns` の glob の構文、`ignoreRules` と `ignoreFileNames` の `.gitignore` の意味、ドットファイルとシンボリックリンクのオプション
 - `packages/textlint/src/createLinter.ts` の `createLinter()`。`lintFiles()`、`fixFiles()`、`scanFilePath()` からファイルの検索を呼ぶ
 
 ### このドキュメントで扱わないこと
