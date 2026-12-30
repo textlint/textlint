@@ -1,5 +1,5 @@
 {
-  "version": "16.2.5",
+  "version": "16.2.6",
   "npmClient": "pnpm",
   "packages": [
     "packages/*",
