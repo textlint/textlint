@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798592264283,
+  "lastUpdate": 1798592332542,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144185,6 +144185,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3674246460400001,
             "range": "± 0.006736772000000002",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d534346626d04780114b6c54e5cd0f41b200d7a2",
+          "message": "chore(deps): update dependency ajv to ^8.21.0",
+          "timestamp": "2026-12-30T00:57:38Z",
+          "tree_id": "dbee1ea2ddcb91ddd9a434b6209e9f21d1b7e4d7",
+          "url": "https://github.com/textlint/textlint/commit/d534346626d04780114b6c54e5cd0f41b200d7a2"
+        },
+        "date": 1798592322091,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17810444484000001,
+            "range": "± 0.20720551999999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.45654112864000007,
+            "range": "± 0.021589493999999987",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.22451868804000003,
+            "range": "± 0.01312999099999998",
             "unit": "seconds"
           }
         ]
