@@ -17,6 +17,7 @@ title: Use as Node Modules
 The CLI interface provides programmatic access to textlint's command-line functionality:
 
 ```js
+import assert from "node:assert/strict";
 import { cli } from "textlint";
 const result = await cli.execute(`./README.md --rule textlint-rule-no-todo`);
 assert.strictEqual(result, 0); // 0 = success, 1 = lint errors, 2 = fatal errors
@@ -110,7 +111,7 @@ const customDescriptor = new TextlintKernelDescriptor({
     rules: [
         {
             ruleId: "custom-rule",
-            rule: moduleInterop((await import("./custom-plugin")).default)
+            rule: moduleInterop((await import("./custom-rule")).default)
         }
     ],
     plugins: [
