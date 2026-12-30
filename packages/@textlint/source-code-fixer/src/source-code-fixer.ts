@@ -53,7 +53,9 @@ export function applyFixesToText(text: string, messages: TextlintMessage[]): str
     const hasBOM = text.charCodeAt(0) === 0xfeff;
     return applyFixesToSourceCode(
         {
-            text,
+            // `applyFixesToSourceCode` writes the BOM from `hasBOM`, so the text it is given must not carry one too,
+            // as `TextlintSourceCodeImpl` keeps it apart from the text. Ranges are counted without the BOM
+            text: hasBOM ? text.slice(1) : text,
             hasBOM
         },
         messages
