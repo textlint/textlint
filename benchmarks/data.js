@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798597553723,
+  "lastUpdate": 1798619736830,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144689,6 +144689,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36594957254,
             "range": "± 0.00567050600000002",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "caff4f9cd6b1edf55b54ef5df11d4278fc32a491",
+          "message": "feat(kernel): allow a rule to define its default severity with RuleError\n\n`new RuleError(message, { severity: \"info\" })` defines the default severity.\nThe severity is decided in the following order: the config of the rule,\n`RuleError`, and \"error\".\n\nCloses #2297\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAJ7WGwcNndzmEqBGi9\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-30T08:33:49Z",
+          "tree_id": "84726f1c04c1e8ab4b0f3e27a4c1f1f61c5109cd",
+          "url": "https://github.com/textlint/textlint/commit/caff4f9cd6b1edf55b54ef5df11d4278fc32a491"
+        },
+        "date": 1798619714737,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19431222958000002,
+            "range": "± 0.04067099199999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.67134949998,
+            "range": "± 0.02079563799999995",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.32049265478,
+            "range": "± 0.01724877100000005",
             "unit": "seconds"
           }
         ]
