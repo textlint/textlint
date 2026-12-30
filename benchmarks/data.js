@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798594190789,
+  "lastUpdate": 1798595891583,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144563,6 +144563,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.24464647652,
             "range": "± 0.01621278999999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "fb319468bc78117b5b06238ede8e7cb446b3024b",
+          "message": "chore(deps): update @secretlint/walker to ^15.5.0\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFENT4FEn2HEp5hw1q\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-30T01:56:14Z",
+          "tree_id": "c5733d0d484aef535518e2fc4354d19e182e9ace",
+          "url": "https://github.com/textlint/textlint/commit/fb319468bc78117b5b06238ede8e7cb446b3024b"
+        },
+        "date": 1798595877345,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22419502076,
+            "range": "± 0.263348545",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5998868457600001,
+            "range": "± 0.009225181000000027",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28548529476000006,
+            "range": "± 0.006499010999999999",
             "unit": "seconds"
           }
         ]
