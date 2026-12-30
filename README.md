@@ -48,8 +48,8 @@ If you're not sure what version of Node you're running, you can run `node -v` in
 
 **:warning: Warning:**
 
-- If you have installed `textlint` globally you must install each reference rule globally as well.
-- If you have installed `textlint` locally you must install each rule locally as well.
+- Install `textlint` and each rule locally in your project.
+- If you have installed `textlint` globally, install each rule locally in the project where you run `textlint`.
 
 We recommend installing `textlint` locally.
 

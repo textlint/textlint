@@ -16,14 +16,27 @@ title: "Failed to load textlint's module"
 
 ## Reason
 
-You may have installed `textlint` and the rule/preset/plugin in different places.
+`textlint` could not find the package of the rule/preset/plugin.
 
-`textlint` can not found the rule/preset/plugin package in different place.
+`textlint` looks for the package in the following order:
 
-## Solution A: Install `textlint` and the rule/preset/plugin in the same place
+1. From the place where `textlint` is installed
+2. From the current working directory
 
-- If you have installed `textlint` as `--global`(`-g`), you must install each rule as `npm install --global <rule-package>`.
-- If you have installed `textlint` as `--save-dev`(`-D`), you must install each rule as `npm install --save-dev <rule-package>`.
+## Solution A: Install `textlint` and the rule/preset/plugin in your project
+
+We recommend installing both `textlint` and the rule/preset/plugin locally in your project.
+
+```bash
+npm install --save-dev textlint <rule-package>
+npx textlint README.md
+```
+
+If you use a globally installed `textlint`, install the rule/preset/plugin in your project, and run `textlint` in that project.
+
+Installing the rule/preset/plugin globally does not work with every tool.
+For example, pnpm 11 and later put [each globally installed package in its own directory](https://pnpm.io/global-packages), and [the npm backend of mise](https://mise.jdx.dev/dev-tools/backends/npm.html) does the same.
+A globally installed `textlint` cannot find a globally installed rule in these cases.
 
 ## Solution B: Check the rule name in `.textlintrc.json`
 

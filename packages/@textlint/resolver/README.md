@@ -11,6 +11,7 @@ Install with [npm](https://www.npmjs.com/):
 ## Feature
 
 - Try to resolve package name to file path
+  - It looks from the place where `@textlint/resolver` is installed first, and from the current working directory next
 - Resolver/Import Hooks
   - UseCase: use this hooks to resolve dynamic import as statically for Bun
 

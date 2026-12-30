@@ -1,5 +1,6 @@
 import * as url from "node:url";
 import path from "node:path";
+import { createRequire } from "node:module";
 
 export type ResolverContext = {
     parentModule: "config-loader" | "fixer-formatter" | "linter-formatter" | "textlint" | "textlint-legacy";
@@ -43,6 +44,7 @@ export const registerResolveHook = (hook: ResolveHook) => {
 
 /**
  * Try to resolve package name
+ * It looks from the place where textlint is installed first, and from the current working directory next.
  * if `packageName` is found, return resolved absolute path.
  * if `packageName` is not found, return `undefined`
  * @param packageName
@@ -64,6 +66,20 @@ export const tryResolve = (packageName: string, context: ResolverContext): strin
         // TODO: consider using import.meta.resolve(packageName) for future ESM support
         // import.meta.resolve is supported in Node.js 20.6.0+
         return require.resolve(packageName);
+    } catch {
+        return tryResolveFromCwd(packageName);
+    }
+};
+
+/**
+ * Resolve the package from the current working directory.
+ * textlint and the package can be in different places: a globally installed textlint,
+ * or a package manager that puts the files of textlint outside the project (e.g. the global virtual store of pnpm).
+ */
+const tryResolveFromCwd = (packageName: string): string | undefined => {
+    try {
+        // createRequire() needs a file path, but the file does not have to exist
+        return createRequire(path.join(process.cwd(), "noop.js")).resolve(packageName);
     } catch {
         return undefined;
     }
