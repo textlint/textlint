@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798596510805,
+  "lastUpdate": 1798597553723,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144647,6 +144647,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.31751368464000007,
             "range": "± 0.00913079",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "d20bc8b399045f73a52fb6568a8cb164a70d36dc",
+          "message": "fix(config-loader): look for the full name of a scoped preset first\n\nFor `@scope/preset-abc`, `@scope/abc` was looked up before\n`@scope/textlint-rule-preset-abc`. An unrelated library of the project could\nhide the installed preset.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFzb1JeThGPrSaFvGc\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-30T02:23:58Z",
+          "tree_id": "64422fcc174d46c2113f791d04567add7012ed95",
+          "url": "https://github.com/textlint/textlint/commit/d20bc8b399045f73a52fb6568a8cb164a70d36dc"
+        },
+        "date": 1798597536502,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.26516815374,
+            "range": "± 0.26006015200000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7666706425400001,
+            "range": "± 0.02201249000000005",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36594957254,
+            "range": "± 0.00567050600000002",
             "unit": "seconds"
           }
         ]
