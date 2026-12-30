@@ -14,17 +14,18 @@ const isSeverityLevelValue = (type: unknown): type is TextlintRuleSeverityLevel 
 };
 
 /**
- * get severity level from ruleConfig.
+ * get severity level that is written in ruleConfig.
+ * return undefined if ruleConfig does not decide the severity.
  * @param {Object|boolean|undefined} ruleConfig
- * @returns {number}
+ * @returns {number|undefined}
  */
-export function getSeverity(ruleConfig?: TextlintRuleOptions): TextlintRuleSeverityLevel {
+export function getConfiguredSeverity(ruleConfig?: TextlintRuleOptions): TextlintRuleSeverityLevel | undefined {
     if (ruleConfig === undefined) {
-        return TextlintRuleSeverityLevelKeys.error;
+        return undefined;
     }
     // rule:<true|false>
     if (typeof ruleConfig === "boolean") {
-        return ruleConfig ? TextlintRuleSeverityLevelKeys.error : TextlintRuleSeverityLevelKeys.none;
+        return ruleConfig ? undefined : TextlintRuleSeverityLevelKeys.none;
     }
     if (ruleConfig.severity) {
         const severityValue = TextlintRuleSeverityLevelKeys[ruleConfig.severity];
@@ -36,5 +37,14 @@ export function getSeverity(ruleConfig?: TextlintRuleOptions): TextlintRuleSever
         }
         return severityValue;
     }
-    return TextlintRuleSeverityLevelKeys.error;
+    return undefined;
+}
+
+/**
+ * get severity level from ruleConfig.
+ * @param {Object|boolean|undefined} ruleConfig
+ * @returns {number}
+ */
+export function getSeverity(ruleConfig?: TextlintRuleOptions): TextlintRuleSeverityLevel {
+    return getConfiguredSeverity(ruleConfig) ?? TextlintRuleSeverityLevelKeys.error;
 }

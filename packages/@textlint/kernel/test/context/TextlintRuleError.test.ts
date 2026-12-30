@@ -75,4 +75,16 @@ describe("TextlintRuleError", function () {
             });
         });
     });
+    it("should have severity", () => {
+        const rule = new TextlintRuleErrorImpl("test", { severity: "info" });
+        assert.strictEqual(rule.severity, "info");
+    });
+    it("should throw when passed unknown severity", () => {
+        assert.throws(() => {
+            new TextlintRuleErrorImpl("test", {
+                // @ts-expect-error - Testing invalid severity
+                severity: 3
+            });
+        }, /severity should be/);
+    });
 });

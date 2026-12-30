@@ -2,6 +2,12 @@
 "use strict";
 import { TextlintRuleContextFixCommand } from "./TextlintRuleContextFixCommand.js";
 import { TextlintRuleSuggestion } from "./TextlintRuleSuggestion.js";
+import type { TextlintRuleSeverityLevelKey } from "./TextlintRuleSeverityLevelKey.js";
+
+/**
+ * Severity that a rule can set to RuleError
+ */
+export type TextlintRuleErrorSeverity = Exclude<TextlintRuleSeverityLevelKey, "none">;
 
 export type TextlintRuleErrorPaddingLocationLoc = {
     start: {
@@ -103,6 +109,12 @@ export type TextlintRuleErrorDetails = {
     padding?: TextlintRuleErrorPaddingLocation;
     fix?: TextlintRuleContextFixCommand;
     suggestions?: TextlintRuleSuggestion[];
+    /**
+     * Default severity of the reported error.
+     * It is used only when the config of the rule does not have `severity`.
+     * If both are not defined, the severity is "error".
+     */
+    severity?: TextlintRuleErrorSeverity;
 };
 
 /**
@@ -113,7 +125,7 @@ export type TextlintRuleErrorDetails = {
  *   message: ""
  * })
  */
-export type TextlintRuleReportedObject = TextlintRuleErrorDetails & {
+export type TextlintRuleReportedObject = Omit<TextlintRuleErrorDetails, "severity"> & {
     message: string;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     [index: string]: any;
@@ -140,4 +152,5 @@ export interface TextlintRuleError {
     readonly padding?: TextlintRuleErrorPaddingLocation;
     readonly fix?: TextlintRuleContextFixCommand;
     readonly suggestions?: TextlintRuleSuggestion[];
+    readonly severity?: TextlintRuleErrorSeverity;
 }

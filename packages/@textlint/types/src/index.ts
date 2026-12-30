@@ -23,6 +23,7 @@ export type {
     TextlintRuleErrorPaddingLocation,
     TextlintRuleErrorPaddingLocationRange,
     TextlintRuleErrorPaddingLocationLoc,
+    TextlintRuleErrorSeverity,
     TextlintRuleReportedObject,
 } from "./Rule/TextlintRuleError.js";
 export type { TextlintRuleSeverityLevel } from "./Rule/TextlintRuleSeverityLevel.js";
