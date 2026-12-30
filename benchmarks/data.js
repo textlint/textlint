@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798529865617,
+  "lastUpdate": 1798591866582,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144101,6 +144101,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.2872391145,
             "range": "± 0.012911774000000042",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "6a60df330a8718eefe7c8afe48ac92fc0034b99c",
+          "message": "fix(textlint): update glob to v14 to fix security advisories\n\nglob 13 depends on minimatch 10, and neither has a fixed version in its range.\n\n- glob: GHSA-qxr8-q827-836c (fixed in 14.0.6)\n- minimatch: GHSA-g3hv-75wg-m249 (fixed in 11.0.1)\n- minimatch: GHSA-c859-jr93-m5j4 (fixed in 11.0.8)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFvK2RDzZvkkvz9VH5\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-30T00:48:47Z",
+          "tree_id": "1861ebd5e8b386650d11fd08194fc01be1a6a579",
+          "url": "https://github.com/textlint/textlint/commit/6a60df330a8718eefe7c8afe48ac92fc0034b99c"
+        },
+        "date": 1798591849530,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22088087518,
+            "range": "± 0.039887111",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7520728189800001,
+            "range": "± 0.019054529000000042",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36652359818,
+            "range": "± 0.009464085000000011",
             "unit": "seconds"
           }
         ]
