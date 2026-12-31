@@ -9,8 +9,17 @@ import {
     dynamicImport,
     ResolverContext,
     tryResolve,
+    tryResolveFromDirectory,
     clearHooks,
 } from "../src/index.js";
+
+const installPackage = (projectDir: string, packageName: string) => {
+    const packageDir = path.join(projectDir, "node_modules", packageName);
+    fs.mkdirSync(packageDir, { recursive: true });
+    fs.writeFileSync(path.join(packageDir, "package.json"), JSON.stringify({ name: packageName }));
+    fs.writeFileSync(path.join(packageDir, "index.js"), "");
+    return path.join(packageDir, "index.js");
+};
 
 describe("@secretlint/resolver", () => {
     const myModuleURL = "file:///path/to/my-module.js";
@@ -52,48 +61,47 @@ describe("@secretlint/resolver", () => {
             });
             assert.ok(!result);
         });
-        describe("when the package is in the project of the current working directory", () => {
+        it("should not look in the current working directory", () => {
             const originalCwd = process.cwd();
-            let projectDir: string;
-            const installPackage = (packageName: string) => {
-                const packageDir = path.join(projectDir, "node_modules", packageName);
-                fs.mkdirSync(packageDir, { recursive: true });
-                fs.writeFileSync(path.join(packageDir, "package.json"), JSON.stringify({ name: packageName }));
-                fs.writeFileSync(path.join(packageDir, "index.js"), "");
-                return path.join(packageDir, "index.js");
-            };
-            beforeEach(() => {
-                // realpath: the temporary directory is a symbolic link on macOS
-                projectDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "textlint-resolver-")));
+            const projectDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "textlint-resolver-")));
+            try {
+                installPackage(projectDir, "textlint-rule-only-in-project");
                 process.chdir(projectDir);
-            });
-            afterEach(() => {
+                const result = tryResolve("textlint-rule-only-in-project", { parentModule: "config-loader" });
+                assert.strictEqual(result, undefined);
+            } finally {
                 process.chdir(originalCwd);
                 fs.rmSync(projectDir, { recursive: true, force: true });
-            });
-            it("should resolve the package from the current working directory", () => {
-                const expected = installPackage("textlint-rule-only-in-project");
-                const result = tryResolve("textlint-rule-only-in-project", { parentModule: "config-loader" });
-                assert.strictEqual(result, expected);
-            });
-            it("should resolve the package from a subdirectory of the project", () => {
-                const expected = installPackage("textlint-rule-only-in-project");
-                const subDir = path.join(projectDir, "docs");
-                fs.mkdirSync(subDir);
-                process.chdir(subDir);
-                const result = tryResolve("textlint-rule-only-in-project", { parentModule: "config-loader" });
-                assert.strictEqual(result, expected);
-            });
-            it("should prefer the package that is next to textlint", () => {
-                const inProject = installPackage("vitest");
-                const result = tryResolve("vitest", { parentModule: "config-loader" });
-                assert.ok(result);
-                assert.notStrictEqual(result, inProject);
-            });
-            it("should return undefined when the package is in neither place", () => {
-                const result = tryResolve("textlint-rule-not-installed", { parentModule: "config-loader" });
-                assert.strictEqual(result, undefined);
-            });
+            }
+        });
+    });
+    describe("tryResolveFromDirectory", () => {
+        let projectDir: string;
+        beforeEach(() => {
+            // realpath: the temporary directory is a symbolic link on macOS
+            projectDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "textlint-resolver-")));
+        });
+        afterEach(() => {
+            fs.rmSync(projectDir, { recursive: true, force: true });
+        });
+        it("should resolve the package from the directory", () => {
+            const expected = installPackage(projectDir, "textlint-rule-only-in-project");
+            assert.strictEqual(tryResolveFromDirectory("textlint-rule-only-in-project", projectDir), expected);
+        });
+        it("should resolve the package from a subdirectory of the project", () => {
+            const expected = installPackage(projectDir, "textlint-rule-only-in-project");
+            const subDir = path.join(projectDir, "docs");
+            fs.mkdirSync(subDir);
+            assert.strictEqual(tryResolveFromDirectory("textlint-rule-only-in-project", subDir), expected);
+        });
+        it("should return undefined when the package is not found", () => {
+            assert.strictEqual(tryResolveFromDirectory("textlint-rule-not-installed", projectDir), undefined);
+        });
+        it("should not resolve a file path", () => {
+            const filePath = path.join(projectDir, "rule.js");
+            fs.writeFileSync(filePath, "");
+            assert.strictEqual(tryResolveFromDirectory("./rule.js", projectDir), undefined);
+            assert.strictEqual(tryResolveFromDirectory(filePath, projectDir), undefined);
         });
     });
     describe("dynamicImport", () => {

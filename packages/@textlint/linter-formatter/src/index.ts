@@ -6,7 +6,7 @@ import { moduleInterop } from "@textlint/module-interop";
 
 import fs from "node:fs";
 import path from "node:path";
-import { dynamicImport, tryResolve } from "@textlint/resolver";
+import { dynamicImport, tryResolve, tryResolveFromDirectory } from "@textlint/resolver";
 import debug0 from "debug";
 import type { FormatterGetSource, FormatterOptions } from "./FormatterOptions.js";
 export type { FormatterGetSource, FormatterOptions } from "./FormatterOptions.js";
@@ -106,7 +106,10 @@ export async function loadFormatter(config: FormatterConfig) {
             }) ||
             tryResolve(formatterName, {
                 parentModule: "linter-formatter"
-            });
+            }) ||
+            // The formatter can be installed in the project, and textlint can be outside the project
+            tryResolveFromDirectory(`textlint-formatter-${formatterName}`, process.cwd()) ||
+            tryResolveFromDirectory(formatterName, process.cwd());
         if (pkgPath) {
             formatterPath = pkgPath;
         }

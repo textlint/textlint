@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, realpathSync, writeFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import * as path from "node:path";
@@ -52,5 +52,76 @@ describe("TextLintModuleResolver", () => {
         const result = resolver.resolveRulePackageName(specifier);
 
         assert.strictEqual(result.filePath, expected);
+    });
+
+    describe("when textlint and the packages are in different places", () => {
+        const createProject = (packageNames: string[]) => {
+            // realpath: the temporary directory is a symbolic link on macOS
+            directory = realpathSync(mkdtempSync(path.join(tmpdir(), "textlint-project-")));
+            for (const packageName of packageNames) {
+                const packageDirectory = path.join(directory, "node_modules", packageName);
+                mkdirSync(packageDirectory, { recursive: true });
+                writeFileSync(path.join(packageDirectory, "index.js"), "");
+            }
+            return directory;
+        };
+        const inProject = (packageName: string) => path.join(directory!, "node_modules", packageName, "index.js");
+        // Emulate the packages that are found from the place of textlint
+        const installNextToTextlint = (packageNames: string[]) => {
+            registerResolveHook((specifier) =>
+                packageNames.includes(specifier) ? { url: `/textlint/${specifier}` } : undefined
+            );
+        };
+
+        it.each(["configBaseDir", "cwd"])("resolves the package from %s", (option) => {
+            const project = createProject(["textlint-rule-foo"]);
+            const resolver = new TextLintModuleResolver({ [option]: project });
+            assert.strictEqual(resolver.resolveRulePackageName("foo").filePath, inProject("textlint-rule-foo"));
+        });
+
+        it("does not look in the current working directory by default", () => {
+            const originalCwd = process.cwd();
+            process.chdir(createProject(["textlint-rule-foo"]));
+            try {
+                assert.throws(() => new TextLintModuleResolver({}).resolveRulePackageName("foo"), /is not found/);
+            } finally {
+                process.chdir(originalCwd);
+            }
+        });
+
+        it.each(["configBaseDir", "cwd"])("prefers the same package next to textlint to %s", (option) => {
+            const project = createProject(["textlint-rule-foo"]);
+            installNextToTextlint(["textlint-rule-foo"]);
+            const resolver = new TextLintModuleResolver({ [option]: project });
+            assert.strictEqual(resolver.resolveRulePackageName("foo").filePath, "/textlint/textlint-rule-foo");
+        });
+
+        it("prefers the rule in configBaseDir to a library of the same name next to textlint", () => {
+            const project = createProject(["textlint-rule-foo"]);
+            installNextToTextlint(["foo"]);
+            const resolver = new TextLintModuleResolver({ configBaseDir: project });
+            assert.strictEqual(resolver.resolveRulePackageName("foo").filePath, inProject("textlint-rule-foo"));
+        });
+
+        it("does not replace any package next to textlint by a package in cwd", () => {
+            const project = createProject(["textlint-rule-foo", "textlint-rule-preset-@scope/foo", "@scope/foo"]);
+            installNextToTextlint(["foo", "@scope/textlint-rule-preset-foo"]);
+            const resolver = new TextLintModuleResolver({ cwd: project });
+            assert.strictEqual(resolver.resolveRulePackageName("foo").filePath, "/textlint/foo");
+            assert.strictEqual(
+                resolver.resolvePresetPackageName("@scope/preset-foo").filePath,
+                "/textlint/@scope/textlint-rule-preset-foo"
+            );
+        });
+
+        it("looks only in rulesBaseDirectory when it is defined", () => {
+            const project = createProject(["textlint-rule-foo"]);
+            const resolver = new TextLintModuleResolver({
+                rulesBaseDirectory: path.join(__dirname, "modules_fixtures"),
+                configBaseDir: project,
+                cwd: project
+            });
+            assert.throws(() => resolver.resolveRulePackageName("foo"), /is not found/);
+        });
     });
 });

@@ -5,6 +5,7 @@ import { TextlintRcConfig } from "./TextlintRcConfig.js";
 import type { TextlintConfigDescriptor } from "./TextlintConfigDescriptor.js";
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs";
+import path from "node:path";
 
 export type TextlintConfigLoaderOptions = {
     cwd?: string;
@@ -75,9 +76,22 @@ export type TextlintLoadPackagesFromRawConfigOptions = {
     rawConfig: TextlintRcConfig;
     /**
      * node_modules directory path
+     * If it is defined, packages are looked up only in this directory.
      * Default: undefined
      */
     node_moduleDir?: string;
+    /**
+     * The directory of the config file.
+     * Packages are looked up from the place of textlint, and then from this directory.
+     * Default: undefined
+     */
+    configBaseDir?: string;
+    /**
+     * The current working directory. Pass it only when there is no config file.
+     * Packages are looked up from this directory after they are not found from the place of textlint.
+     * Default: undefined
+     */
+    cwd?: string;
     /**
      * These definitions replace id to rule module
      * It is useful for replacing specific ruleId with specific rule module.
@@ -113,7 +127,9 @@ export const loadPackagesFromRawConfig = async (
     // TODO: validation
     // Search textlint's module
     const moduleResolver = new TextLintModuleResolver({
-        rulesBaseDirectory: options.node_moduleDir
+        rulesBaseDirectory: options.node_moduleDir,
+        configBaseDir: options.configBaseDir,
+        cwd: options.cwd
     });
     // rules
     const { rules, rulesError } = await loadRules({
@@ -177,6 +193,7 @@ export const loadConfig = async (options: TextlintConfigLoaderOptions): Promise<
     const packageOptions = {
         rawConfig: rawResult.rawConfig,
         node_moduleDir: options.node_modulesDir,
+        configBaseDir: path.dirname(path.resolve(rawResult.configFilePath)),
         testReplaceDefinitions: options.testReplaceDefinitions
     };
     const result = await loadPackagesFromRawConfig(
