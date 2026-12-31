@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798721264404,
+  "lastUpdate": 1798745590892,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145445,6 +145445,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29005421856,
             "range": "± 0.01762272299999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "05ec2a300b97d98fb5f19bd92829487799136297",
+          "message": "chore(deps): update dependency js-yaml to ^5.6.2",
+          "timestamp": "2026-12-31T19:31:34Z",
+          "tree_id": "e1b9867bdf69eb03a3976f4e4d49beaac4137fc4",
+          "url": "https://github.com/textlint/textlint/commit/05ec2a300b97d98fb5f19bd92829487799136297"
+        },
+        "date": 1798745577427,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.20316990757999998,
+            "range": "± 0.24788536800000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5298657009800001,
+            "range": "± 0.016696115999999983",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25562084077999997,
+            "range": "± 0.006776521000000035",
             "unit": "seconds"
           }
         ]
