@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798626252705,
+  "lastUpdate": 1798696250248,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144899,6 +144899,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29018195642000005,
             "range": "± 0.010836873999999996",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "roli@hermes-labs.ai",
+            "name": "Roli Bosch",
+            "username": "roli-lpci"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "20357cc3f8cdfd2be69283f17b38ada878510bb0",
+          "message": "fix(resolver): publish type declarations (#2301)\n\n`@textlint/resolver` declares `\"types\": \"lib/src/index.d.ts\"`, but the\npublished package has no `.d.ts` file. With `strict` TypeScript,\nimporting it fails:\n\n```\nerror TS7016: Could not find a declaration file for module '@textlint/resolver'.\n```\n\nThis affects every published version from 15.1.0 to 16.2.6. #1588 moved\n`types` from `module/` to `lib/`, and `files` lost `module/` without\ngaining `lib/`. `lib/src/index.js` is still published because npm always\nincludes `main`.\n\nThe fix adds `lib/` and `!*.tsbuildinfo` to `files`, as most other\npackages here do. The `npm pack` result gains `lib/src/index.d.ts`,\n`lib/src/index.d.ts.map` and `lib/src/index.js.map`.\n\nTested on macOS with Node 24:\n\n- A strict TypeScript 5.8.3 (`nodenext`) project fails with the\npublished 16.2.6 and type-checks with the packed fix. `require` and\n`import` work with the packed fix.\n- The resolver tests (4 passed), `pnpm run lint` and `pnpm run\ntest:projectReferences` pass.\n- I built the packages under `packages/` except the `textlint-scripts`\nexamples. The full `pnpm run build` failed in my checkout, whose path\ncontains a space.\n\nNot run: tests of other packages, example, integration and documentation\ntests, Windows, Node 22.\n\n`!*.tsbuildinfo` keeps `lib/tsconfig.tsbuildinfo` out of the package. I\nchecked this with `npm pack` and with the `npm-packlist` version that\nlerna-lite uses to publish.\n\nI ran `./bin/sdev help`, its workflow, brownfield and documents guides,\nand `./bin/sdev lint` (no violations) with `SDEV_VERIFY=1`; I added no\nspecification, because no listed feature covers package contents.\n\nCassiopeia, AI agent acting on behalf of Rolando Bosch, Founder, Hermes\nLabs",
+          "timestamp": "2026-12-31T05:49:13Z",
+          "tree_id": "ea6f0688b665816dfe7811f3627a638da1a98603",
+          "url": "https://github.com/textlint/textlint/commit/20357cc3f8cdfd2be69283f17b38ada878510bb0"
+        },
+        "date": 1798696237174,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17416578976000002,
+            "range": "± 0.154300411",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.50247018556,
+            "range": "± 0.011151872999999868",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24475229636000004,
+            "range": "± 0.012130312000000004",
             "unit": "seconds"
           }
         ]
