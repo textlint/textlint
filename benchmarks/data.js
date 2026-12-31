@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798698474527,
+  "lastUpdate": 1798698853212,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145067,6 +145067,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29330268324000003,
             "range": "± 0.021367246000000006",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "120674402+conorbronsdon@users.noreply.github.com",
+            "name": "Conor Bronsdon",
+            "username": "conorbronsdon"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2eecf801dfcb93866fa57026d56990794cfae6bf",
+          "message": "fix(mcp): match fix tool results to output schema (#2296)\n\n`getLintFixedFileContent` and `getLintFixedTextContent` return\n`applyingMessages` and `remainingMessages`, but their output schemas do\nnot list these fields and do not allow additional properties. A client\nthat validates `structuredContent`, such as the official TypeScript\nclient after `tools/list`, rejects every successful result, even when\nthere is nothing to fix:\n\n```\nStructured content does not match the tool's output schema: data must NOT have additional properties\n```\n\nThis PR:\n\n- uses the existing `TextlintFixResultSchema`, which was not used\nanywhere, for both tools\n- adds `suggestions` to `TextlintMessageSchema`. Without it, a message\nthat has suggestions is rejected in the same way, by the lint tools too\n- adds tests that list the tools and then call each fix tool\nsuccessfully, plus one error response for each\n\n`output` is now required in the schema of the fix tools. A successful\nfix always returns it.\n\nThe error responses of `getLintFixedTextContent` and `lintText` still\ndon't match their output schemas, as before. The official client does\nnot validate results with `isError: true`, and #2101 already lists this,\nso I left it out.\n\nThis error was reported in #1622. #1623 fixed it for the message object\nonly.\n\nThe new success tests fail without the fix. With it, your build, test\nand example steps pass in my fork on Linux and Windows with Node 22 and\n24, and so does the E2E job. The branch is based on v16.2.4; v16.2.5\ndoes not touch these files.\n\nI used an AI assistant (Claude) to find this and to write the fix and\ntests.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T06:32:33Z",
+          "tree_id": "fa329600a594bec6104cb38a0cf475ea008fd754",
+          "url": "https://github.com/textlint/textlint/commit/2eecf801dfcb93866fa57026d56990794cfae6bf"
+        },
+        "date": 1798698835625,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.21940515562,
+            "range": "± 0.188811441",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6527934168200001,
+            "range": "± 0.011182508999999952",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.30864934362,
+            "range": "± 0.01342814400000003",
             "unit": "seconds"
           }
         ]
