@@ -169,13 +169,15 @@ export function applyFixesToSourceCode(
 export function revertSourceCode(sourceCode: SimpleTextSourceCode, applyingMessages: TextlintMessage[]): string {
     debug("Restore applied fixes");
     let text = sourceCode.text;
+    let hasBOM = sourceCode.hasBOM;
     applyingMessages.forEach((message) => {
         const newSource: SimpleTextSourceCode = {
             text,
-            hasBOM: sourceCode.hasBOM
+            hasBOM
         };
         const result = applyFixesToSourceCode(newSource, [message]);
-        text = result.output;
+        hasBOM = result.output.charCodeAt(0) === 0xfeff;
+        text = hasBOM ? result.output.slice(1) : result.output;
     });
-    return text;
+    return hasBOM ? BOM + text : text;
 }
