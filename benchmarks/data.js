@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798698915816,
+  "lastUpdate": 1798701821926,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145151,6 +145151,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.24318929882,
             "range": "± 0.027360972999999983",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "a9b740cc64e0d11d6c47c3d5914ca63192afb3a7",
+          "message": "docs(textlint): add specifications of CLI input and output\n\nAn empty text of --stdin is linted like any other text, and\n--output-file has the result of the last run also when it is empty.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAHEpYV7dNhrMKNSS5e\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-31T07:22:34Z",
+          "tree_id": "7b0c63be8b1f42deee3bcb1a94f56f1a0204fe46",
+          "url": "https://github.com/textlint/textlint/commit/a9b740cc64e0d11d6c47c3d5914ca63192afb3a7"
+        },
+        "date": 1798701811178,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14213087758000004,
+            "range": "± 0.028029730000000003",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.46390983378,
+            "range": "± 0.014645507000000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.22490017058000006,
+            "range": "± 0.008232603000000005",
             "unit": "seconds"
           }
         ]
