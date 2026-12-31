@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798719611892,
+  "lastUpdate": 1798720676443,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145235,6 +145235,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.21548260416000004,
             "range": "± 0.003355847000000023",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "57515337+hy20191108@users.noreply.github.com",
+            "name": "Haruhiko Yoshioka",
+            "username": "hy20191108"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e6ce298b4bbf018809606d1d4cf3c32858524572",
+          "message": "fix(config-loader): preserve scoped package names on Windows (#2152)\n\n## Problem\n\nOn Windows, loading a scoped rule package with an `exports` entry fails\neven when the package is installed. The CLI reports `No rules found`.\n\n`TextLintModuleResolver` calls `path.join` even when no\n`rulesBaseDirectory` is supplied. This changes a package specifier such\nas `@scope/textlint-rule-example` into `@scope\\textlint-rule-example`,\nwhich Node's package-exports resolution cannot resolve. The same code is\nused for filter rules, plugins, presets, and sharable configs.\n\n## Fix\n\nKeep package specifiers unchanged when no base directory is supplied.\nContinue joining paths when a base directory is explicitly supplied. A\nsmall helper applies this decision consistently across the five resolver\nmethods.\n\nThis adds no dependency or public API change. Resolving exports-only\npackages through an explicit base directory remains outside this change.\n\n## Validation\n\nVerified on Windows with Node.js 22.17.0 and the repository's pinned\npnpm 10.34.6.\n\n- Red: wrote a failing scoped-rule test before changing production code.\nWith the final test file against base `805e0e58`, all 10 package-exports\nregression cases fail; both explicit-base-directory compatibility cases\npass.\n- Green: the minimal fix passes the regression tests and existing\nconfig-loader tests.\n- Refactor: extracted the repeated base-directory conditional while\ntests were green, then reran tests and the build. The fix and refactor\nare separate commits.\n- `pnpm --filter @textlint/config-loader test`: 23 passed.\n- `pnpm --filter textlint test`: 178 passed.\n- `pnpm --filter textlint... run build`: passed.\n- Standalone strict TypeScript check of the new test, changed-file\ntype-aware Oxlint, Prettier, and `git diff --check`: passed.\n\nThe fixtures use real temporary packages with `exports` and Node's\n`createRequire`; the existing resolver hook supplies their lookup\nlocation. Tests cover shorthand and full names for all five resolver\nmethods and clean up their fixtures and hooks.\n\n---------\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-31T12:36:08Z",
+          "tree_id": "9d5b392ae37b8f7b3313ebd247164c7bf95f02bd",
+          "url": "https://github.com/textlint/textlint/commit/e6ce298b4bbf018809606d1d4cf3c32858524572"
+        },
+        "date": 1798720659377,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.30088238124,
+            "range": "± 0.42495339499999996",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.78440148684,
+            "range": "± 0.032432378999999956",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.3783281720400001,
+            "range": "± 0.012535817999999976",
             "unit": "seconds"
           }
         ]
