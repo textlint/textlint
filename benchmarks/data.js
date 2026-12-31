@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798696371624,
+  "lastUpdate": 1798698386664,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -144983,6 +144983,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.38350567144000003,
             "range": "± 0.019295914999999997",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "149712670+404rez@users.noreply.github.com",
+            "name": "404rez",
+            "username": "404rez"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fba36c296efd00adc9113e38345b8941f762afd2",
+          "message": "fix(linter-formatter): match JUnit suite counts to error and failure elements (#2281)\n\nA file with one fatal diagnostic and two ordinary lint findings produces\none error and two failure elements, but the JUnit formatter reports\nthree errors and omits the failures count. CI tools reading the suite\nattributes get different totals from tools reading the individual cases.\n\nUse the same fatal flag for the suite counts and the case elements. The\nmixed regression now reports tests=\"3\" errors=\"1\" failures=\"2\".\nIndividual cases and clean-file handling stay unchanged.\n\nThe new regression failed before the change. All 148 formatter tests and\n345 dependency tests passed afterward. The TypeScript build, package\ntype-aware lint and Prettier checks passed. I also checked the counts\nagainst parsed XML for 64 combinations of fatal flags. The full monorepo\nand examples were not run. The sdev launcher requires Linux or macOS and\nwas unavailable on Windows.\n\nOpenAI Codex (GPT-6) wrote and tested the patch.",
+          "timestamp": "2026-12-31T06:24:43Z",
+          "tree_id": "a48a3b703e764b7d33a0e0603e139337c5895443",
+          "url": "https://github.com/textlint/textlint/commit/fba36c296efd00adc9113e38345b8941f762afd2"
+        },
+        "date": 1798698369483,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.21759194322000003,
+            "range": "± 0.037897489000000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7658146560200001,
+            "range": "± 0.04681647199999994",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.3696210354200001,
+            "range": "± 0.012216619999999956",
             "unit": "seconds"
           }
         ]
