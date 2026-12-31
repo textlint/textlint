@@ -44,4 +44,37 @@ describe("source-code-fixer", function () {
         );
         assert.strictEqual(reverted, "\uFEFFfoo bar");
     });
+
+    it("should not misclassify an embedded U+FEFF as a BOM when reverting", () => {
+        const original = { text: "a\uFEFFb", hasBOM: false };
+        const messages = [
+            {
+                type: "lint" as const,
+                ruleId: "r1",
+                message: "m1",
+                index: 0,
+                line: 1,
+                column: 1,
+                severity: 2,
+                fix: { range: [0, 1] as [number, number], text: "" }
+            },
+            {
+                type: "lint" as const,
+                ruleId: "r2",
+                message: "m2",
+                index: 2,
+                line: 1,
+                column: 3,
+                severity: 2,
+                fix: { range: [2, 3] as [number, number], text: "B" }
+            }
+        ];
+        const applied = applyFixesToSourceCode(original, messages);
+        assert.strictEqual(applied.output, "\uFEFFB");
+        const reverted = revertSourceCode(
+            { text: applied.output, hasBOM: false },
+            applied.applyingMessages
+        );
+        assert.strictEqual(reverted, "a\uFEFFb");
+    });
 });
