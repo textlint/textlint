@@ -136,6 +136,9 @@ Use it with `report` function.
   - report new error with `padding`.
   - textlint show the `<message>` against `node`'s range + `padding`.
   - You can control correct error range by `padding` property of `RuleError`
+- `report(node, new RuleError(<message>, { severity }))`
+  - report new error with the default severity of the rule: `"info"`, `"warning"`, or `"error"`.
+  - See [Default severity](#default-severity) for more details
 
 Example: report the `Str` node that is typo.
 
@@ -321,6 +324,25 @@ const errorWithPaddingIndex = new RuleError("message", {
 ```
 
 </details>
+
+### Default severity
+
+A rule can set its default severity with the `severity` property of `RuleError`.
+
+```js
+report(node, new RuleError("Consider a shorter sentence", {
+    severity: "info",
+    padding: locator.range([5, 10])
+}));
+```
+
+textlint decides the severity of the error in the following order:
+
+1. `severity` in the config of the rule, which the user writes in `.textlintrc` or a preset defines in `rulesConfig`
+2. `severity` of `RuleError`
+3. `"error"`
+
+:memo: Older versions of textlint ignore `severity` of `RuleError`, and use the config or `"error"`.
 
 ### :warning: Caution :warning:
 

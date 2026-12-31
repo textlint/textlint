@@ -5,11 +5,16 @@ import type {
     TextlintRuleContextFixCommand,
     TextlintRuleErrorDetails,
     TextlintRuleError,
+    TextlintRuleErrorSeverity,
     TextlintRuleSuggestion
 } from "@textlint/types";
 import { TextlintRuleErrorPaddingLocation } from "@textlint/types";
 import { throwIfTesting } from "@textlint/feature-flag";
 import { isTextlintRuleErrorPaddingLocation } from "./TextlintRulePaddingLocator.js";
+
+const isRuleErrorSeverity = (severity: unknown): severity is TextlintRuleErrorSeverity => {
+    return severity === "info" || severity === "warning" || severity === "error";
+};
 
 const assertTextlintRuleErrorDetail = (details: TextlintRuleErrorDetails) => {
     // reject wrong usage
@@ -94,6 +99,10 @@ export class TextlintRuleErrorImpl implements TextlintRuleError {
      * list of suggestions to fix the issue.
      */
     public readonly suggestions?: TextlintRuleSuggestion[];
+    /**
+     * default severity, the `severity` in the config of the rule is prior to it
+     */
+    public readonly severity?: TextlintRuleErrorSeverity;
 
     /**
      * RuleError is like Error object.
@@ -135,6 +144,12 @@ export class TextlintRuleErrorImpl implements TextlintRuleError {
              * padding location object
              */
             this.padding = details.padding;
+            // `severity` was ignored in old versions, so ignore an unknown value instead of throwing an error
+            if (isRuleErrorSeverity(details.severity)) {
+                this.severity = details.severity;
+            } else if (details.severity !== undefined) {
+                throwIfTesting(`severity should be "info", "warning", or "error": ${JSON.stringify(details.severity)}`);
+            }
         } else if (typeof details === "number") {
             // this is deprecated
             // should pass padding as object.
@@ -149,7 +164,8 @@ export class TextlintRuleErrorImpl implements TextlintRuleError {
             column: this.column,
             index: this.index,
             fix: this.fix,
-            suggestions: this.suggestions
+            suggestions: this.suggestions,
+            severity: this.severity
         });
     }
 }

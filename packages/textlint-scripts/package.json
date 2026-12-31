@@ -1,6 +1,6 @@
 {
     "name": "textlint-scripts",
-    "version": "16.2.5",
+    "version": "16.2.6",
     "description": "textlint scripts help you to create textlint rule.",
     "keywords": [
         "textlint"
