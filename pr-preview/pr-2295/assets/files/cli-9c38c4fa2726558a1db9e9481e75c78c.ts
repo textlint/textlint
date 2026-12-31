@@ -4,7 +4,7 @@ import { CliOptions, options } from "./options.js";
 import { createConfigFile } from "./config/config-initializer.js";
 import { TextLintFixer } from "./fixer/textlint-fixer.js";
 import { Logger } from "./util/logger.js";
-import { loadBuiltinPlugins, loadTextlintrc } from "./loader/TextlintrcLoader.js";
+import { loadBuiltinPlugins, loadTextlintrcWithPath } from "./loader/TextlintrcLoader.js";
 import { loadCliDescriptor } from "./loader/CliLoader.js";
 import { createLinter, TextlintFileSearchError } from "./createLinter.js";
 import { SeverityLevel } from "./shared/type/SeverityLevel.js";
@@ -46,15 +46,15 @@ const getStdinSource = (executeOptions: ExecuteOptions) => {
 };
 
 const loadDescriptor = async (cliOptions: CliOptions) => {
-    const cliDescriptor = await loadCliDescriptor(cliOptions);
-    debug("cliDescriptor: %j", cliDescriptor);
-    const textlintrcDescriptor = cliOptions.textlintrc
-        ? await loadTextlintrc({
+    const { descriptor: textlintrcDescriptor, configFilePath } = cliOptions.textlintrc
+        ? await loadTextlintrcWithPath({
               configFilePath: cliOptions.config,
               node_modulesDir: cliOptions.rulesBaseDirectory
           })
-        : await loadBuiltinPlugins();
+        : { descriptor: await loadBuiltinPlugins(), configFilePath: undefined };
     debug("textlintrcDescriptor: %j", textlintrcDescriptor);
+    const cliDescriptor = await loadCliDescriptor(cliOptions, configFilePath);
+    debug("cliDescriptor: %j", cliDescriptor);
     const mergedDescriptor = cliDescriptor.concat(textlintrcDescriptor);
     debug("mergedDescriptor: %j", mergedDescriptor);
     return mergedDescriptor;
