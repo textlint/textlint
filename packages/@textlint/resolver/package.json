@@ -27,7 +27,9 @@
   },
   "files": [
     "bin/",
-    "src/"
+    "lib/",
+    "src/",
+    "!*.tsbuildinfo"
   ],
   "scripts": {
     "build": "tsc -b",
