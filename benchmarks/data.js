@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798721078994,
+  "lastUpdate": 1798721264404,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145403,6 +145403,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.25435084240000005,
             "range": "± 0.00961935199999997",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "ae7c6e9aff7c9cb71975da9bacb8f323a89ef9db",
+          "message": "fix(textlint): load the config file only once with --rule, --preset, and --plugin\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFzb1JeThGPrSaFvGc\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-31T12:45:55Z",
+          "tree_id": "60f14d6253da2fc13539e4156e58a734edf1583a",
+          "url": "https://github.com/textlint/textlint/commit/ae7c6e9aff7c9cb71975da9bacb8f323a89ef9db"
+        },
+        "date": 1798721245966,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17334280836000002,
+            "range": "± 0.02213822800000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59556545536,
+            "range": "± 0.02497914499999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29005421856,
+            "range": "± 0.01762272299999995",
             "unit": "seconds"
           }
         ]
