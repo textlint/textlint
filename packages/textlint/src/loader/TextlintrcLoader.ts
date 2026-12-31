@@ -43,7 +43,13 @@ export const loadBuiltinPlugins = async (): Promise<TextlintKernelDescriptor> =>
     });
 };
 
-export const loadTextlintrc = async (options?: LoadTextlintrcOptions): Promise<TextlintKernelDescriptor> => {
+/**
+ * Load the config file, and return the descriptor with the path of the config file.
+ * `configFilePath` is undefined if there is no config file.
+ */
+export const loadTextlintrcWithPath = async (
+    options?: LoadTextlintrcOptions
+): Promise<{ descriptor: TextlintKernelDescriptor; configFilePath?: string }> => {
     const result = await loadConfig({
         configFilePath: options?.configFilePath,
         node_modulesDir: options?.node_modulesDir
@@ -51,11 +57,11 @@ export const loadTextlintrc = async (options?: LoadTextlintrcOptions): Promise<T
 
     if (!result.ok) {
         debug("loadTextlintrc failed: %o", result);
-        return loadBuiltinPlugins();
+        return { descriptor: await loadBuiltinPlugins(), configFilePath: result.configFilePath };
     }
     const { rules, plugins, filterRules } = result.config;
     const builtInPlugins = await loadBuiltInPlugins();
-    return new TextlintKernelDescriptor({
+    const descriptor = new TextlintKernelDescriptor({
         rules,
         // The first plugin that supports the file extension is used.
         // Put the configured plugins first, so that their options apply to the files that the built-in plugins support.
@@ -63,4 +69,9 @@ export const loadTextlintrc = async (options?: LoadTextlintrcOptions): Promise<T
         filterRules,
         configBaseDir: path.dirname(result.configFilePath)
     });
+    return { descriptor, configFilePath: result.configFilePath };
+};
+
+export const loadTextlintrc = async (options?: LoadTextlintrcOptions): Promise<TextlintKernelDescriptor> => {
+    return (await loadTextlintrcWithPath(options)).descriptor;
 };

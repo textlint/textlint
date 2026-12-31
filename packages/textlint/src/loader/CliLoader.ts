@@ -1,4 +1,4 @@
-import { loadPackagesFromRawConfig, loadRawConfig } from "@textlint/config-loader";
+import { loadPackagesFromRawConfig } from "@textlint/config-loader";
 import { CliOptions } from "../options.js";
 import { TextlintKernelDescriptor, TextlintKernelRule } from "@textlint/kernel";
 import { normalizeTextlintPluginKey, normalizeTextlintRuleKey } from "@textlint/utils";
@@ -8,21 +8,10 @@ import { loadFromDirAsESM } from "../engine/rule-loader.js";
 
 const debug = debug_("textlint:cli-loader");
 /**
- * Return the directory to look for the packages of --rule, --preset, and --plugin
- * It is the same as for the packages in the config file. If there is no config file, it is the current working directory.
+ * @param cliOptions
+ * @param configFilePath the path of the loaded config file, or undefined if there is no config file
  */
-const getPackageLookupOptions = async (
-    cliOptions: CliOptions
-): Promise<{ configBaseDir: string } | { cwd: string }> => {
-    if (cliOptions.textlintrc) {
-        const rawResult = await loadRawConfig({ configFilePath: cliOptions.config });
-        if (rawResult.ok) {
-            return { configBaseDir: path.dirname(path.resolve(rawResult.configFilePath)) };
-        }
-    }
-    return { cwd: process.cwd() };
-};
-export const loadCliDescriptor = async (cliOptions: CliOptions) => {
+export const loadCliDescriptor = async (cliOptions: CliOptions, configFilePath?: string) => {
     const rawRules = Object.create(null);
     const rawPlugins = Object.create(null);
     // --rule
@@ -42,9 +31,10 @@ export const loadCliDescriptor = async (cliOptions: CliOptions) => {
     cliOptions.plugin?.forEach((plugin) => {
         rawPlugins[normalizeTextlintPluginKey(plugin)] = true;
     });
-    const hasPackages = Object.keys(rawRules).length > 0 || Object.keys(rawPlugins).length > 0;
     const result = await loadPackagesFromRawConfig({
-        ...(hasPackages ? await getPackageLookupOptions(cliOptions) : {}),
+        // Look for the packages in the same directory as for the packages in the config file.
+        // If there is no config file, use the current working directory.
+        ...(configFilePath ? { configBaseDir: path.dirname(configFilePath) } : { cwd: process.cwd() }),
         node_moduleDir: cliOptions.rulesBaseDirectory,
         rawConfig: {
             ...(Object.keys(rawRules).length > 0 ? { rules: rawRules } : {}),

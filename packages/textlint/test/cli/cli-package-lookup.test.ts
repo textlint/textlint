@@ -87,4 +87,16 @@ describe("CLI: lookup of packages that are not next to textlint", () => {
         assert.deepStrictEqual(await lint(`--config ${configDir}/.textlintrc.json`), []);
         await assert.rejects(lint(`--config ${configDir}/.textlintrc.json --rule lookup-b`), /Failed to load packages/);
     });
+
+    it("should load a JavaScript config file only once with --rule", async () => {
+        const countFile = path.join(tempDir, "count.txt");
+        const configFile = path.join(configDir, "textlint.config.js");
+        fs.writeFileSync(
+            configFile,
+            `require("node:fs").appendFileSync(${JSON.stringify(countFile)}, "x"); module.exports = { rules: {} };`
+        );
+        installRule(configDir, "textlint-rule-lookup-b", "b in config");
+        assert.deepStrictEqual(await lint(`--config ${configFile} --rule lookup-b`), ["b in config"]);
+        assert.strictEqual(fs.readFileSync(countFile, "utf-8"), "x");
+    });
 });
