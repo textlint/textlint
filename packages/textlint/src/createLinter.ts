@@ -1,6 +1,6 @@
 // LICENSE : MIT
 "use strict";
-import { TextlintKernel, TextlintKernelDescriptor, TextlintResult } from "@textlint/kernel";
+import { profiler, TextlintKernel, TextlintKernelDescriptor, TextlintResult } from "@textlint/kernel";
 import {
     searchFiles,
     scanFilePath,
@@ -12,11 +12,12 @@ import { ExecuteFileBackerManager } from "./engine/execute-file-backer-manager.j
 import { CacheBacker } from "./engine/execute-file-backers/cache-backer.js";
 import path from "node:path";
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
+import fs from "node:fs";
 import { Logger } from "./util/logger.js";
 import { TextlintFixResult } from "@textlint/types";
 import debug0 from "debug";
 import { separateByAvailability } from "./util/separate-by-availability.js";
+import { getTextlintVersion } from "./util/package-json.js";
 
 const debug = debug0("textlint:createTextlint");
 
@@ -51,8 +52,7 @@ export type CreateLinterOptions = {
 };
 const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Promise<string> => {
     try {
-        const { readPackageUpSync } = await import("read-package-up");
-        const version = readPackageUpSync({ cwd: __dirname })?.packageJson.version ?? "unknown";
+        const version = getTextlintVersion();
         const toString = JSON.stringify(descriptor.toJSON());
         const md5 = crypto.createHash("md5");
         return md5.update(`${version}-${toString}`, "utf8").digest("hex");
@@ -67,10 +67,12 @@ const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Pr
 const createExecutor = async (options: CreateLinterOptions): Promise<ExecuteFileBackerManager> => {
     const executeFileBackerManager = new ExecuteFileBackerManager();
     if (options.cache) {
+        const hashOfDescriptor = await createHashForDescriptor(options.descriptor);
         const cacheBaker = new CacheBacker({
             cache: options.cache ?? false,
             cacheLocation: options.cacheLocation ?? path.resolve(process.cwd(), ".textlintcache"),
-            hash: await createHashForDescriptor(options.descriptor),
+            // The result with `quiet` has no warnings, so a file cached with it can have messages without it
+            hash: options.quiet ? `${hashOfDescriptor}-quiet` : hashOfDescriptor,
             cacheStrategy: options.cacheStrategy ?? "metadata"
         });
         executeFileBackerManager.add(cacheBaker);
@@ -96,10 +98,12 @@ export const createLinter = (options: CreateLinterOptions) => {
             const patterns = pathsToGlobPatterns(filesOrGlobs, {
                 extensions: options.descriptor.availableExtensions
             });
-            const searchResult = await searchFiles(patterns, {
-                cwd,
-                ignoreFilePath: options.ignoreFilePath
-            });
+            const searchResult = await profiler.measureAsync("search-files", undefined, () =>
+                searchFiles(patterns, {
+                    cwd,
+                    ignoreFilePath: options.ignoreFilePath
+                })
+            );
             if (!searchResult.ok) {
                 debug(
                     "Failed to search files with patterns: %j. Reason: %s",
@@ -115,16 +119,20 @@ export const createLinter = (options: CreateLinterOptions) => {
             debug("Available extensions: %j", options.descriptor.availableExtensions);
             debug("Process files: %j", availableFiles);
             debug("No Process files that are un-support extensions: %j", unAvailableFiles);
-            const results = await executeFileBackerManager.process(availableFiles, async (filePath: string) => {
-                const absoluteFilePath = path.resolve(process.cwd(), filePath);
-                const fileContent = await fs.readFile(filePath, "utf-8");
-                const kernelOptions = {
-                    ext: path.extname(filePath),
-                    filePath: absoluteFilePath,
-                    ...baseOptions
-                };
-                return kernel.lintText(fileContent, kernelOptions);
-            });
+            const results = await profiler.measureAsync("lint", undefined, () =>
+                executeFileBackerManager.process(availableFiles, async (filePath: string) => {
+                    const absoluteFilePath = path.resolve(process.cwd(), filePath);
+                    // The files are processed a few at a time, and reading a file when its turn comes
+                    // takes less time with the synchronous API than through the thread pool
+                    const fileContent = fs.readFileSync(filePath, "utf-8");
+                    const kernelOptions = {
+                        ext: path.extname(filePath),
+                        filePath: absoluteFilePath,
+                        ...baseOptions
+                    };
+                    return kernel.lintText(fileContent, kernelOptions);
+                })
+            );
             return results;
         },
         /**
@@ -140,7 +148,7 @@ export const createLinter = (options: CreateLinterOptions) => {
                 filePath,
                 ...baseOptions
             };
-            return kernel.lintText(text, kernelOptions);
+            return profiler.measureAsync("lint", undefined, () => kernel.lintText(text, kernelOptions));
         },
         /**
          * Lint files and fix them
@@ -149,14 +157,19 @@ export const createLinter = (options: CreateLinterOptions) => {
          * @returns {Promise<TextlintFixResult[]>} The results for all files that were linted and fixed.
          */
         async fixFiles(fileOrGlobs: string[]): Promise<TextlintFixResult[]> {
-            const executeFileBackerManager = await createExecutor(options);
+            // The cache has the files that had no messages in a lint, and it does not have the text of a file.
+            // A fix needs the text of all files for its results, and it does not run the rules that only lint,
+            // so it does not use the cache or add files to it.
+            const executeFileBackerManager = await createExecutor({ ...options, cache: false });
             const patterns = pathsToGlobPatterns(fileOrGlobs, {
                 extensions: options.descriptor.availableExtensions
             });
-            const searchResult = await searchFiles(patterns, {
-                cwd,
-                ignoreFilePath: options.ignoreFilePath
-            });
+            const searchResult = await profiler.measureAsync("search-files", undefined, () =>
+                searchFiles(patterns, {
+                    cwd,
+                    ignoreFilePath: options.ignoreFilePath
+                })
+            );
             if (!searchResult.ok) {
                 debug(
                     "Failed to search files with patterns: %j. Reason: %s",
@@ -172,16 +185,20 @@ export const createLinter = (options: CreateLinterOptions) => {
             debug("Available extensions: %j", options.descriptor.availableExtensions);
             debug("Process files: %j", availableFiles);
             debug("No Process files that are un-support extensions: %j", unAvailableFiles);
-            const results = await executeFileBackerManager.process(availableFiles, async (filePath: string) => {
-                const absoluteFilePath = path.resolve(process.cwd(), filePath);
-                const fileContent = await fs.readFile(filePath, "utf-8");
-                const kernelOptions = {
-                    ext: path.extname(filePath),
-                    filePath: absoluteFilePath,
-                    ...baseOptions
-                };
-                return kernel.fixText(fileContent, kernelOptions);
-            });
+            const results = await profiler.measureAsync("fix", undefined, () =>
+                executeFileBackerManager.process(availableFiles, async (filePath: string) => {
+                    const absoluteFilePath = path.resolve(process.cwd(), filePath);
+                    // The files are processed a few at a time, and reading a file when its turn comes
+                    // takes less time with the synchronous API than through the thread pool
+                    const fileContent = fs.readFileSync(filePath, "utf-8");
+                    const kernelOptions = {
+                        ext: path.extname(filePath),
+                        filePath: absoluteFilePath,
+                        ...baseOptions
+                    };
+                    return kernel.fixText(fileContent, kernelOptions);
+                })
+            );
             return results;
         },
         /**
@@ -197,7 +214,7 @@ export const createLinter = (options: CreateLinterOptions) => {
                 filePath,
                 ...baseOptions
             };
-            return kernel.fixText(text, kernelOptions);
+            return profiler.measureAsync("fix", undefined, () => kernel.fixText(text, kernelOptions));
         },
         /**
          * Scan file path and return scan result

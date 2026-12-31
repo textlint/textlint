@@ -3,9 +3,10 @@ import { serveStdio, type StdioServerHandle } from "@modelcontextprotocol/server
 import { z } from "zod/v4";
 import { createLinter, loadTextlintrc, type CreateLinterOptions } from "../index.js";
 import { existsSync } from "node:fs";
-import { TextlintMessageSchema } from "./schemas.js";
+import { TextlintFixResultSchema, TextlintMessageSchema } from "./schemas.js";
 import { TextlintKernelDescriptor } from "@textlint/kernel";
 import debug from "debug";
+import { getTextlintVersion } from "../util/package-json.js";
 
 const mcpDebug = debug("textlint:mcp");
 
@@ -93,8 +94,7 @@ const validateInputAndReturnError = (value: string, fieldName: string, errorType
 };
 
 export const setupServer = async (options: McpServerOptions = {}): Promise<McpServer> => {
-    const { readPackageUpSync } = await import("read-package-up");
-    const version = readPackageUpSync({ cwd: __dirname })?.packageJson.version ?? "unknown";
+    const version = getTextlintVersion();
 
     if (options.debug) {
         mcpDebug("Setting up MCP server with options: %j", options);
@@ -115,6 +115,7 @@ export const setupServer = async (options: McpServerOptions = {}): Promise<McpSe
         "lintFile",
         {
             description: "Lint files using textlint",
+            annotations: { readOnlyHint: true },
             inputSchema: z.object({
                 filePaths: z
                     .array(z.string().min(1).describe("File path to lint"))
@@ -168,6 +169,7 @@ export const setupServer = async (options: McpServerOptions = {}): Promise<McpSe
         "lintText",
         {
             description: "Lint text using textlint",
+            annotations: { readOnlyHint: true },
             inputSchema: z.object({
                 text: z.string().nonempty().describe("Text content to lint"),
                 stdinFilename: z.string().nonempty().describe("Filename for context (e.g., 'stdin.md')")
@@ -211,6 +213,7 @@ export const setupServer = async (options: McpServerOptions = {}): Promise<McpSe
         "getLintFixedFileContent",
         {
             description: "Get lint-fixed content of files using textlint",
+            annotations: { readOnlyHint: true },
             inputSchema: z.object({
                 filePaths: z
                     .array(z.string().min(1).describe("File path to fix"))
@@ -218,13 +221,7 @@ export const setupServer = async (options: McpServerOptions = {}): Promise<McpSe
                     .describe("Array of file paths to get fixed content for")
             }),
             outputSchema: z.object({
-                results: z.array(
-                    z.object({
-                        filePath: z.string(),
-                        messages: z.array(TextlintMessageSchema),
-                        output: z.string().optional().describe("Fixed content")
-                    })
-                ),
+                results: z.array(TextlintFixResultSchema),
                 isError: z.boolean(),
                 timestamp: z.string().optional(),
                 error: z.string().optional(),
@@ -264,14 +261,12 @@ export const setupServer = async (options: McpServerOptions = {}): Promise<McpSe
         "getLintFixedTextContent",
         {
             description: "Get lint-fixed content of text using textlint",
+            annotations: { readOnlyHint: true },
             inputSchema: z.object({
                 text: z.string().nonempty().describe("Text content to fix"),
                 stdinFilename: z.string().nonempty().describe("Filename for context (e.g., 'stdin.md')")
             }),
-            outputSchema: z.object({
-                filePath: z.string(),
-                messages: z.array(TextlintMessageSchema),
-                output: z.string().optional().describe("Fixed content"),
+            outputSchema: TextlintFixResultSchema.extend({
                 isError: z.boolean(),
                 timestamp: z.string().optional(),
                 error: z.string().optional(),

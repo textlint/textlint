@@ -86,6 +86,20 @@ describe("cli-test", function () {
                 assert.strictEqual(result, 1);
             });
         });
+        it("should show the text of stdin with pretty-error formatter", function () {
+            return runWithMockLog(async ({ getLogs }) => {
+                const ruleDir = path.join(__dirname, "fixtures/rules");
+                // the file of --stdin-filename does not exist
+                const result = await cli.execute(
+                    `--rulesdir ${ruleDir} --format pretty-error --no-color --stdin-filename=not-found.md`,
+                    "stdin text"
+                );
+                assert.strictEqual(result, 1);
+                const output = getLogs().join("\n");
+                assert.match(output, /not-found\.md:1:1/);
+                assert.match(output, /1\. stdin text/);
+            });
+        });
         it("should return 1 which is lint error code", function () {
             return runWithMockLog(async () => {
                 const ruleDir = path.join(__dirname, "fixtures/rules");
@@ -311,6 +325,22 @@ describe("cli-test", function () {
                 const expectedContent = await fs.promises.readFile(expectedFilePath, "utf-8");
                 assert.strictEqual(resultContent, expectedContent);
             });
+            it("should keep a single BOM when the file has one", async function () {
+                const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                await fs.promises.writeFile(targetFilePath, "\uFEFFThis is fix<REMOVE_MARK>");
+                const result = await cli.execute(`--rulesdir ${ruleDir} --fix ${targetFilePath}`);
+                assert.strictEqual(result, 0);
+                assert.strictEqual(await fs.promises.readFile(targetFilePath, "utf-8"), "\uFEFFThis is fixed.");
+            });
+            it("should not write the file when nothing is fixed", async function () {
+                const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                // these bytes are not valid as UTF-8, so writing the text back would change them
+                const content = Buffer.from([0x61, 0xff, 0xfe, 0x2e, 0x0a]);
+                await fs.promises.writeFile(targetFilePath, content);
+                const result = await cli.execute(`--rulesdir ${ruleDir} --fix ${targetFilePath}`);
+                assert.strictEqual(result, 0);
+                assert.deepStrictEqual(await fs.promises.readFile(targetFilePath), content);
+            });
             it("should not modify the file when --dry-run", async function () {
                 const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
                 const inputFilePath = path.join(__dirname, "fixtures/fixer-rules/input.md");
@@ -330,6 +360,45 @@ describe("cli-test", function () {
                     );
                     assert.strictEqual(getLogs()[0], `This is fixed.`);
                     assert.strictEqual(result, 0);
+                });
+            });
+            it("should show the diff of the text of stdin with diff formatter", async () => {
+                return runWithMockLog(async ({ getLogs }) => {
+                    const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                    // the file of --stdin-filename does not exist
+                    const result = await cli.execute(
+                        `--rulesdir ${ruleDir} --fix --dry-run --stdin --stdin-filename not-found.md --format diff --no-color`,
+                        "This is fix<REMOVE_MARK>"
+                    );
+                    assert.strictEqual(result, 0);
+                    const output = getLogs().join("\n");
+                    assert.match(output, /- This is fix<REMOVE_MARK>/);
+                    assert.match(output, /\+ This is fixed\./);
+                });
+            });
+            it("should not write the file of --stdin-filename when --stdin is given", async () => {
+                return runWithMockLog(async ({ getLogs }) => {
+                    const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                    await fs.promises.writeFile(targetFilePath, "text on the disk");
+                    const result = await cli.execute(
+                        `--rulesdir ${ruleDir} --fix --stdin --stdin-filename ${targetFilePath} --format fixed-result`,
+                        "This is fix<REMOVE_MARK>"
+                    );
+                    assert.strictEqual(result, 0);
+                    assert.strictEqual(getLogs()[0], "This is fixed.");
+                    assert.strictEqual(await fs.promises.readFile(targetFilePath, "utf-8"), "text on the disk");
+                });
+            });
+            it("should not create the file of --stdin-filename when --stdin is given", async () => {
+                return runWithMockLog(async ({ getLogs }) => {
+                    const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                    const result = await cli.execute(
+                        `--rulesdir ${ruleDir} --fix --stdin --stdin-filename ${targetFilePath} --format fixed-result`,
+                        "This is fix<REMOVE_MARK>"
+                    );
+                    assert.strictEqual(result, 0);
+                    assert.strictEqual(getLogs()[0], "This is fixed.");
+                    assert.strictEqual(fs.existsSync(targetFilePath), false);
                 });
             });
             // Regression test for #2043
@@ -418,6 +487,61 @@ describe("cli-test", function () {
                 // work fine
                 assert.strictEqual(result, 0);
             });
+        });
+        it("should report the warnings that a run with --quiet did not show", function () {
+            return runWithMockLog(async ({ getLogs }) => {
+                const targetFile = path.join(__dirname, "fixtures/todo.html");
+                const configFile = path.join(__dirname, "fixtures/quite.textlintrc.json");
+                const args = `--cache --cache-location "${cacheLocation}" -c ${configFile} ${targetFile}`;
+                await cli.execute(`--quiet ${args}`);
+                assert.strictEqual(getLogs().length, 0);
+                await cli.execute(args);
+                assert.match(getLogs().join("\n"), /warning/);
+            });
+        });
+        describe("with --fix", function () {
+            const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+            let dir: string;
+            beforeEach(() => {
+                dir = fs.mkdtempSync(path.join(os.tmpdir(), "textlint-fix-cache-"));
+            });
+            afterEach(() => {
+                fs.rmSync(dir, { recursive: true, force: true });
+            });
+            for (const strategy of ["metadata", "content"]) {
+                it(`should fix a changed file when another file is not changed (${strategy})`, function () {
+                    return runWithMockLog(async () => {
+                        const cleanFile = path.join(dir, "clean.md");
+                        const changedFile = path.join(dir, "changed.md");
+                        fs.writeFileSync(cleanFile, "clean.");
+                        fs.writeFileSync(changedFile, "clean.");
+                        const cache = `--cache --cache-location ${path.join(
+                            dir,
+                            "cache"
+                        )} --cache-strategy ${strategy}`;
+                        const args = `${cache} --rulesdir ${ruleDir} ${cleanFile} ${changedFile}`;
+                        assert.strictEqual(await cli.execute(args), 0);
+                        assert.strictEqual(await cli.execute(`--fix ${args}`), 0);
+                        fs.writeFileSync(changedFile, "This is fix<REMOVE_MARK>");
+                        assert.strictEqual(await cli.execute(`--fix ${args}`), 0);
+                        assert.strictEqual(fs.readFileSync(changedFile, "utf-8"), "This is fixed.");
+                        assert.strictEqual(fs.readFileSync(cleanFile, "utf-8"), "clean.");
+                    });
+                });
+                it(`should report the messages of a rule that only lints after --fix (${strategy})`, function () {
+                    return runWithMockLog(async () => {
+                        const file = path.join(dir, "todo.md");
+                        fs.writeFileSync(file, "TODO: this is todo");
+                        const cache = `--cache --cache-location ${path.join(
+                            dir,
+                            "cache"
+                        )} --cache-strategy ${strategy}`;
+                        const args = `${cache} --rule textlint-rule-no-todo ${file}`;
+                        assert.strictEqual(await cli.execute(`--fix ${args}`), 0);
+                        assert.strictEqual(await cli.execute(args), 1);
+                    });
+                });
+            }
         });
         describe("--cache-strategy", function () {
             const ruleModuleName = "textlint-rule-no-todo";

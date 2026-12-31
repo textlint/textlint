@@ -103,3 +103,9 @@ website/i18n/*
 tsconfig.tsbuildinfo
 tsconfig.*.tsbuildinfo
 .nx
+
+# sdev downloads its binary here (see bin/sdev)
+/.sdev/
+
+# Output of test/benchmark/compare.mjs
+compare-result/

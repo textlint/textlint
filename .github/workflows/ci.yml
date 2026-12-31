@@ -8,7 +8,7 @@ jobs:
         strategy:
             matrix:
                 os: [ubuntu-latest, windows-latest]
-                node: [ 20, 22, 24 ]
+                node: [ 22, 24 ]
 
         name: Test(Node ${{ matrix.node }} on ${{ matrix.os }})
         runs-on: ${{ matrix.os }}
@@ -31,6 +31,16 @@ jobs:
               run: pnpm test
             - name: Test Examples
               run: pnpm run test:examples
+
+    sdev-lint:
+        name: sdev lint
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+              with:
+                persist-credentials: false
+            - name: Lint specifications
+              run: ./bin/sdev lint
 
     benchmark:
         name: Benchmark
@@ -77,8 +87,8 @@ jobs:
                   auto-push: true
             - name: Output Step Summary
               run: |
-                  cat ./test/benchmark/result.md > $GITHUB_STEP_SUMMARY
-                  echo "- <https://textlint.org/textlint/benchmarks/>" >> $GITHUB_STEP_SUMMARY
+                  cat ./test/benchmark/result.md > "$GITHUB_STEP_SUMMARY"
+                  echo "- <https://textlint.org/textlint/benchmarks/>" >> "$GITHUB_STEP_SUMMARY"
     e2e:
         name: E2E
         runs-on: ubuntu-latest

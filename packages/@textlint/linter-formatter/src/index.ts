@@ -8,36 +8,40 @@ import fs from "node:fs";
 import path from "node:path";
 import { dynamicImport, tryResolve } from "@textlint/resolver";
 import debug0 from "debug";
-// formatter
-import checkstyleFormatter from "./formatters/checkstyle.js";
-import compactFormatter from "./formatters/compact.js";
-import githubFormatter from "./formatters/github.js";
-import jslintXMLFormatter from "./formatters/jslint-xml.js";
-import jsonFormatter from "./formatters/json.js";
-import junitFormatter from "./formatters/junit.js";
-import prettyErrorFormatter from "./formatters/pretty-error.js";
-import stylishFormatter from "./formatters/stylish.js";
-import tableFormatter from "./formatters/table.js";
-import tapFormatter from "./formatters/tap.js";
-import unixFormatter from "./formatters/unix.js";
+import type { FormatterGetSource, FormatterOptions } from "./FormatterOptions.js";
+export type { FormatterGetSource, FormatterOptions } from "./FormatterOptions.js";
 
+type BuiltinFormatter = (results: TextlintResult[], options: FormatterOptions) => string;
+/**
+ * Each formatter is loaded when it is used.
+ * For example, `tap` formatter loads `js-yaml`, but `stylish` formatter does not.
+ */
 const builtinFormatterList = {
-    checkstyle: checkstyleFormatter,
-    compact: compactFormatter,
-    "github": githubFormatter,
-    "jslint-xml": jslintXMLFormatter,
-    json: jsonFormatter,
-    junit: junitFormatter,
-    "pretty-error": prettyErrorFormatter,
-    stylish: stylishFormatter,
-    table: tableFormatter,
-    tap: tapFormatter,
-    unix: unixFormatter
+    checkstyle: () => import("./formatters/checkstyle.js"),
+    compact: () => import("./formatters/compact.js"),
+    github: () => import("./formatters/github.js"),
+    "jslint-xml": () => import("./formatters/jslint-xml.js"),
+    json: () => import("./formatters/json.js"),
+    junit: () => import("./formatters/junit.js"),
+    "pretty-error": () => import("./formatters/pretty-error.js"),
+    stylish: () => import("./formatters/stylish.js"),
+    table: () => import("./formatters/table.js"),
+    tap: () => import("./formatters/tap.js"),
+    unix: () => import("./formatters/unix.js")
 } as const;
+/**
+ * Load the formatter function of a built-in formatter.
+ * A formatter file is a CommonJS module, so `import()` returns `{ default: module.exports }` in Node.js.
+ * `moduleInterop` gets the default export from `module.exports`.
+ */
+const loadBuiltinFormatter = async (name: BuiltInFormatterName): Promise<BuiltinFormatter> => {
+    const mod: { default: unknown } = await builtinFormatterList[name]();
+    return moduleInterop(mod.default) as BuiltinFormatter;
+};
 type BuiltInFormatterName = keyof typeof builtinFormatterList;
 const builtinFormatterNames = Object.keys(builtinFormatterList);
 const debug = debug0("textlint:@textlint/linter-formatter");
-type FormatterFunction = (results: TextlintResult[], formatterConfig: FormatterConfig) => string;
+type FormatterFunction = (results: TextlintResult[], formatterConfig: FormatterConfig & FormatterOptions) => string;
 const isFormatterFunction = (formatter: unknown): formatter is FormatterFunction => {
     return typeof formatter === "function";
 };
@@ -45,15 +49,47 @@ const isFormatterFunction = (formatter: unknown): formatter is FormatterFunction
 export interface FormatterConfig {
     formatterName: string;
     color?: boolean;
+    /**
+     * Get the content of the linted source by `filePath` of the result.
+     * The results do not have the content, so a formatter that needs the content gets it from this function.
+     * For example, "pretty-error" formatter uses it.
+     * If it is not given or returns `undefined`, the formatter gets the content of the file of `filePath`.
+     */
+    getSource?: FormatterGetSource;
 }
 
-export async function loadFormatter(formatterConfig: FormatterConfig) {
+/**
+ * Create `getSource` for the formatter.
+ * It returns the content from `getSource` of the caller, and reads the file of `filePath` if the caller does not have the content.
+ * It returns `undefined` if the file can not be read.
+ * A formatter gets the content only from this function, and does not read the file by itself.
+ */
+const createGetSource = (getSource?: FormatterGetSource): FormatterGetSource => {
+    return (filePath) => {
+        const source = getSource?.(filePath);
+        if (source !== undefined) {
+            return source;
+        }
+        try {
+            return fs.readFileSync(filePath, "utf-8");
+        } catch {
+            return undefined;
+        }
+    };
+};
+
+export async function loadFormatter(config: FormatterConfig) {
+    const formatterConfig: FormatterConfig & FormatterOptions = {
+        ...config,
+        getSource: createGetSource(config.getSource)
+    };
     const formatterName = formatterConfig.formatterName;
     debug(`formatterName: ${formatterName}`);
     if (builtinFormatterNames.includes(formatterName)) {
+        const builtinFormatter = await loadBuiltinFormatter(formatterName as BuiltInFormatterName);
         return {
             format(results: TextlintResult[]) {
-                return builtinFormatterList[formatterName as BuiltInFormatterName](results, formatterConfig);
+                return builtinFormatter(results, formatterConfig);
             }
         };
     }

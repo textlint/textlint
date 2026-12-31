@@ -17,6 +17,7 @@ title: Use as Node Modules
 The CLI interface provides programmatic access to textlint's command-line functionality:
 
 ```js
+import assert from "node:assert/strict";
 import { cli } from "textlint";
 const result = await cli.execute(`./README.md --rule textlint-rule-no-todo`);
 assert.strictEqual(result, 0); // 0 = success, 1 = lint errors, 2 = fatal errors
@@ -63,6 +64,27 @@ const output = formatter.format(results);
 console.log(output);
 ```
 
+### Lint text and output with `pretty-error` formatter
+
+`pretty-error` formatter shows the source code around each error.
+`lintText()` lints the text that is not in a file, so pass the text to the formatter with `getSource`.
+
+```ts
+import { createLinter, loadTextlintrc, loadLinterFormatter } from "textlint";
+const descriptor = await loadTextlintrc();
+const linter = createLinter({
+    descriptor
+});
+const text = "TODO: fix me";
+const result = await linter.lintText(text, "README.md");
+const formatter = await loadLinterFormatter({
+    formatterName: "pretty-error",
+    // Return the text for the file path, or undefined to read the file
+    getSource: (filePath) => (filePath === "README.md" ? text : undefined)
+});
+console.log(formatter.format([result]));
+```
+
 ### Fix text and get the fixed text
 
 ```ts
@@ -88,7 +110,7 @@ const customDescriptor = new TextlintKernelDescriptor({
     rules: [
         {
             ruleId: "custom-rule",
-            rule: moduleInterop((await import("./custom-plugin")).default)
+            rule: moduleInterop((await import("./custom-rule")).default)
         }
     ],
     plugins: [
@@ -137,6 +159,9 @@ const result = await linter.scanFilePath("README.md");
 if (result.status === "ok") {
     const lintResult = await linter.lintText("README content", "README.md");
     console.log(lintResult);
+}
+```
+
 ## Testing
 
 You can use [textlint-tester](https://www.npmjs.com/package/textlint-tester) for testing your custom rule.

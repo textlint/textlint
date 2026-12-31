@@ -10,7 +10,14 @@ import { createLinter, TextlintFileSearchError } from "./createLinter.js";
 import { SeverityLevel } from "./shared/type/SeverityLevel.js";
 import { printResults, showEmptyRuleWarning } from "./cli-util.js";
 import { loadFixerFormatter, loadLinterFormatter } from "./formatter.js";
-import { connectStdioMcpServer, type McpServerOptions } from "./mcp/server.js";
+import type { McpServerOptions } from "./mcp/server.js";
+import { profiler } from "@textlint/kernel";
+import { getTextlintVersion } from "./util/package-json.js";
+import {
+    createProfileReport,
+    formatProfileReportAsJSON,
+    formatProfileReportAsMarkdown
+} from "./profile/profile-report.js";
 
 const debug = debug0("textlint:cli");
 type StdinExecuteOption = {
@@ -26,6 +33,16 @@ type ExecuteOptions =
     | StdinExecuteOption;
 const isStdinExecution = (executeOptions: ExecuteOptions): executeOptions is StdinExecuteOption => {
     return "text" in executeOptions;
+};
+/**
+ * The text of stdin is not in a file, so pass it to the formatter.
+ * `loadFormatter()` reads the other files.
+ */
+const getStdinSource = (executeOptions: ExecuteOptions) => {
+    if (!isStdinExecution(executeOptions)) {
+        return undefined;
+    }
+    return (filePath: string) => (filePath === executeOptions.stdinFilename ? executeOptions.text : undefined);
 };
 
 const loadDescriptor = async (cliOptions: CliOptions) => {
@@ -43,6 +60,31 @@ const loadDescriptor = async (cliOptions: CliOptions) => {
     return mergedDescriptor;
 };
 /**
+ * With --profile, the standard output has the summary of the profile instead of the results.
+ * The results are written only to --output-file.
+ */
+const printResultsOrSkip = (output: string, cliOptions: CliOptions): boolean => {
+    if (cliOptions.profile && !cliOptions.outputFile) {
+        return true;
+    }
+    return printResults(output, cliOptions);
+};
+const printProfile = (cliOptions: CliOptions, isStdin: boolean) => {
+    const entries = profiler.getEntries();
+    const report = createProfileReport(entries, {
+        // performance.now() is the time since the start of the process
+        total: performance.now(),
+        // count the files that the kernel processed: files that --cache skips are not counted
+        files: isStdin ? 1 : entries.filter((entry) => entry.type === "file").length
+    });
+    const cwd = process.cwd();
+    Logger.write(
+        cliOptions.format === "json"
+            ? formatProfileReportAsJSON(report, { cwd })
+            : formatProfileReportAsMarkdown(report, { cwd })
+    );
+};
+/**
  * Encapsulates all CLI behavior for eslint. Makes it easier to test as well as
  * for other Node.js programs to effectively run the CLI.
  */
@@ -56,8 +98,7 @@ export const cli = {
     async execute(args: string | Array<string>, text?: string): Promise<number> {
         let currentOptions;
         // version from package.json
-        const { readPackageUpSync } = await import("read-package-up");
-        const version = readPackageUpSync({ cwd: __dirname })?.packageJson.version ?? "unknown";
+        const version = getTextlintVersion();
         try {
             currentOptions = options.parse(args);
         } catch (error) {
@@ -88,6 +129,9 @@ export const cli = {
                 cwd: process.cwd()
             };
 
+            // Load the MCP server only when `--mcp` is used.
+            // The MCP SDK and zod take a large part of the startup time of the CLI.
+            const { connectStdioMcpServer } = await import("./mcp/server.js");
             const mcpServerHandle = await connectStdioMcpServer(mcpOptions);
             const closeMcpServer = () => {
                 void mcpServerHandle.close().finally(() => {
@@ -132,12 +176,29 @@ export const cli = {
      */
     async executeWithOptions(executeOptions: ExecuteOptions): Promise<number> {
         const cliOptions = executeOptions.cliOptions;
+        if (!cliOptions.profile) {
+            return this._executeWithOptions(executeOptions);
+        }
+        profiler.enable();
+        // the time from the start of the process until the CLI starts to lint
+        profiler.record("startup", undefined, performance.now());
+        try {
+            return await this._executeWithOptions(executeOptions);
+        } finally {
+            printProfile(cliOptions, isStdinExecution(executeOptions));
+            profiler.disable();
+        }
+    },
+
+    async _executeWithOptions(executeOptions: ExecuteOptions): Promise<number> {
+        const cliOptions = executeOptions.cliOptions;
         // cli > textlintrc
         // if cli and textlintrc have same option, cli option is prior.
-        const descriptor = await loadDescriptor(cliOptions);
+        const descriptor = await profiler.measureAsync("load-config", undefined, () => loadDescriptor(cliOptions));
         const hasRuleAtLeastOne = descriptor.rule.lintableDescriptors.length > 0;
         if (!hasRuleAtLeastOne) {
-            showEmptyRuleWarning();
+            // the summary of --profile is on the standard output, so the warning goes to the standard error
+            showEmptyRuleWarning(cliOptions.profile ? Logger.error : Logger.log);
             return Promise.resolve(1);
         }
         const linter = createLinter({
@@ -156,20 +217,24 @@ export const cli = {
                     ? [await linter.fixText(executeOptions.text, executeOptions.stdinFilename)]
                     : await linter.fixFiles(executeOptions.files);
                 debug("fix results: %j", results);
-                const fixer = new TextLintFixer();
                 const formatter = await loadFixerFormatter({
                     formatterName: cliOptions.format,
-                    color: cliOptions.color
+                    color: cliOptions.color,
+                    getSource: getStdinSource(executeOptions)
                 });
-                const output = formatter.format(results);
+                const output = profiler.measure("format", undefined, () => formatter.format(results));
                 // --dry-run
                 if (cliOptions.dryRun) {
                     debug("Enable dry-run mode");
-                    return printResults(output, cliOptions) ? Promise.resolve(0) : Promise.resolve(2);
+                    return printResultsOrSkip(output, cliOptions) ? Promise.resolve(0) : Promise.resolve(2);
                 }
                 // modify file and return exit status
-                await fixer.write(results);
-                if (printResults(output, cliOptions)) {
+                // --stdin-filename only tells the file type of the text of stdin, so the file of that name is not written
+                if (!isStdinExecution(executeOptions)) {
+                    const fixer = new TextLintFixer();
+                    await profiler.measureAsync("write-files", undefined, () => fixer.write(results));
+                }
+                if (printResultsOrSkip(output, cliOptions)) {
                     if (cliOptions.outputFile) {
                         return 0; // if --output-file option is specified, exit status is always 0
                     }
@@ -189,10 +254,11 @@ export const cli = {
                 debug("lint results: %j", results);
                 const formatter = await loadLinterFormatter({
                     formatterName: cliOptions.format,
-                    color: cliOptions.color
+                    color: cliOptions.color,
+                    getSource: getStdinSource(executeOptions)
                 });
-                const output = formatter.format(results);
-                if (printResults(output, cliOptions)) {
+                const output = profiler.measure("format", undefined, () => formatter.format(results));
+                if (printResultsOrSkip(output, cliOptions)) {
                     if (cliOptions.outputFile) {
                         return 0; // if --output-file option is specified, exit status is always 0
                     }

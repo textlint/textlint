@@ -6,33 +6,25 @@
 import type { TextlintMessage, TextlintResult } from "@textlint/types";
 import { FormatterOptions } from "../FormatterOptions.js";
 
-import { styleText } from "node:util";
-// @ts-expect-error no types
-import format from "@azu/format-text";
-// @ts-expect-error no types
-import style from "@azu/style-format";
-import stripAnsi from "strip-ansi";
-// @ts-expect-error no types
-import pluralize from "pluralize";
+import { styleText, stripVTControlCharacters as stripAnsi } from "node:util";
+import { stringWidth } from "../helper/string-width.js";
 
-// width is 2
-import widthOfString from "string-width";
-
-// color set
-import { readFileSync } from "node:fs";
+/**
+ * Given a word and a count, append an s if count is not one.
+ * @param {string} word A word in its singular form.
+ * @param {number} count A number controlling whether word should be pluralized.
+ * @returns {string} The original word with an s on the end if count is not one.
+ */
+function pluralize(word: string, count: number): string {
+    return count === 1 ? word : `${word}s`;
+}
 
 const summaryColor = "yellow";
 const greenColor = "green";
-const template = style(
-    "{grey}{ruleId}: {red}{title}{reset}\n" +
-        "{grey}{filename}{reset}\n" +
-        "    {red}{paddingForLineNo}  {v}{reset}\n" +
-        "    {grey}{previousLineNo}. {previousLine}{reset}\n" +
-        "    {reset}{failingLineNo}. {failingLine}{reset}\n" +
-        "    {grey}{nextLineNo}. {nextLine}{reset}\n" +
-        "    {red}{paddingForLineNo}  {^}{reset}\n" +
-        ""
-);
+// escape sequences of the colors
+const GREY = "\u001B[90m";
+const RED = "\u001B[31m";
+const RESET = "\u001B[0m";
 
 /**
  *
@@ -71,7 +63,7 @@ function showColumn(codes: Array<{ line: number; code?: string; col?: number; fa
     let result = "";
     const codeObject = codes[1] as { code: string; col: number };
     const sliced = codeObject.code.slice(0, codeObject.col);
-    const width = widthOfString(sliced);
+    const width = stringWidth(sliced);
     if (width <= 0) {
         return "";
     }
@@ -100,23 +92,25 @@ function prettyError(code: string, filePath: string, message: TextlintMessage): 
     const failingLineNo = String(parsed[1].line);
     const nextLineNo = String(parsed[2].line);
     const linumlen = Math.max(previousLineNo.length, failingLineNo.length, nextLineNo.length);
-    return format(template, {
-        ruleId: message.ruleId,
-        title: message.message,
-        filename: `${filePath}:${message.line}:${message.column}`,
-        previousLine: parsed[0].code ? parsed[0].code : "",
-        previousLineNo: previousLineNo.padStart(linumlen),
-        previousColNo: parsed[0].col,
-        failingLine: parsed[1].code,
-        failingLineNo: failingLineNo.padStart(linumlen),
-        failingColNo: parsed[1].col,
-        nextLine: parsed[2].code ? parsed[2].code : "",
-        nextLineNo: nextLineNo.padStart(linumlen),
-        nextColNo: parsed[2].col,
-        paddingForLineNo: "".padStart(linumlen),
-        "^": showColumn(parsed, "^"),
-        v: showColumn(parsed, "v")
-    });
+    const paddingForLineNo = "".padStart(linumlen);
+    const previousLine = parsed[0].code ? parsed[0].code : "";
+    const nextLine = parsed[2].code ? parsed[2].code : "";
+    return (
+        `${GREY}${message.ruleId}: ${RED}${message.message}${RESET}\n` +
+        `${GREY}${filePath}:${message.line}:${message.column}${RESET}\n` +
+        `    ${RED}${paddingForLineNo}  ${showColumn(parsed, "v")}${RESET}\n` +
+        `    ${GREY}${previousLineNo.padStart(linumlen)}. ${previousLine}${RESET}\n` +
+        `    ${RESET}${failingLineNo.padStart(linumlen)}. ${parsed[1].code}${RESET}\n` +
+        `    ${GREY}${nextLineNo.padStart(linumlen)}. ${nextLine}${RESET}\n` +
+        `    ${RED}${paddingForLineNo}  ${showColumn(parsed, "^")}${RESET}\n`
+    );
+}
+
+function prettyErrorWithoutCode(filePath: string, message: TextlintMessage): string {
+    return (
+        `${GREY}${message.ruleId}: ${RED}${message.message}${RESET}\n` +
+        `${GREY}${filePath}:${message.line}:${message.column}${RESET}\n`
+    );
 }
 
 /**
@@ -135,11 +129,12 @@ function formatter(results: TextlintResult[], options: FormatterOptions) {
     let infos = 0;
     let totalFixable = 0;
     results.forEach(function (result) {
-        const code = readFileSync(result.filePath, "utf-8");
         const messages = result.messages;
         if (messages.length === 0) {
             return;
         }
+        // The result does not have the content of the source
+        const code = options.getSource(result.filePath);
         total += messages.length;
         messages.forEach(function (message) {
             // fixable
@@ -157,9 +152,13 @@ function formatter(results: TextlintResult[], options: FormatterOptions) {
             } else {
                 warnings++;
             }
-            const r = fixableIcon + prettyError(code, result.filePath, message);
+            // Show the message without the code if the content is not available
+            const r =
+                code === undefined
+                    ? prettyErrorWithoutCode(result.filePath, message)
+                    : prettyError(code, result.filePath, message);
             if (r) {
-                output += `${r}\n`;
+                output += `${fixableIcon}${r}\n`;
             }
         });
     });

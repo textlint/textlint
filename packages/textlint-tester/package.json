@@ -1,6 +1,6 @@
 {
     "name": "textlint-tester",
-    "version": "15.8.0",
+    "version": "16.2.6",
     "description": "testing tool for textlint rule.",
     "keywords": [
         "test",
@@ -38,7 +38,6 @@
         "watch": "tsc -b --watch"
     },
     "dependencies": {
-        "@textlint/ast-node-types": "workspace:*",
         "@textlint/feature-flag": "workspace:*",
         "@textlint/kernel": "workspace:*",
         "@textlint/textlint-plugin-markdown": "workspace:*",
@@ -48,8 +47,6 @@
     "devDependencies": {
         "@types/mocha": "catalog:",
         "@types/node": "catalog:",
-        "analyze-desumasu-dearu": "catalog:",
-        "match-index": "catalog:",
         "mocha": "catalog:",
         "rimraf": "catalog:",
         "textlint-plugin-html": "catalog:",

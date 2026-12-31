@@ -4,6 +4,7 @@ import { TextlintRuleErrorImpl } from "../context/TextlintRuleErrorImpl.js";
 import { EventEmitter, PromiseEventEmitter } from "./promise-event-emitter.js";
 import { resolveLocation, resolveFixCommandLocation, resolveSuggestionsLocation } from "../core/source-location.js";
 import timing from "../util/timing.js";
+import { profiler } from "../profile/profiler.js";
 import { invariant } from "../util/invariant.js";
 import MessageType from "../shared/type/MessageType.js";
 import { AnyTxtNode, TxtParentNode } from "@textlint/ast-node-types";
@@ -173,25 +174,46 @@ export default abstract class TextLintCoreTask extends EventEmitter {
      */
     startTraverser(sourceCode: TextlintSourceCode) {
         this.emit(TextLintCoreTask.events.start);
-        const promiseQueue: Array<Promise<Array<void>>> = [];
+        const promiseQueue: Array<Promise<unknown>> = [];
         const ruleTypeEmitter = this.ruleTypeEmitter;
+        // `${type}:exit` for each node type, to avoid creating the string for every node
+        const exitTypes = new Map<string, string>();
+        // reuse the descriptor, because `parent` is defined on every node
+        const parentDescriptor: PropertyDescriptor = { value: undefined };
+        const profiling = profiler.enabled;
+        const traverseStart = profiling ? performance.now() : 0;
+        const listenerTimeStart = profiling ? profiler.listenerTime : 0;
         traverseController.traverse(sourceCode.ast as TxtParentNode, {
             enter(node: AnyTxtNode, parent?: AnyTxtNode) {
-                const type = node.type;
-                Object.defineProperty(node, "parent", { value: parent });
-                if (ruleTypeEmitter.listenerCount(type) > 0) {
-                    const promise = ruleTypeEmitter.emit(type, node);
+                parentDescriptor.value = parent;
+                Object.defineProperty(node, "parent", parentDescriptor);
+                const promise = ruleTypeEmitter.emit(node.type, node);
+                if (promise !== undefined) {
                     promiseQueue.push(promise);
                 }
             },
             leave(node: AnyTxtNode) {
-                const type = `${node.type}:exit`;
-                if (ruleTypeEmitter.listenerCount(type) > 0) {
-                    const promise = ruleTypeEmitter.emit(type, node);
+                let type = exitTypes.get(node.type);
+                if (type === undefined) {
+                    type = `${node.type}:exit`;
+                    exitTypes.set(node.type, type);
+                }
+                const promise = ruleTypeEmitter.emit(type, node);
+                if (promise !== undefined) {
                     promiseQueue.push(promise);
                 }
             }
         });
+        if (profiling) {
+            // the time of the traversal and the dispatch, without the time of the listeners
+            const listenerTime = profiler.listenerTime - listenerTimeStart;
+            profiler.record(
+                "traverse",
+                undefined,
+                Math.max(0, performance.now() - traverseStart - listenerTime),
+                sourceCode.filePath
+            );
+        }
         Promise.all(promiseQueue)
             .then(() => {
                 this.emit(TextLintCoreTask.events.complete);
@@ -262,11 +284,13 @@ export default abstract class TextLintCoreTask extends EventEmitter {
                       ruleOptions
                   );
         const types = Object.keys(ruleObject);
+        const profileType = ruleContext instanceof TextlintRuleContextImpl ? "rule" : "filter-rule";
         types.forEach((nodeType) => {
-            this.ruleTypeEmitter.on(
-                nodeType,
-                timing.enabled ? timing.time(ruleContext.id, ruleObject[nodeType]) : ruleObject[nodeType]!
-            );
+            let listener = timing.enabled ? timing.time(ruleContext.id, ruleObject[nodeType]) : ruleObject[nodeType]!;
+            if (profiler.enabled) {
+                listener = profiler.wrapListener(profileType, ruleContext.id, ruleContext.getFilePath(), listener);
+            }
+            this.ruleTypeEmitter.on(nodeType, listener);
         });
     }
 }

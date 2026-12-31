@@ -9,6 +9,10 @@ export interface ExampleProcessorOptions {
 
 export interface CreatePluginOptions {
     extensions?: string[];
+    /**
+     * `supportsAutofix` of the processor
+     */
+    supportsAutofix?: boolean;
 }
 
 /**
@@ -59,6 +63,7 @@ export const createPluginStub = (options?: CreatePluginOptions) => {
                     processor(extension: string) {
                         processorArgs = { extension };
                         return {
+                            supportsAutofix: options?.supportsAutofix,
                             preProcess(text: string, filePath: string) {
                                 preProcessArgs = { text, filePath };
                                 return parse(text);

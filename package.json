@@ -8,11 +8,12 @@
     "ci:versionup:minor": "lerna version minor --no-push --no-git-tag-version --yes && pnpm run commit-version",
     "ci:versionup:patch": "lerna version patch --no-push --no-git-tag-version --yes && pnpm run commit-version",
     "clean": "pnpm -r run clean",
+    "compare": "node test/benchmark/compare.mjs",
     "commit-version": "git add . && git commit -m \"chore(release): v`node -p 'require(\"./lerna.json\").version'`\"",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,css}\"",
     "lint": "oxlint --type-aware",
     "lint:fix": "oxlint --type-aware --fix",
-    "perf": "cd ./examples/perf && pnpm run test:ci",
+    "perf": "cd ./examples/perf && pnpm run perf",
     "prepare": "git config --local core.hooksPath .githooks",
     "release": "lerna publish from-package",
     "test": "npm-run-all --parallel lint test:projectReferences test:packages",
@@ -53,5 +54,5 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
-  "packageManager": "pnpm@10.34.6+sha512.7e1ae66a83a9143c118cc1944f37cc4f2b8acddeda4b001cfa78908f6e46e45e15292739ca6c9d026426cc757e9318cc98c5551d6a16c165097b0028ba87b4e6"
+  "packageManager": "pnpm@10.34.10+sha512.d3f54fd81d194586d220d5aeb3989e627aa3cd0ad8a26162bae2a4a6e0a4178d5e99056d8d33f63034b0633da942c7f59f843baba3716a9837a826c9aaa01e4a"
 }

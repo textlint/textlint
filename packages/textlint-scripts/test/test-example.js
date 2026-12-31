@@ -23,3 +23,18 @@ for (const example of examples) {
     exec("npm run build", { cwd: example });
     exec("npm test", { cwd: example });
 }
+
+// `textlint-scripts test` requires babel-register.
+// Adding register-ts (e.g. via `.mocharc.*` for IDE) must not install a second `.ts` hook.
+// https://github.com/textlint/textlint/issues/781
+exec("npm test -- --require textlint-scripts/register-ts", { cwd: exampleTsDir });
+// Reverse order: ts-node first, then Babel (e.g. running `mocha` directly from an IDE)
+// Run the mocha of textlint-scripts with node instead of `npx mocha`.
+// On Windows with Node.js 24.24, `npx mocha` in the example directory resolves `examples\mocha\bin\mocha.js`, which does not exist.
+const mochaBin = require.resolve("mocha/bin/mocha.js");
+exec(
+    `"${process.execPath}" "${mochaBin}" --require textlint-scripts/register-ts --require textlint-scripts/register "test/**/*.ts"`,
+    {
+        cwd: exampleTsDir
+    }
+);

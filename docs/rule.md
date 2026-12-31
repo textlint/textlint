@@ -122,7 +122,7 @@ RuleContext object has following property:
 - `locator`
     - New in [12.2.0](https://github.com/textlint/textlint/releases/tag/v12.2.0)
     - This utility provide range methods for `padding` property to `RuleError`
-    - See [RuleError](#RuleError) for more details
+    - See [RuleError](#ruleerror) for more details
 
 ## RuleError
 
@@ -136,6 +136,9 @@ Use it with `report` function.
   - report new error with `padding`.
   - textlint show the `<message>` against `node`'s range + `padding`.
   - You can control correct error range by `padding` property of `RuleError`
+- `report(node, new RuleError(<message>, { severity }))`
+  - report new error with the default severity of the rule: `"info"`, `"warning"`, or `"error"`.
+  - See [Default severity](#default-severity) for more details
 
 Example: report the `Str` node that is typo.
 
@@ -322,6 +325,25 @@ const errorWithPaddingIndex = new RuleError("message", {
 
 </details>
 
+### Default severity
+
+A rule can set its default severity with the `severity` property of `RuleError`.
+
+```js
+report(node, new RuleError("Consider a shorter sentence", {
+    severity: "info",
+    padding: locator.range([5, 10])
+}));
+```
+
+textlint decides the severity of the error in the following order:
+
+1. `severity` in the config of the rule, which the user writes in `.textlintrc` or a preset defines in `rulesConfig`
+2. `severity` of `RuleError`
+3. `"error"`
+
+:memo: Older versions of textlint ignore `severity` of `RuleError`, and use the config or `"error"`.
+
 ### :warning: Caution :warning:
 
 - `index` could **not** used with `line` and `column`.
@@ -483,10 +505,18 @@ Todo: quick fix this.
 
 Run Lint!
 
+Build the rule, and install the directory of the rule into a project that uses textlint.
+Then, you can use the rule by name.
+
 ```sh
+# In the `textlint-rule-no-todo` project
 $ npm run build
-$ textlint --rulesdir lib/ README.md -f pretty-error
+# In a project that uses textlint
+$ npm install --save-dev ../textlint-rule-no-todo
+$ npx textlint --rule no-todo README.md -f pretty-error
 ```
+
+If you keep the rule in the repository that uses it, see [Using Local Rules](./local-rule.md).
 
 ### Advanced rules
 
@@ -830,12 +860,20 @@ If the update **does not** contain a breaking change on your rule, update as *mi
 
 ### Rule Performance
 
-textlint has a built-in method to track performance of individual rules.
-Setting the `TIMING=1` environment variable will trigger the display.
-It show their individual running time and relative performance impact as a percentage of total rule processing time.
+Use `textlint --profile` to measure the performance of rules.
+It prints the time of each rule and the number of calls of its handlers, together with the time of parsing, traversing the AST, and each file, instead of the lint results.
+See [CLI](./cli.md#profile) for an example output and how to read it.
+
+The time of a rule alone does not show whether the rule makes textlint slow.
+Compare it with the time of parsing and traversing the AST in the same output.
+
+#### `TIMING=1`
+
+The `TIMING=1` environment variable prints a table of the ten slowest rules at exit, after the lint results.
+Unlike `--profile`, it does not replace the results, and it also works when textlint is used through the Node.js API or other tools that do not pass `--profile`.
 
 ```
-$ TIMING=1 textlint README.md
+$ TIMING=1 npx textlint README.md
 Rule                            | Time (ms) | Relative
 :-------------------------------|----------:|--------:
 spellcheck-tech-word            |   124.277 |    70.7%
@@ -844,6 +882,9 @@ no-mix-dearu-desumasu           |    13.965 |     7.9%
 max-ten                         |    13.246 |     7.5%
 no-start-duplicated-conjunction |     5.911 |     3.4%
 ```
+
+With both `--profile` and `TIMING=1`, textlint runs rule handlers one by one so that the time of each rule does not include the time of other rules.
+Therefore, the total running time may be longer than usual. Use them only for profiling.
 
 
 ## Implementation Notes :memo:

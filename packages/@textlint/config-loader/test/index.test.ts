@@ -125,6 +125,44 @@ describe("@textlint/config-loader", () => {
             assert.deepStrictEqual(actualForComparison, expectedForComparison);
         });
     });
+    describe("when node_moduleDir is a relative path", () => {
+        it("should resolve modules from the path relative to the current working directory", async () => {
+            const relativeModulesDir = path.relative(process.cwd(), modulesDir);
+            assert.ok(!path.isAbsolute(relativeModulesDir));
+            const result = await loadPackagesFromRawConfig({
+                rawConfig: {
+                    rules: {
+                        a: true
+                    }
+                },
+                node_moduleDir: relativeModulesDir
+            });
+            assert.ok(result.ok, JSON.stringify(result));
+            assert.strictEqual(result.config.rules.length, 1);
+            assert.strictEqual(result.config.rules[0].ruleId, "a");
+            assert.strictEqual(result.config.rules[0].filePath, path.join(modulesDir, "textlint-rule-a", "index.js"));
+        });
+    });
+    describe("when the config has more than one plugin", () => {
+        const loadPluginIds = async (plugins: string[] | Record<string, boolean>) => {
+            const result = await loadPackagesFromRawConfig({
+                rawConfig: { plugins },
+                node_moduleDir: modulesDir
+            });
+            assert.ok(result.ok, JSON.stringify(result));
+            return result.config.plugins.map((plugin) => plugin.pluginId);
+        };
+        // `slow-a` and `slow-b` finish loading after `custom`.
+        // A module is slow only at the first import, so each test uses its own one.
+        it("should keep the order of the plugins object", async () => {
+            assert.deepStrictEqual(await loadPluginIds({ "slow-a": true, custom: true }), ["slow-a", "custom"]);
+            assert.deepStrictEqual(await loadPluginIds({ custom: true, "slow-a": true }), ["custom", "slow-a"]);
+        });
+        it("should keep the order of the plugins array", async () => {
+            assert.deepStrictEqual(await loadPluginIds(["slow-b", "custom"]), ["slow-b", "custom"]);
+            assert.deepStrictEqual(await loadPluginIds(["custom", "slow-b"]), ["custom", "slow-b"]);
+        });
+    });
     describe("when config file is not encoded in UTF-8", () => {
         it("should validate UTF-8 encoding and reject non-UTF-8 files", () => {
             const notUTF8Files = ["shift-jis.json", "euc-jp.json"];

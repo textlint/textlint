@@ -4,6 +4,10 @@ import path from "node:path";
 import { readFileSync } from "node:fs";
 import { Client, InMemoryTransport, type CallToolResult } from "@modelcontextprotocol/client";
 import type { McpServer } from "@modelcontextprotocol/server";
+import { TextlintKernelDescriptor } from "@textlint/kernel";
+import { moduleInterop } from "@textlint/module-interop";
+import markdownPlugin from "@textlint/textlint-plugin-markdown";
+import type { TextlintRuleReporter } from "@textlint/types";
 
 import { setupServer, connectStdioMcpServer } from "../../src/mcp/server.js";
 
@@ -46,6 +50,19 @@ describe("MCP Server", () => {
 
     // MCP specification improvements tests
     describe("MCP Specification Improvements", () => {
+        describe("Tool Annotations", () => {
+            it.each(["lintFile", "lintText", "getLintFixedFileContent", "getLintFixedTextContent"])(
+                "should advertise %s as read-only",
+                async (toolName) => {
+                    const { tools } = await client.listTools();
+                    const tool = tools.find((tool) => tool.name === toolName);
+
+                    assert.ok(tool, `${toolName} tool should exist`);
+                    assert.strictEqual(tool.annotations?.readOnlyHint, true);
+                }
+            );
+        });
+
         describe("Structured Tool Output", () => {
             it("should return structured content and regular content", async () => {
                 const result = (await client.callTool({
@@ -259,6 +276,48 @@ describe("MCP Server", () => {
                                   "severity": {
                                     "description": "Severity level: 1=warning, 2=error, 3=info",
                                     "type": "number",
+                                  },
+                                  "suggestions": {
+                                    "description": "List of suggestions to fix the issue",
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "fix": {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "range": {
+                                              "description": "Text range [start, end] (0-based)",
+                                              "items": {
+                                                "type": "number",
+                                              },
+                                              "type": "array",
+                                            },
+                                            "text": {
+                                              "description": "Replacement text",
+                                              "type": "string",
+                                            },
+                                          },
+                                          "required": [
+                                            "range",
+                                            "text",
+                                          ],
+                                          "type": "object",
+                                        },
+                                        "id": {
+                                          "type": "string",
+                                        },
+                                        "message": {
+                                          "type": "string",
+                                        },
+                                      },
+                                      "required": [
+                                        "id",
+                                        "message",
+                                        "fix",
+                                      ],
+                                      "type": "object",
+                                    },
+                                    "type": "array",
                                   },
                                   "type": {
                                     "description": "Message type",
@@ -651,6 +710,122 @@ describe("MCP Server", () => {
             // Verify timestamp exists and is a string
             assert.ok(timestamp, "Should have timestamp");
             assert.strictEqual(typeof timestamp, "string", "Timestamp should be a string");
+        });
+    });
+
+    describe("Fix Tools", () => {
+        const typoFilePath = path.join(__dirname, "fixtures", "with-typo.md");
+        const fixTestRule: TextlintRuleReporter = (context) => {
+            const { Syntax, RuleError, fixer, report, getSource } = context;
+            return {
+                [Syntax.Str](node) {
+                    const text = getSource(node);
+                    const typoIndex = text.indexOf("recieve");
+                    if (typoIndex !== -1) {
+                        const range = [typoIndex, typoIndex + "recieve".length] as const;
+                        report(
+                            node,
+                            new RuleError("recieve => receive", {
+                                index: typoIndex,
+                                fix: fixer.replaceTextRange(range, "receive")
+                            })
+                        );
+                    }
+                    if (text.includes("TODO")) {
+                        const todoIndex = text.indexOf("TODO");
+                        const range = [todoIndex, todoIndex + "TODO".length] as const;
+                        report(
+                            node,
+                            new RuleError("Found TODO", {
+                                index: todoIndex,
+                                suggestions: [
+                                    { id: "done", message: "Mark as done", fix: fixer.replaceTextRange(range, "DONE") }
+                                ]
+                            })
+                        );
+                    }
+                }
+            };
+        };
+        let fixClient: Client, fixServer: McpServer;
+
+        beforeEach(async () => {
+            fixClient = new Client({ name: "textlint", version: "1.0" });
+            fixServer = await setupServer({
+                descriptor: new TextlintKernelDescriptor({
+                    rules: [{ ruleId: "fix-test", rule: { linter: fixTestRule, fixer: fixTestRule } }],
+                    plugins: [{ pluginId: "markdown", plugin: moduleInterop(markdownPlugin) }],
+                    filterRules: []
+                })
+            });
+            const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+            await fixServer.connect(serverTransport);
+            await fixClient.connect(clientTransport);
+            // The client validates structuredContent only after it knows the output schemas
+            await fixClient.listTools();
+        });
+
+        afterEach(async () => {
+            await fixClient.close();
+            await fixServer.close();
+        });
+
+        const expectedFixResult = {
+            output: "You receive this. TODO\n",
+            messages: [{ message: "recieve => receive" }, { message: "Found TODO" }],
+            applyingMessages: [{ message: "recieve => receive" }],
+            remainingMessages: [{ message: "Found TODO", suggestions: [{ id: "done" }] }]
+        };
+
+        it("should return the fixed content of files", async () => {
+            const result = await fixClient.callTool({
+                name: "getLintFixedFileContent",
+                arguments: { filePaths: [typoFilePath] }
+            });
+            expect(result).toMatchObject({
+                isError: false,
+                structuredContent: { results: [{ filePath: typoFilePath, ...expectedFixResult }] }
+            });
+        });
+
+        it("should return the fixed content of text", async () => {
+            const result = await fixClient.callTool({
+                name: "getLintFixedTextContent",
+                arguments: { text: "You recieve this. TODO\n", stdinFilename: "test.md" }
+            });
+            expect(result).toMatchObject({
+                isError: false,
+                structuredContent: { filePath: "test.md", ...expectedFixResult }
+            });
+        });
+
+        it.each([
+            { name: "lintFile", arguments: { filePaths: [typoFilePath] } },
+            { name: "lintText", arguments: { text: "You recieve this. TODO\n", stdinFilename: "test.md" } }
+        ])("should return suggestions from $name", async (request) => {
+            const result = await fixClient.callTool(request);
+            const { messages } = expectedFixResult;
+            const lintResult = { messages: [messages[0], { ...messages[1], suggestions: [{ id: "done" }] }] };
+            expect(result).toMatchObject({
+                isError: false,
+                structuredContent: request.name === "lintFile" ? { results: [lintResult] } : lintResult
+            });
+        });
+
+        it.each([
+            {
+                name: "getLintFixedFileContent",
+                arguments: { filePaths: [path.join(__dirname, "fixtures", "nonexistent.md")] },
+                type: "fixFiles_error"
+            },
+            {
+                name: "getLintFixedTextContent",
+                arguments: { text: "text", stdinFilename: " " },
+                type: "fixText_error"
+            }
+        ])("should return an error response from $name", async ({ type, ...request }) => {
+            const result = await fixClient.callTool(request);
+            expect(result).toMatchObject({ isError: true, structuredContent: { isError: true, type } });
         });
     });
 

@@ -23,25 +23,8 @@ export {
  * Types of textlint lint/fix result
  */
 export type { TextlintResult, TextlintFixResult, TextlintMessageFixCommand, TextlintMessage } from "@textlint/types";
-/**
- * @deprecated These types will removed in the future. Use @textlint/types instead of it
- * If you use these types in your rule, you should use @textlint/types for your rule.
- * Related changes: https://github.com/textlint/textlint/pull/562
- */
-export type {
-    // textlint rule interface
-    TextlintRuleReporter,
-    TextlintRuleModule,
-    TextlintRuleOptions,
-    TextlintRuleSeverityLevel,
-    // textlint filter rule interface
-    TextlintFilterRuleReporter,
-    TextlintFilterRuleOptions,
-    // textlint plugin interface
-    TextlintPluginCreator,
-    TextlintPluginOptions,
-    TextlintPluginProcessor,
-    TextlintPluginProcessorConstructor
-} from "@textlint/types";
 // TextlintRuleSeverityLevel Key
 export { TextlintRuleSeverityLevelKeys } from "./context/TextlintRuleSeverityLevelKeys.js";
+// Profiler
+export { profiler, TextlintProfiler } from "./profile/profiler.js";
+export type { TextlintProfileEntry } from "./profile/profiler.js";

@@ -58,6 +58,18 @@ export default {
                 image: "https://kohsei-san.hata6502.com/favicon.png",
                 infoLink: "https://kohsei-san.hata6502.com/lp/",
                 pinned: true
+            },
+            {
+                caption: "FrontendAtlas",
+                image: "/img/frontendatlas.png",
+                infoLink: "https://frontendatlas.com",
+                pinned: true
+            },
+            {
+                caption: "Simafri",
+                image: "/img/simafri.png",
+                infoLink: "https://www.simafri.com/en/",
+                pinned: true
             }
         ],
         repoUrl: "https://github.com/textlint/textlint"
@@ -72,6 +84,8 @@ export default {
                     showLastUpdateTime: true,
                     editUrl: "https://github.com/textlint/textlint/edit/master/docs/",
                     path: "../docs",
+                    // sdev specifications under docs/products/ are not part of the website
+                    exclude: ["products/**"],
                     sidebarPath: "../website/sidebars.json"
                 },
                 blog: {

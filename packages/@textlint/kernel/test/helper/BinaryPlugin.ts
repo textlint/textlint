@@ -13,6 +13,10 @@ export interface CreateBinaryPluginOptions {
      * It simulates intermediate text for a binary,
      */
     dummyText?: string;
+    /**
+     * Make the text from the file content, instead of `dummyText`
+     */
+    transform?: (text: string) => string;
 }
 
 /**
@@ -68,7 +72,8 @@ export const createBinaryPluginStub = (options?: CreateBinaryPluginOptions) => {
                         return {
                             preProcess(text: string, filePath: string) {
                                 preProcessArgs = { text, filePath };
-                                const dummyText = (options && options.dummyText) || "this is binary";
+                                const dummyText =
+                                    options?.transform?.(text) ?? (options?.dummyText || "this is binary");
                                 const ast: TxtDocumentNode = {
                                     type: "Document" as const,
                                     raw: dummyText,

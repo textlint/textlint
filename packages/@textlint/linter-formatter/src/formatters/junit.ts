@@ -3,13 +3,17 @@
  * @author Jamund Ferguson
  */
 "use strict";
-import type { TextlintResult } from "@textlint/types";
+import type { TextlintMessage, TextlintResult } from "@textlint/types";
 
-import lodash from "lodash";
+import { escapeHtml } from "../helper/escape-html.js";
 
 //------------------------------------------------------------------------------
 // Helper Functions
 //------------------------------------------------------------------------------
+
+function isFatal(message: TextlintMessage & { fatal?: boolean }): boolean {
+    return Boolean(message.fatal);
+}
 
 function getMessageType(message: { fatal?: boolean; severity: number }): string {
     if (message.fatal || message.severity === 2) {
@@ -37,18 +41,20 @@ function formatter(results: TextlintResult[]) {
         const messages = result.messages;
 
         if (messages.length) {
-            output += `<testsuite package="org.eslint" time="0" tests="${messages.length}" errors="${messages.length}" name="${result.filePath}">\n`;
+            const errors = messages.filter(isFatal).length;
+            output += `<testsuite package="org.eslint" time="0" tests="${
+                messages.length
+            }" errors="${errors}" failures="${messages.length - errors}" name="${escapeHtml(result.filePath)}">\n`;
         }
 
         messages.forEach(function (message) {
-            const fatal = (message as { fatal?: boolean }).fatal;
-            const type = fatal ? "error" : "failure";
+            const type = isFatal(message) ? "error" : "failure";
             output += `<testcase time="0" name="org.eslint.${message.ruleId || "unknown"}">`;
-            output += `<${type} message="${lodash.escape(message.message || "")}">`;
+            output += `<${type} message="${escapeHtml(message.message || "")}">`;
             output += "<![CDATA[";
             output += `line ${message.line || 0}, col `;
             output += `${message.column || 0}, ${getMessageType(message)}`;
-            output += ` - ${lodash.escape(message.message || "")}`;
+            output += ` - ${escapeHtml(message.message || "")}`;
             output += message.ruleId ? ` (${message.ruleId})` : "";
             output += "]]>";
             output += `</${type}>`;

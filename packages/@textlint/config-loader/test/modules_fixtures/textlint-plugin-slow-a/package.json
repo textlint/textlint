@@ -1,0 +1,5 @@
+{
+  "name": "textlint-plugin-slow-a",
+  "main": "index.mjs",
+  "type": "module"
+}

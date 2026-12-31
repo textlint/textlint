@@ -5,6 +5,12 @@
  */
 "use strict";
 import Logger from "./logger.js";
+import {
+    createSerialListenerRunner,
+    MeasuredListener,
+    SerialListenerRunner,
+    sharedSerialListenerRunner
+} from "./serial-listener-runner.js";
 
 /* istanbul ignore next */
 /**
@@ -102,9 +108,13 @@ function display(data: Record<string, number>) {
     Logger.log(table.join("\n"));
 }
 
-/* istanbul ignore next */
-export default (function () {
-    const data = Object.create(null);
+/**
+ * Create a timer that measures the running time of rule listeners.
+ * See createSerialListenerRunner for how the time is attributed to each listener.
+ * @private
+ */
+export function createTiming(runner: SerialListenerRunner = createSerialListenerRunner()) {
+    const data: Record<string, number> = Object.create(null);
 
     /**
      * Time the run
@@ -115,26 +125,35 @@ export default (function () {
      */
     function time<T extends unknown[]>(
         key: string,
-        fn: (...args: T) => void | Promise<void>
-    ): (...args: T) => void | Promise<void> {
-        if (isBrowser) {
-            // In browser environment, return function as-is without timing measurement
-            return fn;
-        }
-
+        fn: MeasuredListener<T>
+    ): (...args: T) => Promise<void> | undefined {
         if (typeof data[key] === "undefined") {
             data[key] = 0;
         }
-
-        return async function (...args: T) {
-            let t = process.hrtime();
-            await fn(...args);
-            t = process.hrtime(t);
-            data[key] += t[0] * 1e3 + t[1] / 1e6;
-        };
+        return runner.measure(fn, (milliseconds) => {
+            data[key] += milliseconds;
+        });
     }
 
-    if (enabled && !isBrowser) {
+    return {
+        time,
+        data
+    };
+}
+
+/* istanbul ignore next */
+export default (function () {
+    if (isBrowser) {
+        return {
+            // In browser environment, return function as-is without timing measurement
+            time<T extends unknown[]>(_key: string, fn: MeasuredListener<T>): MeasuredListener<T> {
+                return fn;
+            },
+            enabled
+        };
+    }
+    const { time, data } = createTiming(sharedSerialListenerRunner);
+    if (enabled) {
         process.on("exit", function () {
             display(data);
         });
