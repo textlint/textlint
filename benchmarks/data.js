@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798720776157,
+  "lastUpdate": 1798721078994,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145361,6 +145361,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.25697132737999995,
             "range": "± 0.010631000000000002",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "59e1652a5110cc620e18ecff8a38a3f452848480",
+          "message": "fix(config-loader): look for packages from the directory of the config file\n\nThe current working directory can be a directory that the user checks and\ndoes not trust. Use the directory of the config file when there is one, and\nuse the current working directory only when there is no config file, after\nall possible package names are not found next to textlint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFzb1JeThGPrSaFvGc\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2026-12-31T12:43:20Z",
+          "tree_id": "3f99a06cc5e649ed2fe8b82b7fe8daad62674a65",
+          "url": "https://github.com/textlint/textlint/commit/59e1652a5110cc620e18ecff8a38a3f452848480"
+        },
+        "date": 1798721067404,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.16250185639999998,
+            "range": "± 0.03975804899999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5426410436000001,
+            "range": "± 0.04835830299999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.25435084240000005,
+            "range": "± 0.00961935199999997",
             "unit": "seconds"
           }
         ]
