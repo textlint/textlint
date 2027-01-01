@@ -103,8 +103,8 @@ catalogs:
       specifier: ^10.1.4
       version: 10.1.4
     js-yaml:
-      specifier: ^5.6.1
-      version: 5.6.1
+      specifier: ^5.6.2
+      version: 5.6.2
     json5:
       specifier: ^2.2.3
       version: 2.2.3
@@ -665,7 +665,7 @@ importers:
         version: 4.4.3(supports-color@8.1.1)
       js-yaml:
         specifier: 'catalog:'
-        version: 5.6.1
+        version: 5.6.2
     devDependencies:
       '@types/debug':
         specifier: 'catalog:'
@@ -6297,8 +6297,8 @@ packages:
     resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
     hasBin: true
 
-  js-yaml@5.6.1:
-    resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
+  js-yaml@5.6.2:
+    resolution: {integrity: sha512-sdRI1lX9CcF2TGbGBgpzy7A4+IBwOKVtasPmXuU/L/vrW2IJABgSUpsZu0+N1OoSSsIgarWLaFCR7VvqQv2/5w==}
     hasBin: true
 
   jsesc@3.1.0:
@@ -16633,7 +16633,7 @@ snapshots:
     dependencies:
       argparse: 3.0.4
 
-  js-yaml@5.6.1:
+  js-yaml@5.6.2:
     dependencies:
       argparse: 3.0.4
 

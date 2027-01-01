@@ -4,7 +4,7 @@ import CoreTask from "./textlint-core-task.js";
 import { TextlintKernelConstructorOptions } from "../textlint-kernel-interface.js";
 import { TextlintFilterRuleDescriptors, TextlintFixableRuleDescriptor } from "../descriptor/index.js";
 import type { TextlintSourceCode } from "@textlint/types";
-import { getSeverity } from "../shared/rule-severity.js";
+import { getConfiguredSeverity, getSeverity } from "../shared/rule-severity.js";
 import { TextlintFilterRuleContextImpl } from "../context/TextlintFilterRuleContextImpl.js";
 import { TextlintRuleContextImpl } from "../context/TextlintRuleContextImpl.js";
 import _debug from "debug";
@@ -55,7 +55,7 @@ export default class TextLintCoreTask extends CoreTask {
         debug("fixerRule", this.fixableRuleDescriptor);
         const ruleContext = new TextlintRuleContextImpl({
             ruleId: this.fixableRuleDescriptor.id,
-            severityLevel: getSeverity(this.fixableRuleDescriptor.normalizedOptions),
+            configuredSeverityLevel: getConfiguredSeverity(this.fixableRuleDescriptor.normalizedOptions),
             sourceCode,
             report,
             configBaseDir: this.configBaseDir

@@ -35,7 +35,20 @@ export const TextlintMessageSchema = z.object({
             })
         })
         .optional()
-        .describe("Location info where the issue is located")
+        .describe("Location info where the issue is located"),
+    suggestions: z
+        .array(
+            z.object({
+                id: z.string(),
+                message: z.string(),
+                fix: z.object({
+                    range: z.array(z.number()).describe("Text range [start, end] (0-based)"),
+                    text: z.string().describe("Replacement text")
+                })
+            })
+        )
+        .optional()
+        .describe("List of suggestions to fix the issue")
 });
 
 /**
