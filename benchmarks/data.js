@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798764021138,
+  "lastUpdate": 1798764094803,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145529,6 +145529,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3771832634,
             "range": "± 0.012705853999999961",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "e0c8d491451cf91ca75198bb37ce4a521c2c54eb",
+          "message": "Merge remote-tracking branch 'origin/master' into claude/project-thread-4xjdwu\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFENT4FEn2HEp5hw1q\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-01T00:40:16Z",
+          "tree_id": "a7cdc633866a740d6b986266a30d6b6b69cca307",
+          "url": "https://github.com/textlint/textlint/commit/e0c8d491451cf91ca75198bb37ce4a521c2c54eb"
+        },
+        "date": 1798764079465,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14891416153999998,
+            "range": "± 0.03294519500000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.50126801974,
+            "range": "± 0.042822585999999885",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.23465750714000003,
+            "range": "± 0.006241035000000006",
             "unit": "seconds"
           }
         ]
