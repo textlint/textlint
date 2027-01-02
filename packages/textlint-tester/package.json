@@ -34,7 +34,7 @@
         "build": "tsc -b",
         "clean": "rimraf lib/ out/",
         "prepack": "npm run --if-present build",
-        "test": "mocha",
+        "test": "node --no-experimental-strip-types --require ts-node/register --test \"test/*.ts\"",
         "watch": "tsc -b --watch"
     },
     "dependencies": {
@@ -45,9 +45,7 @@
         "@textlint/types": "workspace:*"
     },
     "devDependencies": {
-        "@types/mocha": "catalog:",
         "@types/node": "catalog:",
-        "mocha": "catalog:",
         "rimraf": "catalog:",
         "textlint-plugin-html": "catalog:",
         "textlint-rule-helper": "catalog:",

@@ -2,6 +2,7 @@
 "use strict";
 import * as assert from "assert";
 import { testInvalid, testValid } from "./test-util";
+import { getTestRunner } from "./test-runner";
 import { TextlintFixResult, TextlintKernel, TextlintKernelDescriptor, TextlintKernelPlugin } from "@textlint/kernel";
 import { coreFlags } from "@textlint/feature-flag";
 import fs from "fs/promises";
@@ -9,26 +10,13 @@ import path from "path";
 import { TextlintPluginCreator, TextlintPluginOptions, TextlintRuleModule, TextlintRuleOptions } from "@textlint/types";
 
 const hasOwnProperty = Object.prototype.hasOwnProperty;
-const globalObject = globalThis;
 
 // Type guard helper
 function isObjectWithProperty(obj: unknown, property: string): obj is Record<string, unknown> {
     return typeof obj === "object" && obj !== null && property in obj;
 }
 
-const describe =
-    typeof globalObject.describe === "function"
-        ? globalObject.describe
-        : function (this: unknown, _text: string, method: () => unknown) {
-              return method.apply(this);
-          };
-
-const it =
-    typeof globalObject.it === "function"
-        ? globalObject.it
-        : function (this: unknown, _text: string, method: () => unknown) {
-              return method.apply(this);
-          };
+const { describe, it } = getTestRunner();
 
 /**
  * get fixer function from ruleCreator

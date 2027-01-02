@@ -1,11 +1,11 @@
 # textlint-tester
 
-[Mocha](http://mochajs.org/ "Mocha") test helper library
+Test helper library
 for [textlint](https://github.com/textlint/textlint "textlint") [rule](https://textlint.org/docs/rule.html).
 
 ## Installation
 
-    npm install --save-dev textlint-tester mocha
+    npm install --save-dev textlint-tester
 
 ## Usage
 
@@ -37,11 +37,17 @@ tester.run("rule name", rule, {
 });
 ```
 
-2. Run tests by [Mocha](http://mochajs.org/ "Mocha")
+2. Run tests by the [test runner of Node.js](https://nodejs.org/api/test.html) or [Mocha](https://mochajs.org/ "Mocha")
 
 ```sh
+$ node --test "test/**/*.js"
+# or
+$ npm install --save-dev mocha
 $ npx mocha test/
 ```
+
+`textlint-tester` uses global `describe` and `it` if they are defined, such as the ones of Mocha.
+Otherwise, it uses `node:test` in `node --test`.
 
 ### TextLintTester
 

@@ -630,16 +630,16 @@ This test script use [textlint-tester](https://www.npmjs.com/package/textlint-te
 
 ### Manually Installation
 
-[textlint-tester](https://www.npmjs.com/package/textlint-tester "textlint-tester") depend on [Mocha](https://mochajs.org/ "Mocha").
+[textlint-tester](https://www.npmjs.com/package/textlint-tester "textlint-tester") works with the [test runner of Node.js](https://nodejs.org/api/test.html) and [Mocha](https://mochajs.org/ "Mocha").
 
-    npm install -D textlint-tester mocha
+    npm install -D textlint-tester
 
 -----
 
 #### Usage of textlint-tester 
 
 1. Write tests by using textlint-tester
-2. Run tests by Mocha
+2. Run tests by the test runner of Node.js or Mocha
 
 `test/textlint-rule-no-todo-test.js`:
 
@@ -699,6 +699,8 @@ tester.run("no-todo", rule, {
 Run the tests:
 
     $ npm test
+    # or
+    $ node --test "test/**/*.js"
     # or
     $ npx mocha test/
 

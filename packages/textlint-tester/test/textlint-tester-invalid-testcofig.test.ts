@@ -1,4 +1,5 @@
 import * as assert from "assert";
+import { describe, it } from "node:test";
 // @ts-expect-error: no types
 import htmlPlugin from "textlint-plugin-html";
 import noTodoRule from "./fixtures/rule/no-todo";

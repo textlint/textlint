@@ -1,3 +1,4 @@
+const { afterEach, beforeEach, describe, it } = require("node:test");
 const assert = require("node:assert");
 const registerOnce = require("../configs/register-once");
 
