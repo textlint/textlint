@@ -731,6 +731,62 @@ describe("cli-test", function () {
             });
         });
     });
+    describe("--output-file with an empty result", function () {
+        let tmpDir: string;
+        let targetFile: string;
+        beforeEach(() => {
+            tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "textlint-empty-output-"));
+            targetFile = path.join(tmpDir, "target.md");
+            fs.writeFileSync(targetFile, "No problem.");
+        });
+        afterEach(() => {
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        });
+        it("should create an empty file when the file does not exist", async () => {
+            const outputFile = path.join(tmpDir, "reports/new.txt");
+            const exitStatus = await cli.execute(`--rule no-todo --output-file ${outputFile} ${targetFile}`);
+            assert.strictEqual(exitStatus, 0);
+            assert.strictEqual(fs.readFileSync(outputFile, "utf-8"), "");
+        });
+        it("should replace the result of an earlier run", async () => {
+            const outputFile = path.join(tmpDir, "report.txt");
+            fs.writeFileSync(outputFile, "old problems");
+            const exitStatus = await cli.execute(`--rule no-todo --output-file ${outputFile} ${targetFile}`);
+            assert.strictEqual(exitStatus, 0);
+            assert.strictEqual(fs.readFileSync(outputFile, "utf-8"), "");
+        });
+        it("should replace the result of an earlier run with --fix", async () => {
+            const outputFile = path.join(tmpDir, "fixed.md");
+            fs.writeFileSync(outputFile, "old text");
+            fs.writeFileSync(targetFile, "");
+            const exitStatus = await cli.execute(
+                `--rule no-todo --fix --format fixed-result --output-file ${outputFile} ${targetFile}`
+            );
+            assert.strictEqual(exitStatus, 0);
+            assert.strictEqual(fs.readFileSync(outputFile, "utf-8"), "");
+        });
+        it("should report an error when the path is a directory", async () => {
+            const originalError = Logger.error;
+            const errors: unknown[][] = [];
+            Logger.error = (...message: unknown[]) => {
+                errors.push(message);
+            };
+            try {
+                const exitStatus = await cli.execute(`--rule no-todo --output-file ${tmpDir} ${targetFile}`);
+                assert.strictEqual(exitStatus, 2);
+                assert.match(String(errors[0][0]), /it is a directory/);
+            } finally {
+                Logger.error = originalError;
+            }
+        });
+        it("should write nothing to the standard output without --output-file", () => {
+            return runWithMockLog(async ({ assertNotHasLog }) => {
+                const exitStatus = await cli.execute(`--rule no-todo ${targetFile}`);
+                assert.strictEqual(exitStatus, 0);
+                assertNotHasLog();
+            });
+        });
+    });
     describe("--outputFile /path/to/output.txt", function () {
         const tmpFilePath = path.join(os.tmpdir(), "textlint.output.txt");
         beforeEach(() => {

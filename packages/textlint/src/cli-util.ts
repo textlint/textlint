@@ -19,14 +19,12 @@ https://github.com/textlint/textlint/blob/master/docs/configuring.md
 
 /**
  * Print results of lining text.
+ * An empty output is also written to the output file, so that the file does not keep the result of an earlier run.
  * @param {string} output the output text which is formatted by {@link TextLintEngine.formatResults}
  * @param {object} options cli option object {@lint ./options.js}
  * @returns {boolean} does print result success?
  */
 export function printResults(output: string, options: CliOptions): boolean {
-    if (!output) {
-        return true;
-    }
     const outputFile = options.outputFile;
     if (outputFile) {
         const filePath = path.resolve(process.cwd(), outputFile);
@@ -43,7 +41,7 @@ export function printResults(output: string, options: CliOptions): boolean {
             Logger.error("There was a problem writing the output file:\n%s", ex);
             return false;
         }
-    } else {
+    } else if (output) {
         // Use raw stdout write so the output is byte-identical to the
         // content written when --output-file is specified.
         // console.log would append an extra newline. See #2043.
