@@ -139,6 +139,14 @@ $ textlint --cache --cache-strategy metadata README.md
 $ textlint --cache --cache-strategy content README.md
 ```
 
+textlint also lints all files again when one of the following is changed:
+
+- The configuration of textlint
+- The version of textlint
+- The version of a package of a rule, preset, filter rule, or plugin, or of its direct dependencies
+
+textlint does not detect a change of a local rule whose version stays the same. In that case, remove the cache file.
+
 `--fix` does not use the cache: it processes all files, and it does not add files to the cache.
 
 If you want to clear the cache, you can use the `--no-cache` option or just remove `--cache` option.

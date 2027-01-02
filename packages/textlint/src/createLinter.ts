@@ -18,6 +18,7 @@ import { TextlintFixResult } from "@textlint/types";
 import debug0 from "debug";
 import { separateByAvailability } from "./util/separate-by-availability.js";
 import { getTextlintVersion } from "./util/package-json.js";
+import { collectPackageVersions } from "./util/package-versions.js";
 
 const debug = debug0("textlint:createTextlint");
 
@@ -50,12 +51,25 @@ export type CreateLinterOptions = {
      */
     cwd?: string;
 };
+/**
+ * Return the versions of the packages of rules, filter rules, and plugins.
+ * `@textlint/config-loader` adds `filePath` to the modules that it loads from packages.
+ */
+const getPackageVersions = (descriptor: TextlintKernelDescriptor): string[] => {
+    const { rules = [], filterRules = [], plugins = [] } = descriptor.toKernelOptions();
+    const filePaths = [...rules, ...filterRules, ...plugins].flatMap((item) =>
+        "filePath" in item && typeof item.filePath === "string" ? [item.filePath] : []
+    );
+    return collectPackageVersions(filePaths);
+};
+
 const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Promise<string> => {
     try {
         const version = getTextlintVersion();
         const toString = JSON.stringify(descriptor.toJSON());
+        const packageVersions = getPackageVersions(descriptor).join(",");
         const md5 = crypto.createHash("md5");
-        return md5.update(`${version}-${toString}`, "utf8").digest("hex");
+        return md5.update(`${version}-${toString}-${packageVersions}`, "utf8").digest("hex");
     } catch (error) {
         // Fallback for some env
         // https://github.com/textlint/textlint/issues/597
