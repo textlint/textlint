@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798865768703,
+  "lastUpdate": 1798873820467,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146579,6 +146579,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.34580297068,
             "range": "± 0.00935092999999998",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "af8ecac86bd5feaa424e275d04ccab26a711df11",
+          "message": "fix(textlint-tester): wait for cases when run() is called in test() of node:test\n\nNode.js 22 cancels unfinished subtests at the end of test(), so a rule test that\ncalls tester.run() in test() failed with \"test did not finish before its parent\".\nLoad node:test only when it is used.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T07:08:42Z",
+          "tree_id": "fbaa16e63ee8a15afa7843d89b70274f0cfe1146",
+          "url": "https://github.com/textlint/textlint/commit/af8ecac86bd5feaa424e275d04ccab26a711df11"
+        },
+        "date": 1798873806342,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19237413610000004,
+            "range": "± 0.229002454",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5002716066999999,
+            "range": "± 0.011151230000000012",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24656036390000002,
+            "range": "± 0.0038631370000000165",
             "unit": "seconds"
           }
         ]
