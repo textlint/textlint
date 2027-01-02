@@ -238,6 +238,13 @@ Phases with ↳ are sums over the files, which are linted concurrently.
 - While profiling, rule handlers run one by one, so that the time of a rule does not include the time of other rules. The run can be slower than usual.
 - The time changes between runs. Run it a few times before comparing the numbers.
 
+## `--output-file`
+
+`--output-file` writes the result to the file instead of the standard output.
+The file always has the result of the last run. If the result is empty, the file becomes empty, or an empty file is created.
+For example, the default `stylish` formatter prints nothing when there is no problem.
+To find out whether there are problems, read the content of the file instead of checking that it exists.
+
 ## Exit Code
 
 📝 This status is defined in textlint v13.0.0 or later.
