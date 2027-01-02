@@ -365,6 +365,16 @@ describe("cli-test", function () {
                 assert.strictEqual(result, 0);
                 assert.strictEqual(await fs.promises.readFile(targetFilePath, "utf-8"), "\uFEFFThis is fixed.");
             });
+            it("should preserve leading BOM and embedded U+FEFF across multiple fixes", async function () {
+                const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                await fs.promises.writeFile(targetFilePath, "\uFEFFThis\uFEFF is fix<REMOVE_MARK>");
+                const result = await cli.execute(`--rulesdir ${ruleDir} --fix ${targetFilePath}`);
+                assert.strictEqual(result, 0);
+                assert.strictEqual(
+                    await fs.promises.readFile(targetFilePath, "utf-8"),
+                    "\uFEFFThis\uFEFF is fixed."
+                );
+            });
             it("should not write the file when nothing is fixed", async function () {
                 const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
                 // these bytes are not valid as UTF-8, so writing the text back would change them

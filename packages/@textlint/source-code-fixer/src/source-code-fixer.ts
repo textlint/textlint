@@ -62,6 +62,12 @@ export function applyFixesToText(text: string, messages: TextlintMessage[]): str
     ).output;
 }
 
+type InternalFixerResult = {
+    result: SourceCodeFixerResult;
+    hasBOM: boolean;
+    body: string;
+};
+
 /**
  * Applies the fixes specified by the messages to the given text. Tries to be
  * smart about the fixes and won't apply fixes over the same area in the text.
@@ -73,6 +79,13 @@ export function applyFixesToSourceCode(
     sourceCode: SimpleTextSourceCode,
     messages: TextlintMessage[]
 ): SourceCodeFixerResult {
+    return applyFixesToSourceCodeInternal(sourceCode, messages).result;
+}
+
+function applyFixesToSourceCodeInternal(
+    sourceCode: SimpleTextSourceCode,
+    messages: TextlintMessage[]
+): InternalFixerResult {
     debug("Applying fixes");
     const text = sourceCode.text;
     // As as result, show diff
@@ -141,21 +154,32 @@ export function applyFixesToSourceCode(
         });
 
         parts.push(text.slice(0, tail));
+        const body = parts.reverse().join("");
+        const hasBOM = prefix === BOM;
         return {
-            fixed: true,
-            messages: cloneMessages, // have order
-            applyingMessages: applyingMessages.reverse(), // have order
-            remainingMessages: remainingMessages.sort(compareMessagesByLocation), // have not order
-            output: prefix + parts.reverse().join("")
+            result: {
+                fixed: true,
+                messages: cloneMessages, // have order
+                applyingMessages: applyingMessages.reverse(), // have order
+                remainingMessages: remainingMessages.sort(compareMessagesByLocation), // have not order
+                output: prefix + body
+            },
+            hasBOM,
+            body
         };
     } else {
         debug("No fixes to apply");
+        const hasBOM = prefix === BOM;
         return {
-            fixed: false,
-            messages: cloneMessages,
-            applyingMessages,
-            remainingMessages,
-            output: prefix + text
+            result: {
+                fixed: false,
+                messages: cloneMessages,
+                applyingMessages,
+                remainingMessages,
+                output: prefix + text
+            },
+            hasBOM,
+            body: text
         };
     }
 }
@@ -169,13 +193,15 @@ export function applyFixesToSourceCode(
 export function revertSourceCode(sourceCode: SimpleTextSourceCode, applyingMessages: TextlintMessage[]): string {
     debug("Restore applied fixes");
     let text = sourceCode.text;
+    let hasBOM = sourceCode.hasBOM;
     applyingMessages.forEach((message) => {
         const newSource: SimpleTextSourceCode = {
             text,
-            hasBOM: sourceCode.hasBOM
+            hasBOM
         };
-        const result = applyFixesToSourceCode(newSource, [message]);
-        text = result.output;
+        const applied = applyFixesToSourceCodeInternal(newSource, [message]);
+        hasBOM = applied.hasBOM;
+        text = applied.body;
     });
-    return text;
+    return hasBOM ? BOM + text : text;
 }
