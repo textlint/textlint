@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798879448583,
+  "lastUpdate": 1798883842644,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146789,6 +146789,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.2408812956,
             "range": "± 0.011223648000000003",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "15391cb598ffb9820e15175f5050c07e637afd2c",
+          "message": "feat: support a list of configs for different files\n\nA config can be a list of entries with `files`. textlint uses the first\nentry that matches a file for its rules, plugins, and filter rules, and\ndoes not merge entries. An object is still for every file.\n\n- config-loader: check `files` and load the packages of each entry\n- kernel: `TextlintKernelDescriptor` has entries\n- textlint: select the entry in `createLinter`, print a notice for files\n  that match no entry, and accept a file path for `--print-config`\n\nThe JSON of a descriptor marks disabled rules, so enabling a rule also\ninvalidates the cache (#2162).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAG1mC5nLw9F3QtMGGC\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T09:53:38Z",
+          "tree_id": "5aff18016f84543acb0dd17fd053b028072c205c",
+          "url": "https://github.com/textlint/textlint/commit/15391cb598ffb9820e15175f5050c07e637afd2c"
+        },
+        "date": 1798883827162,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19037773958,
+            "range": "± 0.08240246100000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6236917621800001,
+            "range": "± 0.07124664800000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29953979478,
+            "range": "± 0.010423582000000042",
             "unit": "seconds"
           }
         ]
