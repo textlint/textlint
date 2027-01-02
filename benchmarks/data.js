@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798861544499,
+  "lastUpdate": 1798861704241,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145865,6 +145865,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.32342627972000004,
             "range": "± 0.015217044999999985",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "cfa387037d53339786ec79d93f4619c80a0cd85a",
+          "message": "fix(textlint): report an unavailable formatter before processing files\n\ntextlint loaded the formatter after it processed all files, so a wrong\n`--format` was reported only after the whole run. Load the formatter first.\n\nRefs #462, #2047\n\nCo-authored-by: Fire-Fairy84 <69312370+Fire-Fairy84@users.noreply.github.com>\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T03:47:02Z",
+          "tree_id": "f2022f0dfca32a46ed5b23dcfeebf4e8603b3622",
+          "url": "https://github.com/textlint/textlint/commit/cfa387037d53339786ec79d93f4619c80a0cd85a"
+        },
+        "date": 1798861690156,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17226566935999998,
+            "range": "± 0.028483422000000008",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5789848775600002,
+            "range": "± 0.022681748999999973",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28169205076,
+            "range": "± 0.003880160999999993",
             "unit": "seconds"
           }
         ]
