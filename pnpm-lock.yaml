@@ -1122,9 +1122,6 @@ importers:
       textlint-rule-max-number-of-lines:
         specifier: 'catalog:'
         version: 1.0.3
-      ts-node:
-        specifier: 'catalog:'
-        version: 10.9.2(@types/node@24.19.5)(typescript@5.8.3)
       typescript:
         specifier: 'catalog:'
         version: 5.8.3

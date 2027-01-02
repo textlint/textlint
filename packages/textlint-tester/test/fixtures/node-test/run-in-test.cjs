@@ -1,7 +1,6 @@
 // This file is run by ../../test-runner.test.ts
-require("ts-node/register");
 const { test } = require("node:test");
-const { default: TextLintTester } = require("../../../src/index.ts");
+const { default: TextLintTester } = require("../../../lib/src/index.js");
 const { default: noTodoRule } = require("../rule/no-todo.ts");
 
 const tester = new TextLintTester();

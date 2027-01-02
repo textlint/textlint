@@ -2,14 +2,18 @@ import * as assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { getTestRunner } from "../src/test-runner";
+import { getTestRunner } from "../lib/src/test-runner.js";
 
-const runFixture = (nodeOptions: string[], fixture = "rule-test.js") => {
+const runFixture = (nodeOptions: string[], fixture = "rule-test.cjs") => {
     const { NODE_TEST_CONTEXT: _, ...env } = process.env;
-    return spawnSync(process.execPath, [...nodeOptions, path.join(__dirname, "fixtures/node-test", fixture)], {
-        encoding: "utf-8",
-        env
-    });
+    return spawnSync(
+        process.execPath,
+        [...nodeOptions, path.join(import.meta.dirname, "fixtures/node-test", fixture)],
+        {
+            encoding: "utf-8",
+            env
+        }
+    );
 };
 
 describe("test-runner", () => {
@@ -33,7 +37,7 @@ describe("test-runner", () => {
         assert.strictEqual(status, 1, stdout);
     });
     it("should report each case when run() is called in test() of node:test", () => {
-        const { status, stdout } = runFixture(["--test", "--test-reporter=tap"], "run-in-test.js");
+        const { status, stdout } = runFixture(["--test", "--test-reporter=tap"], "run-in-test.cjs");
         assert.strictEqual(status, 1, stdout);
         assert.match(stdout, /^ +ok \d+ - first valid case$/m);
         assert.match(stdout, /^ +ok \d+ - second valid case$/m);

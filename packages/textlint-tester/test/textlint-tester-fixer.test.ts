@@ -1,8 +1,8 @@
 // LICENSE : MIT
 "use strict";
-import TextLintTester from "../src/index";
+import TextLintTester from "../lib/src/index.js";
 import path from "path";
-import fixerRule from "./fixtures/rule/fixer-rule-add";
+import fixerRule from "./fixtures/rule/fixer-rule-add.ts";
 
 const tester = new TextLintTester();
 tester.run("fixer-rule-add", fixerRule, {
@@ -30,7 +30,7 @@ tester.run("fixer-rule-add", fixerRule, {
             ]
         },
         {
-            inputPath: path.join(__dirname, "fixtures/text/fixture-rule-add.md"),
+            inputPath: path.join(import.meta.dirname, "fixtures/text/fixture-rule-add.md"),
             output: "This is fixed.\n",
             errors: [
                 {

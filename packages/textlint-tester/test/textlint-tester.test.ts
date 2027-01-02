@@ -1,6 +1,6 @@
 import * as path from "path";
-import TextLintTester from "../src/index";
-import noTodo from "./fixtures/rule/no-todo";
+import TextLintTester from "../lib/src/index.js";
+import noTodo from "./fixtures/rule/no-todo.ts";
 // @ts-expect-error: no types
 import maxNumberOfLine from "textlint-rule-max-number-of-lines";
 
@@ -16,7 +16,7 @@ tester.run("no-todo", noTodo, {
             ext: ".txt"
         },
         {
-            inputPath: path.join(__dirname, "fixtures/text/ok.md")
+            inputPath: path.join(import.meta.dirname, "fixtures/text/ok.md")
         },
 
         // empty string regression test
@@ -66,7 +66,7 @@ tester.run("no-todo", noTodo, {
             ]
         },
         {
-            inputPath: path.join(__dirname, "fixtures/text/ng.md"),
+            inputPath: path.join(import.meta.dirname, "fixtures/text/ng.md"),
             errors: [
                 {
                     message: "Found TODO: '- [ ] This is NG'",
@@ -85,7 +85,7 @@ tester.run("no-todo", noTodo, {
             ]
         },
         {
-            inputPath: path.join(__dirname, "fixtures/text/ng.md"),
+            inputPath: path.join(import.meta.dirname, "fixtures/text/ng.md"),
             errors: [
                 {
                     message: "Found TODO: '- [ ] This is NG'",
@@ -113,7 +113,7 @@ tester.run("no-todo", noTodo, {
             ]
         },
         {
-            inputPath: path.join(__dirname, "fixtures/text/ng.md"),
+            inputPath: path.join(import.meta.dirname, "fixtures/text/ng.md"),
             errors: [
                 {
                     message: "Found TODO: '- [ ] This is NG'",
