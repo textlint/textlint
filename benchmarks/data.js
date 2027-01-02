@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798863685413,
+  "lastUpdate": 1798863864228,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146201,6 +146201,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.23080763932000004,
             "range": "± 0.008464190999999982",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "2a9439c06cb845911c73cc1d5fd1b20e19eb18b4",
+          "message": "fix(textlint): use the cache when the rules are loaded in another order\n\nRules are in the order in which they were loaded, and a rule with top-level await can change it between runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T04:22:50Z",
+          "tree_id": "83ef7d33b62433fd696f21892350ae9c8185f9aa",
+          "url": "https://github.com/textlint/textlint/commit/2a9439c06cb845911c73cc1d5fd1b20e19eb18b4"
+        },
+        "date": 1798863846258,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19981021044000002,
+            "range": "± 0.045877363000000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6639269570400002,
+            "range": "± 0.01865718499999991",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.31517447544,
+            "range": "± 0.007490152000000028",
             "unit": "seconds"
           }
         ]
