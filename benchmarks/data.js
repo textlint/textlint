@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798873820467,
+  "lastUpdate": 1798878731107,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146621,6 +146621,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.24656036390000002,
             "range": "± 0.0038631370000000165",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "892fdde5a327199907188f6e01e48d0cdf78f6f5",
+          "message": "docs: run rule tests by textlint-scripts\n\nThe example imports the rule without a file extension, so plain `node --test` can not run it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T08:31:01Z",
+          "tree_id": "9ecb1c424ce4cd5c913aa28a5ad7e23d07fc1f03",
+          "url": "https://github.com/textlint/textlint/commit/892fdde5a327199907188f6e01e48d0cdf78f6f5"
+        },
+        "date": 1798878719705,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14458528754000002,
+            "range": "± 0.022183437",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.46897316554,
+            "range": "± 0.06804260399999995",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.22450847514000002,
+            "range": "± 0.007928292000000003",
             "unit": "seconds"
           }
         ]
