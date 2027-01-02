@@ -32,7 +32,7 @@
     ],
     "scripts": {
         "format": "prettier --write \"**/*.{js,jsx,ts,tsx,css}\"",
-        "test": "mocha"
+        "test": "node --test \"test/*.js\""
     },
     "lint-staged": {
         "*.{js,jsx,ts,tsx,css}": [

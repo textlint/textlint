@@ -1,11 +1,13 @@
 # textlint-tester
 
-[Mocha](http://mochajs.org/ "Mocha") test helper library
+Test helper library
 for [textlint](https://github.com/textlint/textlint "textlint") [rule](https://textlint.org/docs/rule.html).
 
 ## Installation
 
-    npm install --save-dev textlint-tester mocha
+    npm install --save-dev textlint-scripts textlint-tester
+
+[textlint-scripts](https://www.npmjs.com/package/textlint-scripts) runs the tests. A project created by [create-textlint-rule](https://github.com/textlint/create-textlint-rule) already has both.
 
 ## Usage
 
@@ -37,11 +39,26 @@ tester.run("rule name", rule, {
 });
 ```
 
-2. Run tests by [Mocha](http://mochajs.org/ "Mocha")
+2. Run tests by `textlint-scripts test`
 
 ```sh
-$ npx mocha test/
+$ npx textlint-scripts test
 ```
+
+#### Without textlint-scripts
+
+You can also run tests by [Mocha](https://mochajs.org/ "Mocha") or the [test runner of Node.js](https://nodejs.org/api/test.html).
+
+```sh
+$ npx mocha "test/**/*.js"
+# or
+$ node --test "test/**/*.js"
+```
+
+They do not transpile your code. If Node.js can not run it as it is, for example because of an `import` without a file extension, load a transpiler with `--require` or `--import`.
+
+`textlint-tester` uses global `describe` and `it` if they are defined, such as the ones of Mocha.
+Otherwise, it uses `node:test` in `node --test`.
 
 ### TextLintTester
 
