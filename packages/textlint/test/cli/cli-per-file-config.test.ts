@@ -31,6 +31,13 @@ const rule = (context, options) => ({
     }
 });
 module.exports = { rules: { length: rule, off: rule }, rulesConfig: { length: { max: 100 }, off: { max: 1 } } };`,
+    "textlint-rule-preset-q": `
+const reporter = (context) => ({
+    [context.Syntax.Str](node) {
+        context.report(node, new context.RuleError("reported"));
+    }
+});
+module.exports = { rules: { reporter, silent: () => ({}) }, rulesConfig: { reporter: true, silent: true } };`,
     "textlint-filter-rule-all": `
 module.exports = (context) => ({
     [context.Syntax.Document](node) {
@@ -288,8 +295,8 @@ module.exports = [{ files: ["a.md"], rules }, { files: ["**/*"], rules: { ...rul
     describe("cache of createLinter", () => {
         // https://github.com/textlint/textlint/issues/2162
         it("should lint a cached file again when a disabled rule of a preset is enabled", async () => {
-            const lintWithCache = async (length: unknown) => {
-                writeConfig({ rules: { "preset-p": { length, off: false } } });
+            const lintWithCache = async (reporter: unknown) => {
+                writeConfig({ rules: { "preset-q": { reporter } } });
                 const linter = createLinter({
                     cache: true,
                     cacheLocation: path.join(dir, "cache"),
@@ -303,7 +310,7 @@ module.exports = [{ files: ["a.md"], rules }, { files: ["**/*"], rules: { ...rul
             };
             write("a.md", "text");
             assert.deepStrictEqual(await lintWithCache(false), []);
-            assert.deepStrictEqual(await lintWithCache({}), ["max:undefined"]);
+            assert.deepStrictEqual(await lintWithCache({}), ["reported"]);
         });
     });
 
