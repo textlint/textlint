@@ -65,5 +65,15 @@ const hasOwnProperty = Object.prototype.hasOwnProperty;
  * @param mod
  */
 export const isTextlintRulePresetCreator = (mod: unknown): mod is TextlintConfigRulePreset["preset"] => {
-    return hasOwnProperty.call(mod, "rules") && hasOwnProperty.call(mod, "rulesConfig");
+    if (typeof mod !== "object" || mod === null) {
+        return false;
+    }
+    const preset = mod as Record<string, unknown>;
+    const isRecord = (value: unknown): boolean => typeof value === "object" && value !== null && !Array.isArray(value);
+    return (
+        hasOwnProperty.call(mod, "rules") &&
+        hasOwnProperty.call(mod, "rulesConfig") &&
+        isRecord(preset.rules) &&
+        isRecord(preset.rulesConfig)
+    );
 };
