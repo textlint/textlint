@@ -630,7 +630,10 @@ This test script use [textlint-tester](https://www.npmjs.com/package/textlint-te
 
 ### Manually Installation
 
-[textlint-tester](https://www.npmjs.com/package/textlint-tester "textlint-tester") is a helper to write tests, and [textlint-scripts](https://www.npmjs.com/package/textlint-scripts "textlint-scripts") runs them.
+[textlint-tester](https://www.npmjs.com/package/textlint-tester "textlint-tester") is a helper to write tests.
+[textlint-scripts](https://www.npmjs.com/package/textlint-scripts "textlint-scripts") runs them. It is the same tool that `create-textlint-rule` sets up for `npm test`.
+
+If you did not use `create-textlint-rule`, install both:
 
     npm install -D textlint-scripts textlint-tester
 
