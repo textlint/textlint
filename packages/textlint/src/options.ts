@@ -112,7 +112,7 @@ export const options = optionator({
             option: "print-config",
             type: "Boolean",
             default: false,
-            description: "Print the config object to stdout."
+            description: "Print the config object to stdout. With a file path, print the config for the file."
         },
         {
             option: "version",

@@ -288,6 +288,79 @@ For example, if you want to treat `.hown` as markdown, put following config to `
 The plugins in your config take precedence over the built-in plugins.
 If a plugin in your config supports `.md` or `.txt`, textlint uses it, with its options, for these files.
 
+## Different config for different files
+
+By default, a config is for every file.
+To use different rules, plugin options, and filter rules for different files, write the config as a list.
+Each entry has the same properties as a config, and `files`, a list of glob patterns.
+
+```json
+[
+  {
+    "files": ["api/**/*.md"],
+    "rules": {
+      "no-todo": true
+    }
+  },
+  {
+    "files": ["**/*"],
+    "plugins": {
+      "@textlint/markdown": {
+        "extensions": [".custom"]
+      }
+    },
+    "rules": {
+      "no-todo": true,
+      "max-comma": { "max": 3 }
+    }
+  }
+]
+```
+
+- textlint uses **only the first entry** that matches a file, so write a specific entry before a general one
+    - Entries are not merged. This is different from the config of ESLint, which merges all matching objects
+    - `rules`, `plugins`, and `filters` that an entry does not have are empty for its files
+- `files` is required in every entry. Use `"files": ["**/*"]` in the last entry for all remaining files
+- Patterns are relative to the directory of the config file, and the separator is `/` on every operating system
+    - They match files and directories whose names start with a dot
+    - A pattern that starts with `!` does not exclude files. Write another entry before it instead
+- An entry without `rules` turns off the rules for its files
+- Rules and plugins of the command line, such as `--rule`, are added for every file
+
+If a file matches no entry, no rule in the config checks it, and textlint prints a notice with its path to the standard error output.
+
+To see which config is used for a file, pass the file to `--print-config`.
+
+```sh
+textlint --print-config api/index.md
+```
+
+### Share options between entries
+
+JSON has no way to share options, so write them in each entry.
+To write them only once, use anchors and aliases of YAML, or variables of JavaScript.
+
+```yaml
+# .textlintrc.yml
+- files: ["api/**/*.md"]
+  rules: &rules
+    no-todo: true
+- files: ["**/*"]
+  rules:
+    <<: *rules
+    max-comma: { max: 3 }
+```
+
+```js
+// .textlintrc.js
+const rules = { "no-todo": true };
+module.exports = [
+    { files: ["api/**/*.md"], rules },
+    { files: ["**/*"], rules: { ...rules, "max-comma": { max: 3 } } }
+];
+```
+
+Versions of textlint that do not support a list report that there are no rules.
 
 ## Sharable Configuration
 

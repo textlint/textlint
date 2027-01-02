@@ -72,7 +72,9 @@ export class TextlintLintableRuleDescriptor {
     toJSON() {
         return {
             id: this.id,
-            options: this.normalizedOptions
+            options: this.normalizedOptions,
+            // A disabled rule has the same normalized options as a rule without options
+            ...(this.enabled ? {} : { enabled: false })
         };
     }
 }
