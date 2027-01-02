@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798888006222,
+  "lastUpdate": 1798888086618,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146957,6 +146957,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.24845839249999999,
             "range": "± 0.00975218",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "a482be08cc099ce4b802c326f704d89c6e1da88e",
+          "message": "feat(textlint)!: write an empty result to --output-file\n\n`--output-file` skipped writing when the result was empty, so the file kept\nthe result of an earlier run. Now the file always has the result of the last run.\n\nBREAKING CHANGE: `--output-file` creates an empty file, or empties the existing\nfile, when the result is empty.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAEqN6MDigxh1s5F3uU\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T11:06:18Z",
+          "tree_id": "ca96eb8fdebdfafbb69847c70097e1163ace2835",
+          "url": "https://github.com/textlint/textlint/commit/a482be08cc099ce4b802c326f704d89c6e1da88e"
+        },
+        "date": 1798888067055,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22163981352000003,
+            "range": "± 0.053887771",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7574111587199999,
+            "range": "± 0.03313248000000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36873762032,
+            "range": "± 0.03920205199999999",
             "unit": "seconds"
           }
         ]
