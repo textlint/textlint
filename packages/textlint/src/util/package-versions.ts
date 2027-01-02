@@ -22,12 +22,27 @@ const findPackageVersion = (directory: string): string | undefined => {
 };
 
 /**
- * Return sorted versions of the packages that have the module files, such as `textlint-rule-example@1.0.0`.
+ * Return the versions of the packages of rules, filter rules, and plugins, such as `textlint-rule-example@1.0.0`.
+ * `@textlint/config-loader` adds `filePath` to the modules that it loads. A module without it is ignored.
  * It does not look at the dependencies of the packages, because reading all of them is slow with many rules.
- * A package that is not found is ignored.
  */
-export const collectPackageVersions = (moduleFilePaths: string[]): string[] => {
-    const directories = new Set(moduleFilePaths.map((filePath) => path.dirname(filePath)));
-    const versions = Array.from(directories).flatMap((directory) => findPackageVersion(directory) ?? []);
-    return Array.from(new Set(versions)).sort();
+export const collectPackageVersions = (modules: object[]): string[] => {
+    const versions: string[] = [];
+    // All rules in a preset have the same file path
+    const checkedDirectories = new Set<string>();
+    for (const module of modules) {
+        if (!("filePath" in module) || typeof module.filePath !== "string") {
+            continue;
+        }
+        const directory = path.dirname(module.filePath);
+        if (checkedDirectories.has(directory)) {
+            continue;
+        }
+        checkedDirectories.add(directory);
+        const version = findPackageVersion(directory);
+        if (version) {
+            versions.push(version);
+        }
+    }
+    return versions;
 };

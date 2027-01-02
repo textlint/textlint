@@ -29,17 +29,23 @@ const it = test.extend<PackageFixtures>({
 });
 
 describe("package-versions", () => {
-    it("should return the versions of the packages in a stable order", ({ writePackage }) => {
+    it("should return the version of each package once", ({ writePackage }) => {
         const b = writePackage("node_modules/b", { name: "b", version: "2.0.0" });
         const a = writePackage("node_modules/a", { name: "a", version: "1.0.0" });
-        assert.deepStrictEqual(collectPackageVersions([b, a, b]), ["a@1.0.0", "b@2.0.0"]);
+        assert.deepStrictEqual(collectPackageVersions([{ filePath: a }, { filePath: b }, { filePath: a }]), [
+            "a@1.0.0",
+            "b@2.0.0"
+        ]);
     });
     it("should skip a nested package.json without a version", ({ writePackage }) => {
         writePackage("node_modules/a", { name: "a", version: "1.0.0" });
         const filePath = writePackage("node_modules/a/lib", { type: "commonjs" });
-        assert.deepStrictEqual(collectPackageVersions([filePath]), ["a@1.0.0"]);
+        assert.deepStrictEqual(collectPackageVersions([{ filePath }]), ["a@1.0.0"]);
+    });
+    it("should ignore a module without a file path", () => {
+        assert.deepStrictEqual(collectPackageVersions([{ ruleId: "rule" }]), []);
     });
     it("should ignore a file that is not in a package", ({ tmpDir }) => {
-        assert.deepStrictEqual(collectPackageVersions([path.join(tmpDir, "rule.js")]), []);
+        assert.deepStrictEqual(collectPackageVersions([{ filePath: path.join(tmpDir, "rule.js") }]), []);
     });
 });
