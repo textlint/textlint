@@ -9,14 +9,18 @@ type PackageInfo = {
 
 const readPackageInfo = (directory: string): PackageInfo | undefined => {
     try {
-        const { name, version, dependencies } = JSON.parse(
+        const { name, version, dependencies, optionalDependencies, peerDependencies } = JSON.parse(
             fs.readFileSync(path.join(directory, "package.json"), "utf-8")
         );
         // Some packages have nested package.json files without a version, such as `{ "type": "commonjs" }`
         if (!name || !version) {
             return undefined;
         }
-        return { name, version, dependencies: Object.keys(dependencies ?? {}) };
+        return {
+            name,
+            version,
+            dependencies: Object.keys({ ...dependencies, ...optionalDependencies, ...peerDependencies })
+        };
     } catch {
         return undefined;
     }
@@ -38,7 +42,9 @@ const findUp = (
 };
 
 /**
- * Return sorted `name@version` of the packages that have the module files, and of their direct dependencies.
+ * Return sorted versions of the packages that have the module files, with the versions of their direct dependencies.
+ * For example, `preset@1.0.0(rule-a@1.0.0,rule-b@2.0.0)`.
+ * The dependencies are listed for each package, because packages can use different versions of the same dependency.
  * A preset usually has its rules as dependencies, and the rules can be updated without an update of the preset.
  * A package that is not found is ignored.
  */
@@ -54,15 +60,13 @@ export const collectPackageVersions = (moduleFilePaths: string[]): string[] => {
         if (!found) {
             continue;
         }
-        versions.add(`${found.info.name}@${found.info.version}`);
-        for (const dependency of found.info.dependencies) {
+        const dependencyVersions = found.info.dependencies.flatMap((dependency) => {
             const foundDependency = findUp(found.directory, (directory) =>
                 readPackageInfo(path.join(directory, "node_modules", dependency))
             );
-            if (foundDependency) {
-                versions.add(`${foundDependency.info.name}@${foundDependency.info.version}`);
-            }
-        }
+            return foundDependency ? [`${foundDependency.info.name}@${foundDependency.info.version}`] : [];
+        });
+        versions.add(`${found.info.name}@${found.info.version}(${dependencyVersions.sort().join(",")})`);
     }
     return Array.from(versions).sort();
 };
