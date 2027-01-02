@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798884049286,
+  "lastUpdate": 1798888006222,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146915,6 +146915,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.36877448572000004,
             "range": "± 0.005397757999999975",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "68471507+SolRaze@users.noreply.github.com",
+            "name": "sol",
+            "username": "SolRaze"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3a1a6417199cb30f1720565f5cafee4739bf93ec",
+          "message": "fix(textlint): lint an empty text of --stdin (#2300)\n\nWhen the text of stdin is empty, `--stdin` prints the help message\ninstead of linting the text:\n\n```\n$ printf '' | textlint --stdin --stdin-filename a.md --fix --format fixed-result\ntextlint [options] file.md [file|dir|glob*]\n\nOptions:\n  -h, --help                  Show help.\n...\n```\n\nThe exit status is 0, so an editor or a script that writes the output\nback puts the help message into the empty file. `--format json` prints\nthe help message too, which is not JSON.\n\n`cli.execute()` checked if the text is truthy. Now it checks if a text\nwas given, so an empty text is linted like any other text.\n\nThe added test fails without the change.",
+          "timestamp": "2027-01-02T11:05:33Z",
+          "tree_id": "453d879a4515329061d354f33090a9e728b84b97",
+          "url": "https://github.com/textlint/textlint/commit/3a1a6417199cb30f1720565f5cafee4739bf93ec"
+        },
+        "date": 1798887994132,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.15576883950000003,
+            "range": "± 0.052871223999999994",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5052985963000001,
+            "range": "± 0.025152136000000047",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.24845839249999999,
+            "range": "± 0.00975218",
             "unit": "seconds"
           }
         ]
