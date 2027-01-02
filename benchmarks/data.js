@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798878954994,
+  "lastUpdate": 1798879448583,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146747,6 +146747,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.37446456048000004,
             "range": "± 0.01762277699999998",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "a7935f859f60f0d012133d21309dc53a7a003392",
+          "message": "test(textlint-tester): run tests by Vitest\n\nUse the same test runner as the other packages, and test src/ again.\nOnly the fixtures of node --test and the check of module.exports use the built files in lib/.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T08:42:40Z",
+          "tree_id": "5763335cf085f2158582f81d4eb12eaa262e3fdd",
+          "url": "https://github.com/textlint/textlint/commit/a7935f859f60f0d012133d21309dc53a7a003392"
+        },
+        "date": 1798879435337,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.17603744140000002,
+            "range": "± 0.176452894",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.4928057310000001,
+            "range": "± 0.01054977800000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.2408812956,
+            "range": "± 0.011223648000000003",
             "unit": "seconds"
           }
         ]
