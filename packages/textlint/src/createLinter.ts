@@ -51,12 +51,21 @@ export type CreateLinterOptions = {
      */
     cwd?: string;
 };
+/**
+ * Rules are in the order in which they were loaded, and the order can differ between runs of the same config.
+ */
+const toSortedJSON = (items: object[]): string[] => items.map((item) => JSON.stringify(item)).sort();
+
 const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Promise<string> => {
     try {
         const version = getTextlintVersion();
-        const toString = JSON.stringify(descriptor.toJSON());
+        const { rule, filterRule, ...others } = descriptor.toJSON();
+        // Keep the order of plugins, because textlint uses the first plugin that supports the file extension
+        const toString = JSON.stringify([toSortedJSON(rule), toSortedJSON(filterRule), others]);
         const { rules = [], filterRules = [], plugins = [] } = descriptor.toKernelOptions();
-        const packageVersions = collectPackageVersions([...rules, ...filterRules, ...plugins]).join(",");
+        const packageVersions = collectPackageVersions([...rules, ...filterRules, ...plugins])
+            .sort()
+            .join(",");
         const md5 = crypto.createHash("md5");
         return md5.update(`${version}-${toString}-${packageVersions}`, "utf8").digest("hex");
     } catch (error) {
