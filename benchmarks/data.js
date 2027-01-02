@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798865249455,
+  "lastUpdate": 1798865594277,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146495,6 +146495,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28868974212000004,
             "range": "± 0.008063706999999976",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "84021f89837b0ec80b9859effec56d8c0a3346e0",
+          "message": "feat(textlint-tester): support node --test\n\ntextlint-tester defines its tests by node:test in node --test when global describe and it are not defined.\nThe tests of textlint-tester and textlint-scripts now run by node:test instead of Mocha.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T04:51:29Z",
+          "tree_id": "9f9bb724515eb1d40eb0b5d0331c3467bea7d734",
+          "url": "https://github.com/textlint/textlint/commit/84021f89837b0ec80b9859effec56d8c0a3346e0"
+        },
+        "date": 1798865576005,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22318099588,
+            "range": "± 0.044549653999999994",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.76260260148,
+            "range": "± 0.027772881999999943",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.36715791587999996,
+            "range": "± 0.014639290000000027",
             "unit": "seconds"
           }
         ]
