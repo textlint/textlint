@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798862418645,
+  "lastUpdate": 1798862603494,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146033,6 +146033,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.33026880038,
             "range": "± 0.006263740000000018",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "84744603bd2c6cf907a9ac9677d866c2441d48cb",
+          "message": "fix(textlint): keep dependency versions per package in the cache hash\n\nInclude installed optional and peer dependencies, and list the dependencies\nfor each package, so that an update of one copy of a shared dependency\nchanges the hash.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T04:01:38Z",
+          "tree_id": "955a08df05953fbb8d806ef6ac0d0a3f677a408c",
+          "url": "https://github.com/textlint/textlint/commit/84744603bd2c6cf907a9ac9677d866c2441d48cb"
+        },
+        "date": 1798862584634,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.20473037208,
+            "range": "± 0.037708642000000014",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6813550384800001,
+            "range": "± 0.016268926999999933",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.32885007188,
+            "range": "± 0.01343604100000001",
             "unit": "seconds"
           }
         ]
