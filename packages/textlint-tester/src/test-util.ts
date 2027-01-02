@@ -4,7 +4,7 @@ import { TextlintResult } from "@textlint/kernel";
 import { TesterErrorDefinition } from "./textlint-tester";
 
 export type TestTextlintLinter = {
-    lintText(text: string, ext: string): Promise<TextlintResult>;
+    lintText(text: string, ext: string, filePath?: string): Promise<TextlintResult>;
     lintFile(filePath: string): Promise<TextlintResult>;
 };
 
@@ -43,6 +43,7 @@ export type InvalidPatternArgs =
           errors: TesterErrorDefinition[];
           text: string;
           ext: string;
+          filePath?: string;
           description?: string;
       };
 
@@ -89,8 +90,8 @@ invalid : [
     if ("inputPath" in args && args.inputPath !== undefined) {
         promise = textlint.lintFile(args.inputPath);
     } else if ("text" in args && args.text !== undefined) {
-        const { text, ext } = args;
-        promise = textlint.lintText(text, ext);
+        const { text, ext, filePath } = args;
+        promise = textlint.lintText(text, ext, filePath);
     } else {
         throw new Error("Should set `text` or `inputPath`");
     }
@@ -219,6 +220,7 @@ export type ValidPatternArgs =
           textlint: TestTextlintLinter;
           text: string;
           ext: string;
+          filePath?: string;
           description?: string;
       };
 
@@ -230,7 +232,7 @@ export async function testValid(args: ValidPatternArgs) {
     if ("inputPath" in args && args.inputPath !== undefined) {
         promise = textlint.lintFile(args.inputPath);
     } else if ("text" in args && args.text !== undefined) {
-        promise = textlint.lintText(args.text, args.ext);
+        promise = textlint.lintText(args.text, args.ext, args.filePath);
     } else {
         throw new Error("Should set `text` or `inputPath`");
     }

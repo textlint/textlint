@@ -111,7 +111,8 @@ tester.run("rule name", {
 - `{string[]|object[]} valid` valid is an array of text which should be passed.
     - You can use `object` if you want to specify some options. `object` can have the following properties:
         - `{string} text`: a text to be linted
-        - `{string} ext`: an extension key. Default: `.md` (Markdown)
+        - `{string} ext`: an extension key. Default: `.md` (Markdown), or the extension of `filePath` if it has one
+        - `{string} filePath`: a pseudo file path passed to the rule (`context.getFilePath()`), used with `text` (cannot be combined with `inputPath`). The file is not read and need not exist
         - `{string} inputPath`: a test text filePath that prefer to `text` property
         - `{string} description`: a description for the test case. This will be displayed as the result of the test.
         - `{object} options`: options to be passed to the rule. Will throw assertion error if `testConfig` is specified
@@ -122,6 +123,7 @@ TypeScript declaration is for valid as follows:
 export declare type TesterValid = string | {
     text?: string;
     ext?: string;
+    filePath?: string;
     inputPath?: string;
     options?: any;
     description?: string;
@@ -154,9 +156,10 @@ test.run("test name", rule, {
 - `{object[]} invalid` invalid is an array of object which should be failed.
     - `object` can have the following properties:
         - `{string} text`: a text to be linted.
+        - `{string} filePath`: a pseudo file path passed to the rule (`context.getFilePath()`), used with `text` (cannot be combined with `inputPath`). The file is not read and need not exist.
         - `{string} inputPath`: a test text filePath that prefer to `text` property.
         - `{string} output`: a fixed text.
-        - `{string} ext`: an extension key.
+        - `{string} ext`: an extension key. Default: `.md` (Markdown), or the extension of `filePath` if it has one.
         - `{string} description`: a description for the test case. This will be displayed as the result of the test.
         - `{object[]} errors`: an array of error objects which should be raised against the text.
         - `{object} options`: options to be passed to the rule. Will throw assertion error if `testConfig` is specified
@@ -168,6 +171,7 @@ export declare type TesterInvalid = {
     text?: string;
     output?: string;
     ext?: string;
+    filePath?: string;
     inputPath?: string;
     options?: any;
     description?: string;
@@ -325,6 +329,32 @@ tester.run("no-todo", rule, {
 
 See [`textlint-tester.test.ts`](./test/textlint-tester.test.ts)
 or [`textlint-tester-plugin.ts`](./test/textlint-tester-plugin.ts) for concrete examples.
+
+#### Testing a rule that checks the file path
+
+Use `filePath` with `text` to pass a pseudo file path to `context.getFilePath()` without creating files on disk:
+
+```js
+tester.run("docs-only", docsOnlyRule, {
+    valid: [
+        {
+            text: "Hello",
+            filePath: "docs/guide.md"
+        }
+    ],
+    invalid: [
+        {
+            text: "Hello",
+            filePath: "README.md",
+            errors: [
+                {
+                    message: "File must be inside docs/"
+                }
+            ]
+        }
+    ]
+});
+```
 
 ## Contributing
 

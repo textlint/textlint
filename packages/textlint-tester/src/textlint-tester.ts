@@ -46,6 +46,22 @@ function assertHasFixer(ruleCreator: unknown, ruleName: string): void {
     throw new Error(`Not found \`fixer\` function in the ruleCreator: ${ruleName}`);
 }
 
+function assertNotBothInputPathAndFilePath(inputPath: string | undefined, filePath: string | undefined): void {
+    if (inputPath !== undefined && filePath !== undefined) {
+        throw new Error("Cannot specify both `inputPath` and `filePath`. Use `filePath` together with `text`.");
+    }
+}
+
+function resolveExt(ext: string | undefined, filePath: string | undefined): string {
+    if (ext !== undefined) {
+        return ext;
+    }
+    if (filePath !== undefined) {
+        return path.extname(filePath) || ".md";
+    }
+    return ".md";
+}
+
 function assertTestConfig(testConfig: TestConfig): void {
     assert.notEqual(testConfig, null, "TestConfig is null");
     assert.notEqual(
@@ -98,6 +114,7 @@ export type TesterValid =
     | {
           text?: string;
           ext?: string;
+          filePath?: string;
           inputPath?: string;
           options?: TextlintRuleOptions;
           description?: string;
@@ -143,6 +160,7 @@ export type TesterInvalid = {
     text?: string;
     output?: string;
     ext?: string;
+    filePath?: string;
     inputPath?: string;
     options?: TextlintRuleOptions;
     description?: string;
@@ -254,9 +272,10 @@ export const createTestLinter = (textlintKernelDescriptor: Promise<TextlintKerne
         return (await textlintKernelDescriptor).toKernelOptions();
     };
     return {
-        async lintText(text: string, ext: string) {
+        async lintText(text: string, ext: string, filePath?: string) {
             return kernel.lintText(text, {
                 ext,
+                filePath,
                 ...(await createKernelOptions())
             });
         },
@@ -269,9 +288,10 @@ export const createTestLinter = (textlintKernelDescriptor: Promise<TextlintKerne
                 ...(await createKernelOptions())
             });
         },
-        async fixText(text: string, ext: string) {
+        async fixText(text: string, ext: string, filePath?: string) {
             return kernel.fixText(text, {
                 ext,
+                filePath,
                 ...(await createKernelOptions())
             });
         },
@@ -297,7 +317,8 @@ export class TextLintTester {
     testValidPattern(testName: string, param: TextlintRuleModule | TestConfig, valid: TesterValid) {
         const text = typeof valid === "object" ? valid.text : valid;
         const inputPath = typeof valid === "object" ? valid.inputPath : undefined;
-        const ext = typeof valid === "object" && valid.ext !== undefined ? valid.ext : ".md";
+        const filePath = typeof valid === "object" ? valid.filePath : undefined;
+        const ext = resolveExt(typeof valid === "object" ? valid.ext : undefined, filePath);
         const options = typeof valid === "object" && valid.options !== undefined ? valid.options : undefined;
         const description =
             typeof valid === "object" && valid.description !== undefined ? valid.description : undefined;
@@ -308,8 +329,9 @@ export class TextLintTester {
                 testCaseOptions: options
             })
         );
-        const textCaseName = `${inputPath || text}`;
+        const textCaseName = filePath !== undefined ? `${filePath}: ${text}` : `${inputPath || text}`;
         it(textCaseName, () => {
+            assertNotBothInputPathAndFilePath(inputPath, filePath);
             if (inputPath) {
                 return testValid({
                     textlint,
@@ -321,6 +343,7 @@ export class TextLintTester {
                     textlint,
                     text,
                     ext,
+                    filePath,
                     description
                 });
             }
@@ -335,8 +358,9 @@ valid: [ "text", { text: "text" }, { inputPath: "path/to/file" } ]
     testInvalidPattern(testName: string, param: TextlintRuleModule | TestConfig, invalid: TesterInvalid) {
         const errors = invalid.errors;
         const inputPath = invalid.inputPath;
+        const filePath = invalid.filePath;
         const text = invalid.text;
-        const ext = invalid.ext !== undefined ? invalid.ext : ".md";
+        const ext = resolveExt(invalid.ext, filePath);
         const options = invalid.options;
         const description = invalid.description;
         const textlint = createTestLinter(
@@ -346,8 +370,9 @@ valid: [ "text", { text: "text" }, { inputPath: "path/to/file" } ]
                 testCaseOptions: options
             })
         );
-        const testCaseName = `${inputPath || text}`;
+        const testCaseName = filePath !== undefined ? `${filePath}: ${text}` : `${inputPath || text}`;
         it(testCaseName, () => {
+            assertNotBothInputPathAndFilePath(inputPath, filePath);
             if (inputPath) {
                 return testInvalid({
                     textlint,
@@ -360,6 +385,7 @@ valid: [ "text", { text: "text" }, { inputPath: "path/to/file" } ]
                     textlint,
                     text,
                     ext,
+                    filePath,
                     errors,
                     description
                 });
@@ -373,6 +399,7 @@ invalid: [ { text: "text", errors: [...] }, { inputPath: "path/to/file", errors:
         // --fix
         if (hasOwnProperty.call(invalid, "output")) {
             it(`Fixer: ${testCaseName}`, () => {
+                assertNotBothInputPathAndFilePath(inputPath, filePath);
                 if (isTestConfig(param)) {
                     param.rules.forEach((rule) => {
                         assertHasFixer(rule.rule, rule.ruleId);
@@ -384,7 +411,7 @@ invalid: [ { text: "text", errors: [...] }, { inputPath: "path/to/file", errors:
                 if (inputPath !== undefined) {
                     promise = textlint.fixFile(inputPath);
                 } else if (text !== undefined) {
-                    promise = textlint.fixText(text, ext);
+                    promise = textlint.fixText(text, ext, filePath);
                 } else {
                     throw new Error("Should set `text` or `inputPath`");
                 }
