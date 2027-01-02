@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798888915836,
+  "lastUpdate": 1798900132902,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -147125,6 +147125,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.26161551818000006,
             "range": "± 0.006404709000000008",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "c03813fba91b68c65aa0ae148483da2841539437",
+          "message": "chore(deps): update dependency @mdx-js/react to ^3.2.0",
+          "timestamp": "2027-01-02T14:27:26Z",
+          "tree_id": "7c94aa3f4c857cebc78be57dbddd8f155f98c572",
+          "url": "https://github.com/textlint/textlint/commit/c03813fba91b68c65aa0ae148483da2841539437"
+        },
+        "date": 1798900117550,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.18045046508,
+            "range": "± 0.044954399000000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.6000510128800001,
+            "range": "± 0.016514114999999996",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29188224468,
+            "range": "± 0.00651848100000002",
             "unit": "seconds"
           }
         ]
