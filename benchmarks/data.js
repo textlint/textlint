@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798878851494,
+  "lastUpdate": 1798878954994,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146705,6 +146705,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.37266510848,
             "range": "± 0.03157922499999999",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "b4308ab0deeb53b092aa4644ae0b516ef4ca2378",
+          "message": "test(textlint-tester): remove ts-node\n\nNode.js runs the test files directly. The tests import the built files in lib/, because src/ is CommonJS source without file extensions in imports.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T08:34:13Z",
+          "tree_id": "cca01d9f84a27f1d9c05809043ab9488c3d74af0",
+          "url": "https://github.com/textlint/textlint/commit/b4308ab0deeb53b092aa4644ae0b516ef4ca2378"
+        },
+        "date": 1798878937011,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.22057510408,
+            "range": "± 0.04366655600000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7505867592800002,
+            "range": "± 0.00596168500000005",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.37446456048000004,
+            "range": "± 0.01762277699999998",
             "unit": "seconds"
           }
         ]
