@@ -4,7 +4,7 @@ import { CliOptions, options } from "./options.js";
 import { createConfigFile } from "./config/config-initializer.js";
 import { TextLintFixer } from "./fixer/textlint-fixer.js";
 import { Logger } from "./util/logger.js";
-import { loadBuiltinPlugins, loadTextlintrc } from "./loader/TextlintrcLoader.js";
+import { loadBuiltinPlugins, loadCliTextlintrc } from "./loader/TextlintrcLoader.js";
 import { loadCliDescriptor } from "./loader/CliLoader.js";
 import { createLinter, TextlintFileSearchError } from "./createLinter.js";
 import { SeverityLevel } from "./shared/type/SeverityLevel.js";
@@ -49,7 +49,7 @@ const loadDescriptor = async (cliOptions: CliOptions) => {
     const cliDescriptor = await loadCliDescriptor(cliOptions);
     debug("cliDescriptor: %j", cliDescriptor);
     const textlintrcDescriptor = cliOptions.textlintrc
-        ? await loadTextlintrc({
+        ? await loadCliTextlintrc({
               configFilePath: cliOptions.config,
               node_modulesDir: cliOptions.rulesBaseDirectory
           })
