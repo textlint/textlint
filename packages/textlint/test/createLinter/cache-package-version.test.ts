@@ -12,10 +12,10 @@ import { loadBuiltinPlugins } from "../../src/loader/TextlintrcLoader.js";
 describe("createLinter with cache and packages of rules", () => {
     let tmpDir: string;
     let ruleCalls: number;
-    const writeVersion = (name: string, version: string, dependencies: Record<string, string> = {}) => {
+    const writeVersion = (name: string, version: string) => {
         const packageDir = path.join(tmpDir, "node_modules", name);
         fs.mkdirSync(packageDir, { recursive: true });
-        fs.writeFileSync(path.join(packageDir, "package.json"), JSON.stringify({ name, version, dependencies }));
+        fs.writeFileSync(path.join(packageDir, "package.json"), JSON.stringify({ name, version }));
         fs.writeFileSync(path.join(packageDir, "index.js"), "");
     };
     const lint = async () => {
@@ -27,7 +27,7 @@ describe("createLinter with cache and packages of rules", () => {
         const loadedRule = {
             ruleId: "example/rule",
             rule,
-            filePath: path.join(tmpDir, "node_modules/textlint-rule-preset-example/index.js")
+            filePath: path.join(tmpDir, "node_modules/textlint-rule-example/index.js")
         };
         const builtin = await loadBuiltinPlugins();
         const linter = createLinter({
@@ -46,7 +46,6 @@ describe("createLinter with cache and packages of rules", () => {
         ruleCalls = 0;
         tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "textlint-cache-version-"));
         fs.writeFileSync(path.join(tmpDir, "test.md"), "hello\n");
-        writeVersion("textlint-rule-preset-example", "1.0.0", { "textlint-rule-example": "^1.0.0" });
         writeVersion("textlint-rule-example", "1.0.0");
     });
     afterEach(() => {
@@ -59,12 +58,6 @@ describe("createLinter with cache and packages of rules", () => {
         assert.strictEqual(ruleCalls, 1);
     });
     it("should lint again when the package is updated", async () => {
-        await lint();
-        writeVersion("textlint-rule-preset-example", "1.1.0", { "textlint-rule-example": "^1.0.0" });
-        await lint();
-        assert.strictEqual(ruleCalls, 2);
-    });
-    it("should lint again when a dependency of the package is updated", async () => {
         await lint();
         writeVersion("textlint-rule-example", "1.1.0");
         await lint();

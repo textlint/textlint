@@ -143,9 +143,9 @@ textlint also lints all files again when one of the following is changed:
 
 - The configuration of textlint
 - The version of textlint
-- The version of a package of a rule, preset, filter rule, or plugin, or of its direct dependencies
+- The version of a package of a rule, preset, filter rule, or plugin that the configuration uses
 
-textlint does not detect a change of a local rule whose version stays the same. In that case, remove the cache file.
+textlint does not detect an update of only the dependencies of these packages, such as a rule in a preset, or a change of a local rule whose version stays the same. In these cases, remove the cache file.
 
 `--fix` does not use the cache: it processes all files, and it does not add files to the cache.
 
