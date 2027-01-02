@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798800863723,
+  "lastUpdate": 1798861429524,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145781,6 +145781,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.2873127723200001,
             "range": "± 0.00840320499999997",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "irfanfandi38@gmail.com",
+            "name": "Irfan fandi",
+            "username": "irfanfandi"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0a98c0db60b3c8f7283b4f960d0a36918cac407e",
+          "message": "docs(contributing): replace eslint with oxlint (#2121)\n\n## Problem\n\nThe contribution guideline still tells contributors to lint with ESLint:\n\n```sh\n$ pnpm run eslint\n$ pnpm run eslint:fix\n```\n\nNeither script exists. The repository migrated to oxlint in #1992, and\nthe root `package.json` now defines `lint` / `lint:fix`. Someone\nfollowing the \"Linting and Style\" section hits a \"Missing script\" error\non their first lint run.\n\n`docs/CONTRIBUTING.md` was last touched in #1538, before that migration.\n\n## Changes\n\nDocumentation only — no code or script changes.\n\n- Point the \"Linting and Style\" section at oxlint and the actual `lint`\n/ `lint:fix` scripts\n- Update the `--fix` link to oxlint's \"Automatic fixes\" page\n- Fix a stale copy-paste in the Versioning section: the major release\nbullet read \"results in **ESLint** reporting more errors by default\"\nwhere it means textlint\n\n## Verification\n\n- Checked every other command in `docs/CONTRIBUTING.md` against the root\n`package.json`. `build`, `website`, `format`, `test`, `test:examples`,\n`test:integration`, `test:docs`, `test:all`, `update:projectReferences`\nand `test:projectReferences` all still exist — only the two eslint\nscripts were stale.\n- Both new oxlint URLs return HTTP 200.\n- `pnpm install` and `pnpm run build` succeed.\n- textlint reports no errors on the changed file.\n\nOne note on that last point: to run textlint over `docs/` at all I had\nto disable the `prh` and `eslint` rules, because on current `master`\nboth fail to load — `website/prh.yml` and `website/.eslintrc.js` no\nlonger exist, and `textlint-rule-eslint@4.0.2` rejects `eslint@9`\n(`Unknown options: useEslintrc`). This is pre-existing and unrelated to\nthis PR. Happy to open a separate issue with the details if that is\nuseful.\n\nRef. #472\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_01BmXjszHU9gWCDtWbN6WMTz\n\nCo-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
+          "timestamp": "2027-01-02T03:42:32Z",
+          "tree_id": "ca191e65b955f24fa2b4b9b32f79d44884ae80f0",
+          "url": "https://github.com/textlint/textlint/commit/0a98c0db60b3c8f7283b4f960d0a36918cac407e"
+        },
+        "date": 1798861416452,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.16819890470000004,
+            "range": "± 0.043959427999999995",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5536210350999999,
+            "range": "± 0.02240561200000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.27440121910000004,
+            "range": "± 0.00970066399999997",
             "unit": "seconds"
           }
         ]
