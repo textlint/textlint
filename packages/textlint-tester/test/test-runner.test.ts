@@ -1,19 +1,15 @@
 import * as assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { describe, it } from "node:test";
-import { getTestRunner } from "../lib/src/test-runner.js";
+import { describe, it, vi } from "vitest";
+import { getTestRunner } from "../src/test-runner";
 
-const runFixture = (nodeOptions: string[], fixture = "rule-test.cjs") => {
+const runFixture = (nodeOptions: string[], fixture = "rule-test.js") => {
     const { NODE_TEST_CONTEXT: _, ...env } = process.env;
-    return spawnSync(
-        process.execPath,
-        [...nodeOptions, path.join(import.meta.dirname, "fixtures/node-test", fixture)],
-        {
-            encoding: "utf-8",
-            env
-        }
-    );
+    return spawnSync(process.execPath, [...nodeOptions, path.join(__dirname, "fixtures/node-test", fixture)], {
+        encoding: "utf-8",
+        env
+    });
 };
 
 describe("test-runner", () => {
@@ -37,7 +33,7 @@ describe("test-runner", () => {
         assert.strictEqual(status, 1, stdout);
     });
     it("should report each case when run() is called in test() of node:test", () => {
-        const { status, stdout } = runFixture(["--test", "--test-reporter=tap"], "run-in-test.cjs");
+        const { status, stdout } = runFixture(["--test", "--test-reporter=tap"], "run-in-test.js");
         assert.strictEqual(status, 1, stdout);
         assert.match(stdout, /^ +ok \d+ - first valid case$/m);
         assert.match(stdout, /^ +ok \d+ - second valid case$/m);
@@ -49,15 +45,14 @@ describe("test-runner", () => {
         assert.notStrictEqual(status, 0);
     });
     it("should prefer the global functions", () => {
-        const globals = globalThis as { describe?: unknown; it?: unknown };
         const describe = () => {};
         const it = () => {};
-        Object.assign(globals, { describe, it });
+        vi.stubGlobal("describe", describe);
+        vi.stubGlobal("it", it);
         try {
             assert.deepStrictEqual(getTestRunner(), { describe, it });
         } finally {
-            delete globals.describe;
-            delete globals.it;
+            vi.unstubAllGlobals();
         }
     });
 });

@@ -1,4 +1,4 @@
-import type { TextlintRuleContext, TextlintRuleReportHandler } from "@textlint/types";
+import { TextlintRuleContext, TextlintRuleReportHandler } from "@textlint/types";
 
 export default function (context: TextlintRuleContext): TextlintRuleReportHandler {
     const { Syntax, RuleError, report, fixer } = context;

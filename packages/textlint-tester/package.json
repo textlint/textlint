@@ -34,7 +34,7 @@
         "build": "tsc -b",
         "clean": "rimraf lib/ out/",
         "prepack": "npm run --if-present build",
-        "test": "node --test \"test/*.ts\"",
+        "test": "vitest run",
         "watch": "tsc -b --watch"
     },
     "dependencies": {
@@ -50,7 +50,8 @@
         "textlint-plugin-html": "catalog:",
         "textlint-rule-helper": "catalog:",
         "textlint-rule-max-number-of-lines": "catalog:",
-        "typescript": "catalog:"
+        "typescript": "catalog:",
+        "vitest": "catalog:"
     },
     "email": "azuciao@gmail.com"
 }

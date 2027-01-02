@@ -1,7 +1,8 @@
 // This file is run by ../../test-runner.test.ts
+// Node.js runs it directly, so it uses the built files in lib/
 const { default: TextLintTester } = require("../../../lib/src/index.js");
 const { getTestRunner } = require("../../../lib/src/test-runner.js");
-const { default: noTodoRule } = require("../rule/no-todo.ts");
+const noTodoRule = require("./no-todo.js");
 
 const tester = new TextLintTester();
 tester.run("no-todo", noTodoRule, {
