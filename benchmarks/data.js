@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798888843546,
+  "lastUpdate": 1798888915836,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -147083,6 +147083,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.3649797469,
             "range": "± 0.006978187999999996",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fdc9c60001104fb968ee65d390ddd5e8fcd036a3",
+          "message": "chore(deps): update dependency oxlint to ^1.100.0",
+          "timestamp": "2027-01-02T11:20:37Z",
+          "tree_id": "d57986a6679ece775d2564fd4b62642c178712fc",
+          "url": "https://github.com/textlint/textlint/commit/fdc9c60001104fb968ee65d390ddd5e8fcd036a3"
+        },
+        "date": 1798888903604,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.16506431037999997,
+            "range": "± 0.03189645700000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.5325669203800001,
+            "range": "± 0.04359141099999997",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.26161551818000006,
+            "range": "± 0.006404709000000008",
             "unit": "seconds"
           }
         ]
