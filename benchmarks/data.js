@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798888185956,
+  "lastUpdate": 1798888843546,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -147041,6 +147041,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.34068167008000005,
             "range": "± 0.05811002600000004",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e38ebe32c460c0c38621b1cac17f8586e08c557e",
+          "message": "v16.2.7 (#2315)\n\n<!-- Release notes generated using configuration in .github/release.yml\nat master -->\n\n## What's Changed\n### Bug Fixes\n* fix(resolver): publish type declarations by @roli-lpci in\nhttps://github.com/textlint/textlint/pull/2301\n* fix(linter-formatter): match JUnit suite counts to error and failure\nelements by @404rez in https://github.com/textlint/textlint/pull/2281\n* fix(mcp): match fix tool results to output schema by @conorbronsdon in\nhttps://github.com/textlint/textlint/pull/2296\n* fix(config-loader): preserve scoped package names on Windows by\n@hy20191108 in https://github.com/textlint/textlint/pull/2152\n* fix(textlint): report an unavailable formatter before processing files\nby @azu in https://github.com/textlint/textlint/pull/2307\n* fix(textlint): invalidate the cache when a package of rules is updated\nby @azu in https://github.com/textlint/textlint/pull/2308\n* fix(textlint): lint an empty text of --stdin by @SolRaze in\nhttps://github.com/textlint/textlint/pull/2300\n### Documentation\n* docs(contributing): replace eslint with oxlint by @irfanfandi in\nhttps://github.com/textlint/textlint/pull/2121\n* docs(configuring): fix the example that configures a rule in a preset\nby @azu in https://github.com/textlint/textlint/pull/2309\n### Dependency Updates\n* chore(deps): update dependency js-yaml to ^5.6.2 by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2303\n* chore(deps): update dependency rimraf to ^6.1.7 by @renovate[bot] in\nhttps://github.com/textlint/textlint/pull/2305\n\n## New Contributors\n* @roli-lpci made their first contribution in\nhttps://github.com/textlint/textlint/pull/2301\n* @404rez made their first contribution in\nhttps://github.com/textlint/textlint/pull/2281\n* @conorbronsdon made their first contribution in\nhttps://github.com/textlint/textlint/pull/2296\n* @hy20191108 made their first contribution in\nhttps://github.com/textlint/textlint/pull/2152\n* @irfanfandi made their first contribution in\nhttps://github.com/textlint/textlint/pull/2121\n\n**Full Changelog**:\nhttps://github.com/textlint/textlint/compare/v16.2.6...v16.2.7\n\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T11:18:57Z",
+          "tree_id": "9ba083af61ea2d53514f3267b44b3311c75bd477",
+          "url": "https://github.com/textlint/textlint/commit/e38ebe32c460c0c38621b1cac17f8586e08c557e"
+        },
+        "date": 1798888824737,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.2595018543,
+            "range": "± 0.241897808",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.7638546853000001,
+            "range": "± 0.03862322699999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.3649797469,
+            "range": "± 0.006978187999999996",
             "unit": "seconds"
           }
         ]
