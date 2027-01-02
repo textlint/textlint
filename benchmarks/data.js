@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798863483581,
+  "lastUpdate": 1798863605598,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146117,6 +146117,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.29087112658000003,
             "range": "± 0.006896082999999997",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "a3f313dc577b3f35e14f0b8011522b866226bf5a",
+          "message": "perf(textlint): do not resolve symlinks to find the package of a module\n\nThe path of a loaded module is already resolved, and the closest package.json is the same through a symlink.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T04:18:32Z",
+          "tree_id": "e1996e45c56493ddd99127fdc1004a71a531fcd5",
+          "url": "https://github.com/textlint/textlint/commit/a3f313dc577b3f35e14f0b8011522b866226bf5a"
+        },
+        "date": 1798863590392,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.19118799286000002,
+            "range": "± 0.11382461900000002",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.59252665366,
+            "range": "± 0.02914693299999993",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.28693557926,
+            "range": "± 0.008016000999999995",
             "unit": "seconds"
           }
         ]
