@@ -3,10 +3,15 @@ import { CliOptions } from "../options.js";
 import { TextlintKernelDescriptor, TextlintKernelRule } from "@textlint/kernel";
 import { normalizeTextlintPluginKey, normalizeTextlintRuleKey } from "@textlint/utils";
 import debug_ from "debug";
+import path from "node:path";
 import { loadFromDirAsESM } from "../engine/rule-loader.js";
 
 const debug = debug_("textlint:cli-loader");
-export const loadCliDescriptor = async (cliOptions: CliOptions) => {
+/**
+ * @param cliOptions
+ * @param configFilePath the path of the loaded config file, or undefined if there is no config file
+ */
+export const loadCliDescriptor = async (cliOptions: CliOptions, configFilePath?: string) => {
     const rawRules = Object.create(null);
     const rawPlugins = Object.create(null);
     // --rule
@@ -27,6 +32,9 @@ export const loadCliDescriptor = async (cliOptions: CliOptions) => {
         rawPlugins[normalizeTextlintPluginKey(plugin)] = true;
     });
     const result = await loadPackagesFromRawConfig({
+        // Look for the packages in the same directory as for the packages in the config file.
+        // If there is no config file, use the current working directory.
+        ...(configFilePath ? { configBaseDir: path.dirname(configFilePath) } : { cwd: process.cwd() }),
         node_moduleDir: cliOptions.rulesBaseDirectory,
         rawConfig: {
             ...(Object.keys(rawRules).length > 0 ? { rules: rawRules } : {}),

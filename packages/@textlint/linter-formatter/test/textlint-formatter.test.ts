@@ -1,5 +1,7 @@
 // LICENSE : MIT
 "use strict";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { getFormatterList, loadFormatter } from "../src/index.js";
 import { createTestMessage } from "./test-helper.js";
@@ -10,6 +12,22 @@ import * as assert from "node:assert";
 
 describe("@textlint/linter-formatter-test", function () {
     describe("loadFormatter", function () {
+        it("should load a formatter from the current working directory", async function () {
+            const originalCwd = process.cwd();
+            const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), "textlint-formatter-"));
+            const packageDir = path.join(projectDir, "node_modules", "textlint-formatter-in-project");
+            fs.mkdirSync(packageDir, { recursive: true });
+            fs.writeFileSync(path.join(packageDir, "index.js"), 'module.exports = () => "in project";');
+            process.chdir(projectDir);
+            try {
+                const formatter = await loadFormatter({ formatterName: "in-project", color: false });
+                assert.strictEqual(formatter.format([]), "in project");
+            } finally {
+                process.chdir(originalCwd);
+                fs.rmSync(projectDir, { recursive: true, force: true });
+            }
+        });
+
         it("should load stylish formatter", async function () {
             const formatterResult = await loadFormatter({
                 formatterName: "stylish",
