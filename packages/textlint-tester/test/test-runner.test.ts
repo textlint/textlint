@@ -4,9 +4,9 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { getTestRunner } from "../src/test-runner";
 
-const runFixture = (nodeOptions: string[]) => {
+const runFixture = (nodeOptions: string[], fixture = "rule-test.js") => {
     const { NODE_TEST_CONTEXT: _, ...env } = process.env;
-    return spawnSync(process.execPath, [...nodeOptions, path.join(__dirname, "fixtures/node-test/rule-test.js")], {
+    return spawnSync(process.execPath, [...nodeOptions, path.join(__dirname, "fixtures/node-test", fixture)], {
         encoding: "utf-8",
         env
     });
@@ -31,6 +31,14 @@ describe("test-runner", () => {
         const { status, stdout } = runFixture(["--test", "--test-reporter=tap", "--test-name-pattern=^valid case$"]);
         assert.match(stdout, /^ +ok \d+ - valid case$/m);
         assert.strictEqual(status, 1, stdout);
+    });
+    it("should report each case when run() is called in test() of node:test", () => {
+        const { status, stdout } = runFixture(["--test", "--test-reporter=tap"], "run-in-test.js");
+        assert.strictEqual(status, 1, stdout);
+        assert.match(stdout, /^ +ok \d+ - first valid case$/m);
+        assert.match(stdout, /^ +ok \d+ - second valid case$/m);
+        assert.match(stdout, /^ +not ok \d+ - TODO: wrong valid case$/m);
+        assert.match(stdout, /^# cancelled 0$/m);
     });
     it("should fail without a test runner", () => {
         const { status } = runFixture([]);

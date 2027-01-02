@@ -1,5 +1,3 @@
-import * as nodeTest from "node:test";
-
 export type DefineTest = (name: string, method: () => unknown) => unknown;
 export type TestRunner = {
     describe: DefineTest;
@@ -14,9 +12,10 @@ export type TestRunner = {
 const isNodeTestProcess = (): boolean =>
     process.env.NODE_TEST_CONTEXT !== undefined || process.execArgv.includes("--test");
 
-const nodeTestRunner: TestRunner = {
+// Load `node:test` only when it is used, because other environments may not have it
+const createNodeTestRunner = (nodeTest = process.getBuiltinModule("node:test")): TestRunner => ({
     describe(name, method) {
-        return nodeTest.describe(name, () => {
+        const suite = nodeTest.describe(name, () => {
             try {
                 method();
             } catch (error) {
@@ -28,13 +27,17 @@ const nodeTestRunner: TestRunner = {
                 });
             }
         });
+        // `describe` can be called in `test()` of `node:test`.
+        // Node.js 22 cancels the subtests that are not finished at the end of `test()`, so wait for them
+        nodeTest.after(() => suite);
+        return suite;
     },
     it(name, method) {
         return nodeTest.it(name, async () => {
             await method();
         });
     }
-};
+});
 
 const runImmediately: DefineTest = (_name, method) => method();
 
@@ -46,7 +49,7 @@ const runImmediately: DefineTest = (_name, method) => method();
  */
 export const getTestRunner = (): TestRunner => {
     const { describe, it } = globalThis as { describe?: unknown; it?: unknown };
-    const fallback = isNodeTestProcess() ? nodeTestRunner : { describe: runImmediately, it: runImmediately };
+    const fallback = isNodeTestProcess() ? createNodeTestRunner() : { describe: runImmediately, it: runImmediately };
     return {
         describe: typeof describe === "function" ? (describe as DefineTest) : fallback.describe,
         it: typeof it === "function" ? (it as DefineTest) : fallback.it
