@@ -51,23 +51,12 @@ export type CreateLinterOptions = {
      */
     cwd?: string;
 };
-/**
- * Return the versions of the packages of rules, filter rules, and plugins.
- * `@textlint/config-loader` adds `filePath` to the modules that it loads from packages.
- */
-const getPackageVersions = (descriptor: TextlintKernelDescriptor): string[] => {
-    const { rules = [], filterRules = [], plugins = [] } = descriptor.toKernelOptions();
-    const filePaths = [...rules, ...filterRules, ...plugins].flatMap((item) =>
-        "filePath" in item && typeof item.filePath === "string" ? [item.filePath] : []
-    );
-    return collectPackageVersions(filePaths);
-};
-
 const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Promise<string> => {
     try {
         const version = getTextlintVersion();
         const toString = JSON.stringify(descriptor.toJSON());
-        const packageVersions = getPackageVersions(descriptor).join(",");
+        const { rules = [], filterRules = [], plugins = [] } = descriptor.toKernelOptions();
+        const packageVersions = collectPackageVersions([...rules, ...filterRules, ...plugins]).join(",");
         const md5 = crypto.createHash("md5");
         return md5.update(`${version}-${toString}-${packageVersions}`, "utf8").digest("hex");
     } catch (error) {
