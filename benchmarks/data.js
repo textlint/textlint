@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798862314033,
+  "lastUpdate": 1798862418645,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -145991,6 +145991,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.26720496772,
             "range": "± 0.015914947999999984",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "06467b2dbd11dac3c3ea1a116bbefd2ad9440bed",
+          "message": "fix(textlint): invalidate the cache when a package of rules is updated\n\n`--cache` skipped unchanged files even after a rule was updated, because the\nhash had only the config and the version of textlint. Add the versions of the\npackages of rules, filter rules, and plugins, and of their direct dependencies.\n\nFixes #281\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T03:58:36Z",
+          "tree_id": "3a413c6ac28e0561799a0ad4205298922d1585c3",
+          "url": "https://github.com/textlint/textlint/commit/06467b2dbd11dac3c3ea1a116bbefd2ad9440bed"
+        },
+        "date": 1798862399516,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.23189011798,
+            "range": "± 0.18865180100000004",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.69252731818,
+            "range": "± 0.02670257900000006",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.33026880038,
+            "range": "± 0.006263740000000018",
             "unit": "seconds"
           }
         ]
