@@ -1,11 +1,23 @@
 import fs from "node:fs/promises";
+import { lstatSync, type Stats } from "node:fs";
 import debug0 from "debug";
 import path from "node:path";
-import { globSync } from "glob";
 import { pathToGlobPattern } from "path-to-glob-pattern";
 
 const debug = debug0("textlint:find-util");
-const DEFAULT_IGNORE_PATTERNS = ["**/.git/**", "**/node_modules/**"];
+/**
+ * The name of the ignore files that the CLI reads in the current directory and its subdirectories
+ */
+export const DEFAULT_IGNORE_FILE_NAME = ".textlintignore";
+/**
+ * The CLI reads `.gitignore` files too, unless `--no-gitignore` is given
+ */
+export const GITIGNORE_FILE_NAME = ".gitignore";
+/**
+ * Directories that are never searched, at any depth and also outside cwd.
+ * The walker does not read these directories.
+ */
+const SKIP_DIRECTORY_NAMES = [".git", "node_modules"];
 
 /**
  * Convert file paths to glob patterns
@@ -16,15 +28,40 @@ export function pathsToGlobPatterns(
     patterns: string[],
     options: { extensions?: string[]; cwd?: string } = {}
 ): string[] {
+    const cwd = options.cwd || process.cwd();
     const processPatterns = pathToGlobPattern({
         extensions: options.extensions || [],
-        cwd: options.cwd || process.cwd()
+        cwd
     });
-    return patterns.map(processPatterns);
+    return patterns.map((pattern) => {
+        // Only a directory becomes `dir/**/*.{ext}`.
+        // A symbolic link is kept as it is: the walker does not follow it, and does not report "not found" for it.
+        // Other arguments are kept as they are: path-to-glob-pattern normalizes them as paths, which changes a glob pattern such as `!(docs)/../*.md`
+        const converted = lstatOrNull(path.resolve(cwd, pattern))?.isDirectory() ? processPatterns(pattern) : pattern;
+        // The walker reads `!` at the start of an entry as an exclusion.
+        // `./` keeps an argument such as `!(README).md` or `!name.md` an entry that selects files
+        return converted.startsWith("!") ? `./${converted}` : converted;
+    });
 }
+const lstatOrNull = (filePath: string): Stats | null => {
+    try {
+        return lstatSync(filePath);
+    } catch {
+        return null;
+    }
+};
 export type SearchFilesOptions = {
     cwd: string;
+    /**
+     * The path of an ignore file.
+     * Its rules have the meaning of `.gitignore`, and they are matched from `cwd`.
+     */
     ignoreFilePath?: string;
+    /**
+     * The names of ignore files, such as `[".textlintignore"]`, that are read in `cwd` and in each of its subdirectories.
+     * The rules of a file have the meaning of `.gitignore`, and they apply to its directory and below.
+     */
+    ignoreFileNames?: string[];
 };
 
 export type SearchFilesNoTargetFileError = {
@@ -40,13 +77,14 @@ export type SearchFilesResult =
           ok: false;
           errors: SearchFilesResultError[];
       };
-const createIgnorePatterns = async (cwd: string, ignoreFilePath: string): Promise<string[]> => {
+const readIgnoreRules = async (cwd: string, ignoreFilePath: string): Promise<string[]> => {
     try {
         const normalizeIgnoreFilePath = path.resolve(cwd, ignoreFilePath);
         const ignoreFileContent = await fs.readFile(normalizeIgnoreFilePath, "utf-8");
-        return ignoreFileContent.split(/\r?\n/).filter((line: string) => !/^\s*$/.test(line) && !/^\s*#/.test(line));
+        // The walker reads comments and blank lines in the same way as Git
+        return ignoreFileContent.split(/\r?\n/);
     } catch (error) {
-        // If ignore file doesn't exist, return empty array (for default .textlintignore behavior)
+        // If ignore file doesn't exist, return empty array
         if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
             debug("ignore file not found: %s", ignoreFilePath);
             return [];
@@ -57,50 +95,80 @@ const createIgnorePatterns = async (cwd: string, ignoreFilePath: string): Promis
     }
 };
 /**
- * globby wrapper that support ignore options
- * @param patterns
+ * @secretlint/walker is an ES module, and textlint is built as CommonJS
+ */
+const importWalker = () => import("@secretlint/walker");
+type Walk = Awaited<ReturnType<typeof importWalker>>["walk"];
+let walkPromise: Promise<Walk> | undefined;
+const loadWalk = (): Promise<Walk> => {
+    walkPromise ??= importWalker().then((mod) => mod.walk);
+    return walkPromise;
+};
+/**
+ * The walker returns paths with `/`. Return the paths of the platform.
+ */
+const toPlatformPaths = (files: string[]): string[] => {
+    return path.sep === "/" ? files : files.map((filePath) => path.normalize(filePath));
+};
+/**
+ * Search files that match the patterns, and leave out ignored files
+ * @param patterns file paths, directory paths, or glob patterns
  * @param options
  */
 export const searchFiles = async (patterns: string[], options: SearchFilesOptions): Promise<SearchFilesResult> => {
     const cwd = options.cwd ?? process.cwd();
-    const ignoredPatterns: string[] = [...DEFAULT_IGNORE_PATTERNS];
-
-    // Only add ignore patterns if ignoreFilePath is explicitly provided
-    if (options.ignoreFilePath) {
-        const ignorePatterns = await createIgnorePatterns(cwd, options.ignoreFilePath);
-        ignoredPatterns.push(...ignorePatterns);
+    // The walker walks all of cwd for no pattern
+    if (patterns.length === 0) {
+        return {
+            ok: false,
+            errors: [
+                {
+                    type: "SearchFilesNoTargetFileError"
+                }
+            ]
+        };
     }
-
+    const walk = await loadWalk();
+    const ignoreRules: string[][] = [];
+    if (options.ignoreFilePath) {
+        ignoreRules.push(await readIgnoreRules(cwd, options.ignoreFilePath));
+    }
+    const ignoreFileNames = options.ignoreFileNames ?? [];
     debug("search patterns: %o", patterns);
-    debug("search ignore patterns: %o", ignoredPatterns);
-    // Glob support file path, we can pass file path directly
-    // https://github.com/azu/node-glob-example
-    // TODO: add pathsToGlobPatterns here
-    const files = globSync(patterns, {
+    debug("search ignore rules: %o, ignore files: %o", ignoreRules, ignoreFileNames);
+    const walkOptions = {
         cwd,
-        absolute: true,
-        nodir: true,
+        patterns,
+        // textlint has found dot files such as `.github/*.md`
         dot: true,
-        ignore: ignoredPatterns
+        // A symbolic link is not followed, and it is not in the results
+        followSymlinks: false,
+        skipDirectoryNames: SKIP_DIRECTORY_NAMES
+    };
+    const files = await walk({
+        ...walkOptions,
+        ignoreFileNames,
+        ignoreRules
     });
     debug("found files: %o", files);
     if (files.length > 0) {
         return {
             ok: true,
-            items: files
+            items: toPlatformPaths(files)
         };
     }
-    // If ignore file is matched and result is empty, it should be ignored
-    const filesWithoutIgnoreFiles = globSync(patterns, {
-        cwd,
-        absolute: true,
-        nodir: true,
-        dot: true
-        // no ignore
+    // If the result is empty because all files are ignored by ignore files or are symbolic links, it is not an error.
+    // This walk does not read ignore files, and it does not search .git and node_modules either.
+    // It lists symbolic links without reading their targets.
+    const filesWithoutIgnoreFiles = await walk({
+        ...walkOptions,
+        listSymlinks: true
     });
-    const isEmptyResultByIgnoreFile = files.length === 0 && filesWithoutIgnoreFiles.length !== 0;
-    if (isEmptyResultByIgnoreFile) {
-        debug("all files are ignored by ignore files. ignored files: %o", filesWithoutIgnoreFiles);
+    if (filesWithoutIgnoreFiles.length !== 0) {
+        debug(
+            "all files are ignored by ignore files or are symbolic links. ignored files: %o",
+            filesWithoutIgnoreFiles
+        );
         return {
             ok: true,
             items: []

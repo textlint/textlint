@@ -49,6 +49,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "catalog:",
+    "@secretlint/walker": "catalog:",
     "@textlint/config-loader": "workspace:*",
     "@textlint/feature-flag": "workspace:*",
     "@textlint/fixer-formatter": "workspace:*",
@@ -62,7 +63,6 @@
     "@textlint/utils": "workspace:*",
     "debug": "catalog:",
     "file-entry-cache": "catalog:",
-    "glob": "catalog:",
     "optionator": "catalog:",
     "path-to-glob-pattern": "catalog:",
     "zod": "catalog:"
@@ -83,7 +83,7 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "publishConfig": {
     "access": "public"
