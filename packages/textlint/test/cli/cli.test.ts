@@ -64,6 +64,39 @@ describe("cli-test", function () {
         Logger.log = originLog;
         Logger.write = originWrite;
     });
+    describe("when the formatter is not available", function () {
+        // `textlint --fix` and `textlint` have different built-in formatters
+        const notFoundFile = path.join(__dirname, "fixtures/not-found.md");
+        const runWithMockError = async (command: string) => {
+            const originError = Logger.error;
+            const errors: string[] = [];
+            Logger.error = function mockError(...message: unknown[]) {
+                errors.push(message.join(" "));
+            };
+            try {
+                return { status: await cli.execute(command), errors };
+            } finally {
+                Logger.error = originError;
+            }
+        };
+        // the target file does not exist, so the error of the formatter shows that no file has been processed
+        it("should report it before linting files", async function () {
+            const ruleDir = path.join(__dirname, "fixtures/rules");
+            const { status, errors } = await runWithMockError(
+                `--rulesdir ${ruleDir} -f unavailable-formatter ${notFoundFile}`
+            );
+            assert.strictEqual(status, 1);
+            assert.match(errors[0], /Could not find formatter unavailable-formatter/);
+        });
+        it("should report it before fixing files", async function () {
+            const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+            const { status, errors } = await runWithMockError(
+                `--rulesdir ${ruleDir} --fix -f unavailable-formatter ${notFoundFile}`
+            );
+            assert.strictEqual(status, 1);
+            assert.match(errors[0], /Could not find formatter unavailable-formatter/);
+        });
+    });
     describe("when pass linting", function () {
         it("should output checkstyle xml if the results length is 0", function () {
             return runWithMockLog(({ getLogs }) => {
