@@ -15,6 +15,11 @@ export type SelectedDescriptor = {
     hasEntry: boolean;
 };
 
+const createMatcher = (pattern: string): Minimatch => {
+    // The path to match has no `./` at the start
+    return new Minimatch(pattern.replace(/^(\.\/)+/, ""), { dot: true, nonegate: true, nocomment: true });
+};
+
 /**
  * Return a function that selects the descriptor for a file path.
  * The first entry that matches the file is used as it is, and it is not merged with the other entries.
@@ -39,9 +44,7 @@ export const createDescriptorSelector = (
     );
     const selectedForOthers = createSelected(descriptor.withoutEntries(), false);
     const matchers = new Map(
-        descriptor.entries
-            .flatMap((entry) => entry.files)
-            .map((pattern) => [pattern, new Minimatch(pattern, { dot: true, nonegate: true, nocomment: true })])
+        descriptor.entries.flatMap((entry) => entry.files).map((pattern) => [pattern, createMatcher(pattern)])
     );
     const baseDir = descriptor.configBaseDir ? path.resolve(descriptor.configBaseDir) : cwd;
     return (filePath) => {

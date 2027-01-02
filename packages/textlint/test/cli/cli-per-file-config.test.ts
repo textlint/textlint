@@ -134,6 +134,15 @@ describe("per-file config", () => {
             });
             assert.deepStrictEqual(errors, []);
         });
+        it("should accept a pattern that starts with ./", async () => {
+            writeConfig([
+                { files: ["./docs/**/*.md"], rules: { a: true } },
+                { files: ["**/*"], rules: { b: true } }
+            ]);
+            write("docs/a.md", "text");
+            write("a.md", "text");
+            assert.deepStrictEqual(await lint(["."]), { "docs/a.md": ["a:default"], "a.md": ["b:default"] });
+        });
         it("should not share the options of a preset between entries", async () => {
             writeConfig([
                 { files: ["a.md"], rules: { "preset-p": true } },
