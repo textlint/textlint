@@ -21,6 +21,8 @@ const nodeTestRunner: TestRunner = {
                 method();
             } catch (error) {
                 // Node.js 22 and 24 exit with 0 when the body of `describe` throws an error, so report it as a failed test
+                // `--test-name-pattern` can filter out this test, so set the exit code too
+                process.exitCode = 1;
                 nodeTest.it("should define tests", () => {
                     throw error;
                 });

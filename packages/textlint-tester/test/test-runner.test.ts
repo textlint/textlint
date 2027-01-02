@@ -27,6 +27,11 @@ describe("test-runner", () => {
             assert.match(stdout, /^ +not ok \d+ - should define tests$/m);
         });
     }
+    it("should fail for a broken suite when --test-name-pattern matches only another test", () => {
+        const { status, stdout } = runFixture(["--test", "--test-reporter=tap", "--test-name-pattern=^valid case$"]);
+        assert.match(stdout, /^ +ok \d+ - valid case$/m);
+        assert.strictEqual(status, 1, stdout);
+    });
     it("should fail without a test runner", () => {
         const { status } = runFixture([]);
         assert.notStrictEqual(status, 0);
