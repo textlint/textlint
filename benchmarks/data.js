@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798878731107,
+  "lastUpdate": 1798878851494,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146663,6 +146663,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.22450847514000002,
             "range": "± 0.007928292000000003",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "6da631e89c406f7a269ca0d53665b5cb39c7aefc",
+          "message": "docs: explain where textlint-scripts comes from\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T08:31:46Z",
+          "tree_id": "d51d15cc1598bdb03b709aca7f09e6ea553c1ca7",
+          "url": "https://github.com/textlint/textlint/commit/6da631e89c406f7a269ca0d53665b5cb39c7aefc"
+        },
+        "date": 1798878833356,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.25314523988000004,
+            "range": "± 0.22068291899999998",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.75099676008,
+            "range": "± 0.024804362000000024",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.37266510848,
+            "range": "± 0.03157922499999999",
             "unit": "seconds"
           }
         ]
