@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798862603494,
+  "lastUpdate": 1798863483581,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146075,6 +146075,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.32885007188,
             "range": "± 0.01343604100000001",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "caa6d7dae3384220d67798ab89696680afd0a445",
+          "message": "fix(textlint): look at only the versions of configured packages for the cache\n\nReading the dependencies of every package was slow with many rules.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T04:16:30Z",
+          "tree_id": "84ab5b39b3f23784ec8cecce2d692e3a61120d0c",
+          "url": "https://github.com/textlint/textlint/commit/caa6d7dae3384220d67798ab89696680afd0a445"
+        },
+        "date": 1798863467619,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.30648234478,
+            "range": "± 0.6866932290000001",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.60317828518,
+            "range": "± 0.02768723399999995",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.29087112658000003,
+            "range": "± 0.006896082999999997",
             "unit": "seconds"
           }
         ]
