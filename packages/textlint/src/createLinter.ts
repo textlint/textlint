@@ -18,6 +18,7 @@ import { TextlintFixResult } from "@textlint/types";
 import debug0 from "debug";
 import { separateByAvailability } from "./util/separate-by-availability.js";
 import { getTextlintVersion } from "./util/package-json.js";
+import { collectPackageVersions } from "./util/package-versions.js";
 
 const debug = debug0("textlint:createTextlint");
 
@@ -50,12 +51,23 @@ export type CreateLinterOptions = {
      */
     cwd?: string;
 };
+/**
+ * Rules are in the order in which they were loaded, and the order can differ between runs of the same config.
+ */
+const toSortedJSON = (items: object[]): string[] => items.map((item) => JSON.stringify(item)).sort();
+
 const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Promise<string> => {
     try {
         const version = getTextlintVersion();
-        const toString = JSON.stringify(descriptor.toJSON());
+        const { rule, filterRule, ...others } = descriptor.toJSON();
+        // Keep the order of plugins, because textlint uses the first plugin that supports the file extension
+        const toString = JSON.stringify([toSortedJSON(rule), toSortedJSON(filterRule), others]);
+        const { rules = [], filterRules = [], plugins = [] } = descriptor.toKernelOptions();
+        const packageVersions = collectPackageVersions([...rules, ...filterRules, ...plugins])
+            .sort()
+            .join(",");
         const md5 = crypto.createHash("md5");
-        return md5.update(`${version}-${toString}`, "utf8").digest("hex");
+        return md5.update(`${version}-${toString}-${packageVersions}`, "utf8").digest("hex");
     } catch (error) {
         // Fallback for some env
         // https://github.com/textlint/textlint/issues/597
@@ -67,10 +79,12 @@ const createHashForDescriptor = async (descriptor: TextlintKernelDescriptor): Pr
 const createExecutor = async (options: CreateLinterOptions): Promise<ExecuteFileBackerManager> => {
     const executeFileBackerManager = new ExecuteFileBackerManager();
     if (options.cache) {
+        const hashOfDescriptor = await createHashForDescriptor(options.descriptor);
         const cacheBaker = new CacheBacker({
             cache: options.cache ?? false,
             cacheLocation: options.cacheLocation ?? path.resolve(process.cwd(), ".textlintcache"),
-            hash: await createHashForDescriptor(options.descriptor),
+            // The result with `quiet` has no warnings, so a file cached with it can have messages without it
+            hash: options.quiet ? `${hashOfDescriptor}-quiet` : hashOfDescriptor,
             cacheStrategy: options.cacheStrategy ?? "metadata"
         });
         executeFileBackerManager.add(cacheBaker);

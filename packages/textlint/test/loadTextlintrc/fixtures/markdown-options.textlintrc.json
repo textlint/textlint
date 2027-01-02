@@ -1,0 +1,8 @@
+{
+    "plugins": {
+        "@textlint/markdown": {
+            "cjkFriendlyEmphasis": true,
+            "extensions": [".mdx"]
+        }
+    }
+}

@@ -64,6 +64,39 @@ describe("cli-test", function () {
         Logger.log = originLog;
         Logger.write = originWrite;
     });
+    describe("when the formatter is not available", function () {
+        // `textlint --fix` and `textlint` have different built-in formatters
+        const notFoundFile = path.join(__dirname, "fixtures/not-found.md");
+        const runWithMockError = async (command: string) => {
+            const originError = Logger.error;
+            const errors: string[] = [];
+            Logger.error = function mockError(...message: unknown[]) {
+                errors.push(message.join(" "));
+            };
+            try {
+                return { status: await cli.execute(command), errors };
+            } finally {
+                Logger.error = originError;
+            }
+        };
+        // the target file does not exist, so the error of the formatter shows that no file has been processed
+        it("should report it before linting files", async function () {
+            const ruleDir = path.join(__dirname, "fixtures/rules");
+            const { status, errors } = await runWithMockError(
+                `--rulesdir ${ruleDir} -f unavailable-formatter ${notFoundFile}`
+            );
+            assert.strictEqual(status, 1);
+            assert.match(errors[0], /Could not find formatter unavailable-formatter/);
+        });
+        it("should report it before fixing files", async function () {
+            const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+            const { status, errors } = await runWithMockError(
+                `--rulesdir ${ruleDir} --fix -f unavailable-formatter ${notFoundFile}`
+            );
+            assert.strictEqual(status, 1);
+            assert.match(errors[0], /Could not find formatter unavailable-formatter/);
+        });
+    });
     describe("when pass linting", function () {
         it("should output checkstyle xml if the results length is 0", function () {
             return runWithMockLog(({ getLogs }) => {
@@ -325,6 +358,13 @@ describe("cli-test", function () {
                 const expectedContent = await fs.promises.readFile(expectedFilePath, "utf-8");
                 assert.strictEqual(resultContent, expectedContent);
             });
+            it("should keep a single BOM when the file has one", async function () {
+                const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
+                await fs.promises.writeFile(targetFilePath, "\uFEFFThis is fix<REMOVE_MARK>");
+                const result = await cli.execute(`--rulesdir ${ruleDir} --fix ${targetFilePath}`);
+                assert.strictEqual(result, 0);
+                assert.strictEqual(await fs.promises.readFile(targetFilePath, "utf-8"), "\uFEFFThis is fixed.");
+            });
             it("should not write the file when nothing is fixed", async function () {
                 const ruleDir = path.join(__dirname, "fixtures/fixer-rules");
                 // these bytes are not valid as UTF-8, so writing the text back would change them
@@ -479,6 +519,17 @@ describe("cli-test", function () {
                 assert.strictEqual(fs.existsSync(cacheLocation), true);
                 // work fine
                 assert.strictEqual(result, 0);
+            });
+        });
+        it("should report the warnings that a run with --quiet did not show", function () {
+            return runWithMockLog(async ({ getLogs }) => {
+                const targetFile = path.join(__dirname, "fixtures/todo.html");
+                const configFile = path.join(__dirname, "fixtures/quite.textlintrc.json");
+                const args = `--cache --cache-location "${cacheLocation}" -c ${configFile} ${targetFile}`;
+                await cli.execute(`--quiet ${args}`);
+                assert.strictEqual(getLogs().length, 0);
+                await cli.execute(args);
+                assert.match(getLogs().join("\n"), /warning/);
             });
         });
         describe("with --fix", function () {

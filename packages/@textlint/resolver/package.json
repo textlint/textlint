@@ -1,6 +1,6 @@
 {
   "name": "@textlint/resolver",
-  "version": "16.2.2",
+  "version": "16.2.6",
   "description": "Module Resolver Utility for textlint",
   "keywords": [
     "textlint",
@@ -27,7 +27,9 @@
   },
   "files": [
     "bin/",
-    "src/"
+    "lib/",
+    "src/",
+    "!*.tsbuildinfo"
   ],
   "scripts": {
     "build": "tsc -b",

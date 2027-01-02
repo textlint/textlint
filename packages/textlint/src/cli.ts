@@ -213,15 +213,16 @@ export const cli = {
         try {
             if (cliOptions.fix) {
                 // --fix
-                const results = isStdinExecution(executeOptions)
-                    ? [await linter.fixText(executeOptions.text, executeOptions.stdinFilename)]
-                    : await linter.fixFiles(executeOptions.files);
-                debug("fix results: %j", results);
+                // load the formatter first, so that an unavailable formatter is reported before processing files
                 const formatter = await loadFixerFormatter({
                     formatterName: cliOptions.format,
                     color: cliOptions.color,
                     getSource: getStdinSource(executeOptions)
                 });
+                const results = isStdinExecution(executeOptions)
+                    ? [await linter.fixText(executeOptions.text, executeOptions.stdinFilename)]
+                    : await linter.fixFiles(executeOptions.files);
+                debug("fix results: %j", results);
                 const output = profiler.measure("format", undefined, () => formatter.format(results));
                 // --dry-run
                 if (cliOptions.dryRun) {
@@ -248,15 +249,16 @@ export const cli = {
                 }
             } else {
                 // lint as default
-                const results = isStdinExecution(executeOptions)
-                    ? [await linter.lintText(executeOptions.text, executeOptions.stdinFilename)]
-                    : await linter.lintFiles(executeOptions.files);
-                debug("lint results: %j", results);
+                // load the formatter first, so that an unavailable formatter is reported before processing files
                 const formatter = await loadLinterFormatter({
                     formatterName: cliOptions.format,
                     color: cliOptions.color,
                     getSource: getStdinSource(executeOptions)
                 });
+                const results = isStdinExecution(executeOptions)
+                    ? [await linter.lintText(executeOptions.text, executeOptions.stdinFilename)]
+                    : await linter.lintFiles(executeOptions.files);
+                debug("lint results: %j", results);
                 const output = profiler.measure("format", undefined, () => formatter.format(results));
                 if (printResultsOrSkip(output, cliOptions)) {
                     if (cliOptions.outputFile) {

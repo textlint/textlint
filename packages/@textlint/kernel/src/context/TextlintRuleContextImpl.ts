@@ -34,7 +34,7 @@ const ruleFixer = new TextlintRuleContextFixCommandGeneratorImpl();
 // A function that is returned from a function is allocated in the young generation.
 const createReport = (
     ruleId: string,
-    severityLevel: TextlintRuleSeverityLevel,
+    configuredSeverityLevel: TextlintRuleSeverityLevel | undefined,
     report: TextlintRuleContextReportFunction
 ): TextlintRuleContext["report"] => {
     return (node: TxtNode, ruleError: TextlintRuleError | TextlintRuleReportedObject, _shouldNotUsed?: never) => {
@@ -44,8 +44,11 @@ const createReport = (
         );
         invariant(_shouldNotUsed === undefined, "3rd argument should not be used. Usage: `report(node, ruleError);`");
         if (ruleError instanceof TextlintRuleErrorImpl) {
-            // severity come from `.textlintrc` option like `{ "<rule-name>" : { serverity: "warning" } } `
-            report({ ruleId, node, severity: severityLevel, ruleError });
+            // 1. `.textlintrc` option like `{ "<rule-name>" : { severity: "warning" } } `
+            // 2. the default of the rule like `new RuleError(message, { severity: "info" })`
+            // 3. error
+            const severity = configuredSeverityLevel ?? TextlintRuleSeverityLevelKeys[ruleError.severity ?? "error"];
+            report({ ruleId, node, severity, ruleError });
         } else {
             const ruleReportedObject: TextlintRuleReportedObject = ruleError;
             // severity come from report arguments like `report(node, { severity: 1 })`
@@ -71,7 +74,11 @@ export interface TextlintRuleContextArgs {
     sourceCode: TextlintSourceCode;
     report: TextlintRuleContextReportFunction;
     configBaseDir?: string;
-    severityLevel: TextlintRuleSeverityLevel;
+    /**
+     * severity level that is written in the config of the rule
+     * `undefined` means that the config does not have `severity`
+     */
+    configuredSeverityLevel: TextlintRuleSeverityLevel | undefined;
 }
 
 export class TextlintRuleContextImpl implements TextlintRuleContext {
@@ -84,8 +91,8 @@ export class TextlintRuleContextImpl implements TextlintRuleContext {
         this._ruleId = args.ruleId;
         this._sourceCode = args.sourceCode;
         this.locator = createPaddingLocator();
-        this._severityLevel = args.severityLevel;
-        this.report = createReport(args.ruleId, args.severityLevel, args.report);
+        this._severityLevel = args.configuredSeverityLevel ?? TextlintRuleSeverityLevelKeys.error;
+        this.report = createReport(args.ruleId, args.configuredSeverityLevel, args.report);
         this.getFilePath = createGetFilePath(args.sourceCode);
         this.getSource = createGetSource(args.sourceCode);
         this.getConfigBaseDir = createGetConfigBaseDir(args.configBaseDir);

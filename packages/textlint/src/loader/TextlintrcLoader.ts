@@ -57,7 +57,9 @@ export const loadTextlintrc = async (options?: LoadTextlintrcOptions): Promise<T
     const builtInPlugins = await loadBuiltInPlugins();
     return new TextlintKernelDescriptor({
         rules,
-        plugins: [...builtInPlugins, ...plugins],
+        // The first plugin that supports the file extension is used.
+        // Put the configured plugins first, so that their options apply to the files that the built-in plugins support.
+        plugins: [...plugins, ...builtInPlugins],
         filterRules,
         configBaseDir: path.dirname(result.configFilePath)
     });

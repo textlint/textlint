@@ -193,13 +193,15 @@ The way of configuration is same with textlint-rule.
 }
 ```
 
-Put the config of `foo` rule in `text-rule-preset-example` rule-preset.
+To configure a rule in the preset, nest it under the preset name.
+For example, textlint reports the `foo` rule of `textlint-rule-preset-example` as `example/foo`.
+The following config disables it:
 
-```json5
+```json
 {
   "rules": {
     "preset-example": {
-        "foo": true // configuration for "textlint-rule-foo" in "textlint-rule-preset-bar"
+      "foo": false
     }
   }
 }
@@ -255,6 +257,7 @@ One more example, `very-nice-rule` is useful, but you want to ignore some report
 textlint can treat markdown and text file by default.
 
 textlint support other file format by plugin.
+If more than one plugin in your config supports the same file extension, textlint uses the one that is written first.
 
 - Other plugin
     - see [Processor Plugin list](https://github.com/textlint/textlint/wiki/Collection-of-textlint-rule#processor-plugin-list).
@@ -281,6 +284,9 @@ For example, if you want to treat `.hown` as markdown, put following config to `
     }
 }
 ```
+
+The plugins in your config take precedence over the built-in plugins.
+If a plugin in your config supports `.md` or `.txt`, textlint uses it, with its options, for these files.
 
 
 ## Sharable Configuration
