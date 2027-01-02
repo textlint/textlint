@@ -42,7 +42,7 @@ Options:
   --dry-run                   Enable dry-run mode for --fix. Only show result, don't change the file.
   --debug                     Outputs debugging information
   --profile                   Print where the time of the run is spent instead of the results. - default: false
-  --print-config              Print the config object to stdout
+  --print-config              Print the config object to stdout. With a file path, print the config for the file.
   -v, --version               Outputs the version number.
 
 Using stdin:

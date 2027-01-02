@@ -1,8 +1,9 @@
 import { rcFile } from "rc-config-loader";
 import { TextLintModuleResolver } from "./textlint-module-resolver.js";
 import { loadFilterRules, loadPlugins, loadRules } from "./loader.js";
-import { TextlintRcConfig } from "./TextlintRcConfig.js";
-import type { TextlintConfigDescriptor } from "./TextlintConfigDescriptor.js";
+import type { TextlintRcConfig, TextlintRcConfigRoot } from "./TextlintRcConfig.js";
+import { getEntryName, validateFilesOfConfig } from "./config-entries.js";
+import type { TextlintConfigDescriptor, TextlintConfigDescriptorEntry } from "./TextlintConfigDescriptor.js";
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs";
 
@@ -42,13 +43,13 @@ export type TextlintLintConfigLoaderResult =
           ok: true;
           config: TextlintConfigDescriptor; // Core Option object
           configFilePath: string;
-          rawConfig: TextlintRcConfig;
+          rawConfig: TextlintRcConfigRoot;
       }
     | {
           // load config error
           ok: false;
           configFilePath?: string;
-          rawConfig?: TextlintRcConfig;
+          rawConfig?: TextlintRcConfigRoot;
           error: {
               message: string;
               errors: Error[];
@@ -59,7 +60,7 @@ export type TextlintConfigLoaderRawResult =
     | {
           ok: true;
           configFilePath: string;
-          rawConfig: TextlintRcConfig;
+          rawConfig: TextlintRcConfigRoot;
       }
     | {
           ok: false;
@@ -72,7 +73,7 @@ export type TextlintLoadPackagesFromRawConfigOptions = {
     /**
      * Loaded config object
      */
-    rawConfig: TextlintRcConfig;
+    rawConfig: TextlintRcConfigRoot;
     /**
      * node_modules directory path
      * Default: undefined
@@ -104,32 +105,31 @@ export type TextlintLoadPackagesFromRawConfigResult =
       };
 
 /**
- * Load packages in RawConfig and return loaded config object
- * @param options
+ * Load packages of one config object
  */
-export const loadPackagesFromRawConfig = async (
-    options: TextlintLoadPackagesFromRawConfigOptions
+const loadPackagesFromConfigObject = async (
+    rawConfig: TextlintRcConfig,
+    options: Omit<TextlintLoadPackagesFromRawConfigOptions, "rawConfig">
 ): Promise<TextlintLoadPackagesFromRawConfigResult> => {
-    // TODO: validation
     // Search textlint's module
     const moduleResolver = new TextLintModuleResolver({
         rulesBaseDirectory: options.node_moduleDir
     });
     // rules
     const { rules, rulesError } = await loadRules({
-        rulesObject: options.rawConfig.rules ?? {},
+        rulesObject: rawConfig.rules ?? {},
         moduleResolver,
         testReplaceDefinitions: options.testReplaceDefinitions?.rule
     });
     // filterRules
     const { filterRules, filterRulesError } = await loadFilterRules({
-        rulesObject: options.rawConfig.filters ?? {},
+        rulesObject: rawConfig.filters ?? {},
         moduleResolver,
         testReplaceDefinitions: options.testReplaceDefinitions?.filterRules
     });
     // plugins
     const { plugins, pluginsError } = await loadPlugins({
-        pluginsObject: options.rawConfig.plugins ?? {},
+        pluginsObject: rawConfig.plugins ?? {},
         moduleResolver,
         testReplaceDefinitions: options.testReplaceDefinitions?.plugins
     });
@@ -163,6 +163,77 @@ export const loadPackagesFromRawConfig = async (
     };
 };
 /**
+ * Load packages in RawConfig and return loaded config object
+ * @param options
+ */
+export const loadPackagesFromRawConfig = async (
+    options: TextlintLoadPackagesFromRawConfigOptions
+): Promise<TextlintLoadPackagesFromRawConfigResult> => {
+    const { rawConfig, ...loadOptions } = options;
+    const validationErrors = validateFilesOfConfig(rawConfig);
+    if (validationErrors.length > 0) {
+        return {
+            ok: false,
+            error: {
+                message: "textlint config is not valid",
+                errors: validationErrors
+            }
+        };
+    }
+    if (!Array.isArray(rawConfig)) {
+        return loadPackagesFromConfigObject(rawConfig, loadOptions);
+    }
+    const results = await Promise.all(
+        rawConfig.map(async (entry): Promise<TextlintLoadPackagesFromRawConfigResult> => {
+            try {
+                return await loadPackagesFromConfigObject(entry, loadOptions);
+            } catch (error) {
+                // A plugin in a list of names throws an error when it is not found
+                return {
+                    ok: false,
+                    error: {
+                        message: "Can not load the entry",
+                        errors: [error instanceof Error ? error : new Error(String(error))]
+                    }
+                };
+            }
+        })
+    );
+    const entries: TextlintConfigDescriptorEntry[] = [];
+    const errors: Error[] = [];
+    results.forEach((result, index) => {
+        const entry = rawConfig[index];
+        if (result.ok) {
+            const { rules, plugins, filterRules } = result.config;
+            entries.push({ files: entry.files, rules, plugins, filterRules });
+        } else {
+            errors.push(
+                ...result.error.errors.map(
+                    (error) => new Error(`${getEntryName(index, entry)}: ${error.message}`, { cause: error })
+                )
+            );
+        }
+    });
+    if (errors.length > 0) {
+        return {
+            ok: false,
+            error: {
+                message: "Can not load the packages of the entries",
+                errors
+            }
+        };
+    }
+    return {
+        ok: true,
+        config: {
+            rules: [],
+            plugins: [],
+            filterRules: [],
+            entries
+        }
+    };
+};
+/**
  *  Load config file and return config object that is loaded rule instance.
  * @param options
  */
@@ -186,6 +257,7 @@ export const loadConfig = async (options: TextlintConfigLoaderOptions): Promise<
         return {
             ok: false,
             configFilePath: rawResult.configFilePath,
+            rawConfig: rawResult.rawConfig,
             error: result.error
         };
     }
@@ -203,7 +275,7 @@ export const loadConfig = async (options: TextlintConfigLoaderOptions): Promise<
  */
 export const loadRawConfig = async (options: TextlintConfigLoaderOptions): Promise<TextlintConfigLoaderRawResult> => {
     try {
-        const results = rcFile<TextlintRcConfig>("textlint", {
+        const results = rcFile<TextlintRcConfigRoot>("textlint", {
             cwd: options.cwd,
             configFileName: options.configFilePath,
             packageJSON: {

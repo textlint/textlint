@@ -172,4 +172,63 @@ describe("TextlintKernelDescriptor", () => {
             });
         });
     });
+    describe("entries", () => {
+        const plugin = (id: string, extension: string) => ({ pluginId: id, plugin: createDummyPlugin([extension]) });
+        const rule = (ruleId: string) => ({ ruleId, rule: exampleRule, options: { ruleId } });
+        const ruleIds = (descriptor?: TextlintKernelDescriptor) => descriptor?.rule.descriptors.map(({ id }) => id);
+        const createDescriptor = () =>
+            new TextlintKernelDescriptor({
+                configBaseDir: "/path",
+                rules: [],
+                filterRules: [],
+                plugins: [plugin("markdown", ".md")],
+                entries: [
+                    { files: ["a"], rules: [rule("a")], filterRules: [], plugins: [plugin("ts", ".ts")] },
+                    { files: ["b", "a"], rules: [rule("b")], filterRules: [], plugins: [] }
+                ]
+            });
+        it("should find the first entry that matches", () => {
+            const descriptor = createDescriptor();
+            assert.deepStrictEqual(ruleIds(descriptor.findEntry((pattern) => pattern === "a")?.descriptor), ["a"]);
+            assert.deepStrictEqual(ruleIds(descriptor.findEntry((pattern) => pattern === "b")?.descriptor), ["b"]);
+            assert.strictEqual(
+                descriptor.findEntry(() => false),
+                undefined
+            );
+        });
+        it("should have the extensions and the rules of all entries", () => {
+            const descriptor = createDescriptor();
+            assert.deepStrictEqual(descriptor.availableExtensions, [".md", ".ts"]);
+            assert.strictEqual(descriptor.hasEnabledRule, true);
+            assert.strictEqual(descriptor.withoutEntries().hasEnabledRule, false);
+        });
+        it("should throw an error when it is converted without choosing an entry", () => {
+            const descriptor = createDescriptor();
+            assert.throws(() => descriptor.toKernelOptions(), /findEntry/);
+            assert.strictEqual(descriptor.entries[0].descriptor.toKernelOptions().configBaseDir, "/path");
+            assert.strictEqual(descriptor.withoutEntries().toKernelOptions().plugins?.length, 1);
+        });
+        it("should concat the other descriptor to every entry", () => {
+            const common = new TextlintKernelDescriptor({ rules: [rule("cli")], filterRules: [], plugins: [] });
+            const before = common.concat(createDescriptor());
+            assert.deepStrictEqual(
+                [ruleIds(before), ...before.entries.map((entry) => ruleIds(entry.descriptor))],
+                [["cli"], ["cli", "a"], ["cli", "b"]]
+            );
+            assert.strictEqual(before.entries[0].descriptor.configBaseDir, "/path");
+            const after = createDescriptor().concat(common);
+            assert.deepStrictEqual(
+                [ruleIds(after), ...after.entries.map((entry) => ruleIds(entry.descriptor))],
+                [["cli"], ["a", "cli"], ["b", "cli"]]
+            );
+        });
+        it("should have the entries in JSON", () => {
+            assert.deepStrictEqual(JSON.parse(JSON.stringify(createDescriptor())).entries[1], {
+                files: ["b", "a"],
+                rule: [{ id: "b", options: { ruleId: "b" } }],
+                filterRule: [],
+                plugin: []
+            });
+        });
+    });
 });

@@ -39,7 +39,7 @@ The flow is a straight line, so a list describes it.
 3. The CLI adds the rules and plugins of the command line for every file.
 4. `createLinter` searches for files with the extensions of all plugins.
 5. For each file, `createLinter` finds the first entry that matches the path and passes its rules, plugins, and filter rules to the kernel. When no entry matches, only those of the command line and the built-in plugins are left.
-6. When none of the chosen plugins supports the file, `createLinter` skips it.
+6. When none of the chosen plugins supports the file, `createLinter` skips it. For a text, it returns a result without messages, because a caller cannot know this from the extensions of all entries.
 
 The kernel options of an entry are prepared once and reused, because many files share the same entry.
 
@@ -60,9 +60,10 @@ Data that a rule module keeps, such as a dictionary, is therefore not loaded aga
 
 ### Configuration loader
 
-The type of the configuration becomes an object or a list of entries.
+The type of the configuration is an object or a list of entries.
 The two are told apart by their type, so no key marks the form.
 The result of loading has the entries only for a list, so callers that load an object see the same result.
+For a list, the rules, plugins, and filter rules outside the entries are empty.
 A developer who reads the raw configuration has to handle both forms.
 
 The loader receives data in which YAML aliases and JavaScript variables are already expanded.
@@ -74,12 +75,12 @@ When an object fails to load, it returns only the built-in plugins, and the CLI 
 
 ### Kernel descriptor
 
-The descriptor gains a method that returns the descriptor for one file.
+The descriptor has a method that finds the first entry for a file. The entry has its own descriptor.
 The caller passes a function that tests patterns, because matching paths needs Node.js and the kernel also runs in browsers.
-The returned descriptor has no entries, like one made from an object.
+The descriptor of an entry has no entries, like one made from an object.
 
 `concat`, which combines the command line and the configuration, adds the rules and plugins of the command line to every entry, and keeps them for files that match no entry.
-The existing priority applies: when both sides have the same rule, the first one wins.
+The order is the same as for an object, with the command line first.
 The check for "no rules" looks at all entries.
 
 `toKernelOptions` throws an error when the descriptor has entries.
@@ -113,7 +114,7 @@ Enabled rules keep their form, so tools that read the JSON continue to work.
 
 ### Notice about files without an entry
 
-`createLinter` knows which of the files it found match no entry, and the CLI prints the notice after the run.
+`createLinter` knows which of the files it found match no entry, and passes them to a function that the caller gives. The CLI prints the notice after the run.
 The results keep their form, because formatters and editors read them.
 
 ### Cache
@@ -143,7 +144,7 @@ Patterns come from the configuration of the project, which can already load and 
 Versions of textlint without this feature cannot load a list of entries. They fail without linting a file, so files are not checked by the wrong rules or options.
 The documentation states the first version that supports a list, and shows how to share options in YAML and JavaScript. It also explains that only the first matching entry is used, because ESLint merges all matching objects of its list.
 
-`@textlint/script-compiler`, which builds a configuration into a script for browsers, does not support a list and fails with an error. A script receives text without a path, so it cannot choose an entry.
+`@textlint/script-compiler`, which is in another repository and builds a configuration into a script for browsers, does not support a list. A script receives text without a path, so it cannot choose an entry. It has to report an error when the loaded configuration has entries.
 
 ## Alternatives considered
 

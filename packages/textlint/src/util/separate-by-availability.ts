@@ -1,6 +1,13 @@
 import path from "node:path";
 
 /**
+ * Return true if one of the extensions is for the file
+ */
+export const isAvailableFile = (filePath: string, extensions: string[]): boolean => {
+    return extensions.includes(path.extname(filePath) || path.basename(filePath));
+};
+
+/**
  * classify files by extname
  * unAvailableFilePath will be used for warning.
  * If The user can use glob pattern like `src/*.js` as arguments, It will be expanded by shell.
@@ -18,11 +25,10 @@ export function separateByAvailability(
     const availableFiles: string[] = [];
     const unAvailableFiles: string[] = [];
     files.forEach((filePath) => {
-        const extname = path.extname(filePath) || path.basename(filePath);
-        if (extensions.indexOf(extname) === -1) {
-            unAvailableFiles.push(filePath);
-        } else {
+        if (isAvailableFile(filePath, extensions)) {
             availableFiles.push(filePath);
+        } else {
+            unAvailableFiles.push(filePath);
         }
     });
     return {

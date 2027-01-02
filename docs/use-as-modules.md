@@ -37,6 +37,7 @@ The modern textlint API provides these core functions:
   - `scanFilePath(filePath): Promise<ScanFilePathResult>`: Check if a file path is lintable
 
 - **`loadTextlintrc(options?)`**: Load `.textlintrc` configuration file
+  - It throws an error when a configuration that is a [list for different files](./configuring.md#different-config-for-different-files) is not valid
 - **`loadLinterFormatter(options)`**: Load output formatter for lint results
 - **`loadFixerFormatter(options)`**: Load output formatter for fix results
 

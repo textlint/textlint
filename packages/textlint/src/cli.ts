@@ -6,9 +6,10 @@ import { TextLintFixer } from "./fixer/textlint-fixer.js";
 import { Logger } from "./util/logger.js";
 import { loadBuiltinPlugins, loadTextlintrc } from "./loader/TextlintrcLoader.js";
 import { loadCliDescriptor } from "./loader/CliLoader.js";
+import { createDescriptorSelector } from "./util/descriptor-selector.js";
 import { createLinter, TextlintFileSearchError } from "./createLinter.js";
 import { SeverityLevel } from "./shared/type/SeverityLevel.js";
-import { printResults, showEmptyRuleWarning } from "./cli-util.js";
+import { printResults, showEmptyRuleWarning, showFilesWithoutEntryNotice } from "./cli-util.js";
 import { loadFixerFormatter, loadLinterFormatter } from "./formatter.js";
 import type { McpServerOptions } from "./mcp/server.js";
 import { profiler } from "@textlint/kernel";
@@ -115,7 +116,16 @@ export const cli = {
                 verbose: !currentOptions.quiet
             });
         } else if (currentOptions.printConfig) {
-            const descriptor = await loadDescriptor(currentOptions);
+            if (files.length > 1) {
+                Logger.error("--print-config accepts only one file, because the config can differ for each file.");
+                return Promise.resolve(1);
+            }
+            const loadedDescriptor = await loadDescriptor(currentOptions);
+            // The file does not have to exist
+            const descriptor =
+                files.length === 1
+                    ? createDescriptorSelector(loadedDescriptor, { cwd: process.cwd() })(files[0]).descriptor
+                    : loadedDescriptor;
             Logger.log(JSON.stringify(descriptor, null, 4));
             return Promise.resolve(0);
         } else if (currentOptions.mcp) {
@@ -195,19 +205,22 @@ export const cli = {
         // cli > textlintrc
         // if cli and textlintrc have same option, cli option is prior.
         const descriptor = await profiler.measureAsync("load-config", undefined, () => loadDescriptor(cliOptions));
-        const hasRuleAtLeastOne = descriptor.rule.lintableDescriptors.length > 0;
-        if (!hasRuleAtLeastOne) {
+        if (!descriptor.hasEnabledRule) {
             // the summary of --profile is on the standard output, so the warning goes to the standard error
             showEmptyRuleWarning(cliOptions.profile ? Logger.error : Logger.log);
             return Promise.resolve(1);
         }
+        let filesWithoutEntry: string[] = [];
         const linter = createLinter({
             cache: cliOptions.cache,
             cacheLocation: cliOptions.cacheLocation,
             cacheStrategy: cliOptions.cacheStrategy,
             quiet: cliOptions.quiet,
             ignoreFilePath: cliOptions.ignorePath,
-            descriptor
+            descriptor,
+            onFilesWithoutEntry: (filePaths) => {
+                filesWithoutEntry = filePaths;
+            }
         });
 
         try {
@@ -281,6 +294,10 @@ export const cli = {
             // Handle other unexpected errors
             Logger.error("Unexpected error during file processing:", error);
             return 1;
+        } finally {
+            if (filesWithoutEntry.length > 0) {
+                showFilesWithoutEntryNotice(filesWithoutEntry);
+            }
         }
     }
 };

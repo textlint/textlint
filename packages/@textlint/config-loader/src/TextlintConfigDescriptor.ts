@@ -98,6 +98,15 @@ export type TextlintConfigRulePreset = {
     filePath: string;
     moduleName: string;
 };
+export type TextlintConfigDescriptorEntry = {
+    /**
+     * Glob patterns relative to the directory of the config file
+     */
+    files: string[];
+    plugins: TextlintConfigPlugin[];
+    rules: TextlintConfigRule[];
+    filterRules: TextlintConfigFilterRule[];
+};
 export type TextlintConfigDescriptor = {
     // plugins
     plugins: TextlintConfigPlugin[];
@@ -106,4 +115,7 @@ export type TextlintConfigDescriptor = {
     rules: TextlintConfigRule[];
     // filterRules
     filterRules: TextlintConfigFilterRule[];
+    // entries of a config that is a list
+    // If it is defined, the other properties are empty
+    entries?: TextlintConfigDescriptorEntry[];
 };

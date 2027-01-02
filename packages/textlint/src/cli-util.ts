@@ -17,6 +17,23 @@ https://github.com/textlint/textlint/blob/master/docs/configuring.md
 `);
 };
 
+const MAX_FILES_IN_NOTICE = 5;
+/**
+ * A file that no rule checked looks like a file without errors in the results, so tell it in every run.
+ * It goes to the standard error, because the standard output has the output of the formatter.
+ */
+export const showFilesWithoutEntryNotice = (filePaths: string[]) => {
+    const names = filePaths.slice(0, MAX_FILES_IN_NOTICE).map((filePath) => path.relative(process.cwd(), filePath));
+    const rest = filePaths.length - names.length;
+    const count = filePaths.length === 1 ? "1 file matches" : `${filePaths.length} files match`;
+    Logger.warn(`${count} no entry of the textlint config, so no rules in the config checked ${
+        filePaths.length === 1 ? "it" : "them"
+    }:
+${names.map((name) => `- ${name}`).join("\n")}${rest > 0 ? `\n- and ${rest} more` : ""}
+Add an entry for ${filePaths.length === 1 ? "it" : "them"}. An entry without rules turns off this notice.
+`);
+};
+
 /**
  * Print results of lining text.
  * @param {string} output the output text which is formatted by {@link TextLintEngine.formatResults}
