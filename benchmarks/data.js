@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798863605598,
+  "lastUpdate": 1798863685413,
   "repoUrl": "https://github.com/textlint/textlint",
   "entries": {
     "Benchmark": [
@@ -146159,6 +146159,48 @@ window.BENCHMARK_DATA = {
             "name": "npm run bench:jtf-style",
             "value": 0.28693557926,
             "range": "± 0.008016000999999995",
+            "unit": "seconds"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "committer": {
+            "email": "noreply@anthropic.com",
+            "name": "Claude",
+            "username": "claude"
+          },
+          "distinct": true,
+          "id": "ce3d37e19d2197305105848e98a2e431758a9da1",
+          "message": "refactor(textlint): collect the package versions in a single loop\n\nThe hash already depends on the order of the rules, so sorting the versions is not needed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01TSdrAFgLtQ6zcb9VUJxGHS\nCo-authored-by: azu <azu@users.noreply.github.com>",
+          "timestamp": "2027-01-02T04:20:14Z",
+          "tree_id": "c9f032bbe57805c3185bb9b70b80c9744363f773",
+          "url": "https://github.com/textlint/textlint/commit/ce3d37e19d2197305105848e98a2e431758a9da1"
+        },
+        "date": 1798863673882,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "npm run bench:self",
+            "value": 0.14995622732000002,
+            "range": "± 0.05535319999999999",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:technical-writing",
+            "value": 0.47648200832,
+            "range": "± 0.019399553999999986",
+            "unit": "seconds"
+          },
+          {
+            "name": "npm run bench:jtf-style",
+            "value": 0.23080763932000004,
+            "range": "± 0.008464190999999982",
             "unit": "seconds"
           }
         ]
