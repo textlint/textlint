@@ -193,13 +193,15 @@ The way of configuration is same with textlint-rule.
 }
 ```
 
-Put the config of `foo` rule in `text-rule-preset-example` rule-preset.
+To configure a rule in the preset, nest it under the preset name.
+For example, textlint reports the `foo` rule of `textlint-rule-preset-example` as `example/foo`.
+The following config disables it:
 
-```json5
+```json
 {
   "rules": {
     "preset-example": {
-        "foo": true // configuration for "textlint-rule-foo" in "textlint-rule-preset-bar"
+      "foo": false
     }
   }
 }
