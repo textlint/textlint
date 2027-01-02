@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import { describe, it } from "vitest";
 import * as path from "node:path";
 import * as assert from "node:assert";
-import { loadRawConfig, loadPackagesFromRawConfig } from "../src/index.js";
+import { loadRawConfig, loadPackagesFromRawConfig, normalizeRulesDirs } from "../src/index.js";
 
 const currentDir = __dirname;
 const fixturesDir = path.join(currentDir, "snapshots");
@@ -161,6 +161,33 @@ describe("@textlint/config-loader", () => {
         it("should keep the order of the plugins array", async () => {
             assert.deepStrictEqual(await loadPluginIds(["slow-b", "custom"]), ["slow-b", "custom"]);
             assert.deepStrictEqual(await loadPluginIds(["custom", "slow-b"]), ["custom", "slow-b"]);
+        });
+    });
+    describe("rulesDirs", () => {
+        const configFile = path.join(fixturesDir, "rules-dirs", ".textlintrc.json");
+        it("resolves a relative directory from the config file, not the working directory", () => {
+            const resolved = normalizeRulesDirs(
+                { rulesDirs: ["./rules", path.join(fixturesDir, "absolute-rules")] },
+                configFile
+            );
+            assert.deepStrictEqual(resolved.rulesDirs, [
+                path.join(fixturesDir, "rules-dirs", "rules"),
+                path.join(fixturesDir, "absolute-rules")
+            ]);
+        });
+        it("accepts one directory as a string", () => {
+            const resolved = normalizeRulesDirs({ rulesDirs: "rules" }, configFile);
+            assert.deepStrictEqual(resolved.rulesDirs, [path.join(path.dirname(configFile), "rules")]);
+        });
+        it("leaves a config without rulesDirs unchanged", () => {
+            const raw = { rules: { a: true } };
+            assert.strictEqual(normalizeRulesDirs(raw, configFile), raw);
+        });
+        it("rejects a directory that is not a string", () => {
+            assert.throws(
+                () => normalizeRulesDirs({ rulesDirs: [1] as unknown as string[] }, configFile),
+                /rulesDirs should be a string or an array of strings/
+            );
         });
     });
     describe("when config file is not encoded in UTF-8", () => {

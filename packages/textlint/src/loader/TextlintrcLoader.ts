@@ -2,6 +2,7 @@ import { loadConfig } from "@textlint/config-loader";
 import { TextlintKernelDescriptor, TextlintKernelPlugin } from "@textlint/kernel";
 import path from "node:path";
 import debug_ from "debug";
+import { loadFromDirAsESM } from "../engine/rule-loader.js";
 
 const debug = debug_("textlint:loader:TextlintrcLoader");
 export type LoadTextlintrcOptions = {
@@ -54,9 +55,13 @@ export const loadTextlintrc = async (options?: LoadTextlintrcOptions): Promise<T
         return loadBuiltinPlugins();
     }
     const { rules, plugins, filterRules } = result.config;
+    // `rulesDirs` is already absolute, resolved from the config file directory.
+    const rulesDirRules = (
+        await Promise.all((result.rawConfig.rulesDirs ?? []).map((rulesDir) => loadFromDirAsESM(rulesDir)))
+    ).flat();
     const builtInPlugins = await loadBuiltInPlugins();
     return new TextlintKernelDescriptor({
-        rules,
+        rules: [...rules, ...rulesDirRules],
         // The first plugin that supports the file extension is used.
         // Put the configured plugins first, so that their options apply to the files that the built-in plugins support.
         plugins: [...plugins, ...builtInPlugins],

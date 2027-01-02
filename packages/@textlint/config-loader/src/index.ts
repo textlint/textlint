@@ -1,6 +1,7 @@
 export {
     loadConfig,
     loadRawConfig,
+    normalizeRulesDirs,
     loadPackagesFromRawConfig,
     TextlintConfigLoaderOptions,
     TextlintConfigLoaderRawResult,

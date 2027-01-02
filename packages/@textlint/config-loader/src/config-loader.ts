@@ -5,6 +5,7 @@ import { TextlintRcConfig } from "./TextlintRcConfig.js";
 import type { TextlintConfigDescriptor } from "./TextlintConfigDescriptor.js";
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs";
+import path from "node:path";
 
 export type TextlintConfigLoaderOptions = {
     cwd?: string;
@@ -197,10 +198,25 @@ export const loadConfig = async (options: TextlintConfigLoaderOptions): Promise<
     };
 };
 /**
- *  Load config file and return parsed config object that is not loaded rule instance
- *  It is just JSON present for config file. Raw data
- * @param options
+ * `rulesDirs` is the config-file form of `--rulesdir`.
+ * A relative directory is next to the config file, not the current directory,
+ * so the same config works from any working directory. An absolute path is kept.
  */
+export const normalizeRulesDirs = (rawConfig: TextlintRcConfig, configFilePath?: string): TextlintRcConfig => {
+    if (rawConfig.rulesDirs === undefined) {
+        return rawConfig;
+    }
+    const dirs = Array.isArray(rawConfig.rulesDirs) ? rawConfig.rulesDirs : [rawConfig.rulesDirs];
+    if (!dirs.every((dir) => typeof dir === "string")) {
+        throw new Error("rulesDirs should be a string or an array of strings");
+    }
+    const baseDir = configFilePath ? path.dirname(configFilePath) : process.cwd();
+    return {
+        ...rawConfig,
+        rulesDirs: dirs.map((dir) => (path.isAbsolute(dir) ? dir : path.resolve(baseDir, dir)))
+    };
+};
+
 export const loadRawConfig = async (options: TextlintConfigLoaderOptions): Promise<TextlintConfigLoaderRawResult> => {
     try {
         const results = rcFile<TextlintRcConfig>("textlint", {
@@ -230,7 +246,7 @@ The config file define the use of rules.`)
         }
         return {
             ok: true,
-            rawConfig: results.config,
+            rawConfig: normalizeRulesDirs(results.config, results.filePath),
             configFilePath: results.filePath
         };
     } catch (error) {
