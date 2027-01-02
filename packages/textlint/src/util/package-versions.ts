@@ -27,11 +27,7 @@ const findPackageVersion = (directory: string): string | undefined => {
  * A package that is not found is ignored.
  */
 export const collectPackageVersions = (moduleFilePaths: string[]): string[] => {
-    const directories = new Set(
-        moduleFilePaths
-            .filter((filePath) => fs.existsSync(filePath))
-            .map((filePath) => path.dirname(fs.realpathSync(filePath)))
-    );
+    const directories = new Set(moduleFilePaths.map((filePath) => path.dirname(filePath)));
     const versions = Array.from(directories).flatMap((directory) => findPackageVersion(directory) ?? []);
     return Array.from(new Set(versions)).sort();
 };

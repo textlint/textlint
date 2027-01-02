@@ -39,7 +39,7 @@ describe("package-versions", () => {
         const filePath = writePackage("node_modules/a/lib", { type: "commonjs" });
         assert.deepStrictEqual(collectPackageVersions([filePath]), ["a@1.0.0"]);
     });
-    it("should ignore a file that does not exist", ({ tmpDir }) => {
-        assert.deepStrictEqual(collectPackageVersions([path.join(tmpDir, "not-found.js")]), []);
+    it("should ignore a file that is not in a package", ({ tmpDir }) => {
+        assert.deepStrictEqual(collectPackageVersions([path.join(tmpDir, "rule.js")]), []);
     });
 });
